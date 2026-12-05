@@ -1,0 +1,42 @@
+{
+  "name": "amplify",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Your marketing co-founder",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/db",
+    "packages/core",
+    "packages/agents",
+    "packages/integrations",
+    "packages/ui",
+    "apps/api",
+    "apps/worker",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json && npm run build -w @amplify/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint . --max-warnings 0 && node scripts/check-dashes.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "clean": "node scripts/clean.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

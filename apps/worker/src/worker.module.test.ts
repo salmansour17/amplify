@@ -1,0 +1,11 @@
+import { Test } from '@nestjs/testing';
+import { describe, expect, it } from 'vitest';
+import { WorkerModule } from './worker.module.js';
+
+describe('WorkerModule', () => {
+  it('boots an application context', async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [WorkerModule] }).compile();
+    expect(moduleRef.get(WorkerModule)).toBeInstanceOf(WorkerModule);
+    await moduleRef.close();
+  });
+});

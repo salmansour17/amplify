@@ -1,0 +1,24 @@
+{
+  "name": "@amplify/integrations",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Platform adapters (Meta, LinkedIn, TikTok, WhatsApp), Stripe billing, email and storage.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@amplify/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@amplify/shared": "0.0.0"
+  }
+}

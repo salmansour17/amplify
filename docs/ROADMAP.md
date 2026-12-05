@@ -15,7 +15,7 @@ Status: **proposed**, updated 2026-12-05 to follow the founder's feature priorit
 | 6 | Growth features | P1 | Analytics, lead generation, email marketing, competitor intelligence |
 | 7 | Autonomy | P2 | Proactive opportunities, ads within budgets, the multi-agent department |
 
-**Long-lead items to start in week one** (outside the code): trademark search for the name; company entity and payment provider (ADR 9); privacy policy and terms (every platform review needs them); Meta business verification, then Instagram and Facebook app review and WhatsApp Business number and templates; LinkedIn Community Management API request; TikTok developer app and audit; Anthropic API organisation with spend limits; 10 customer interviews (5 agencies, 5 owner-operators) on plans and prices.
+**Long-lead items to start in week one** (outside the code): trademark search for the name; a company entity in a country Stripe supports (ADR 9); privacy policy and terms (every platform review needs them); Meta business verification, then Instagram and Facebook app review and WhatsApp Business number and templates; LinkedIn Community Management API request; TikTok developer app and audit; Anthropic API organisation with spend limits; 10 customer interviews (5 agencies, 5 owner-operators) on plans and prices.
 
 ---
 
@@ -112,7 +112,7 @@ Status: **proposed**, updated 2026-12-05 to follow the founder's feature priorit
 
 | ID | Task | Size | Done when |
 |---|---|---|---|
-| P5-01 | Billing provider behind the `billing` interface; plans; webhooks | L | Subscribe, upgrade, cancel, invoices |
+| P5-01 | Stripe Billing behind the `billing` interface: plans, Checkout, customer portal, Stripe Tax, webhooks | L | Subscribe, upgrade, cancel, invoices |
 | P5-02 | Usage metering and plan limits (cycles, messages, renders) | M | Over-limit actions are blocked with an upgrade path |
 | P5-03 | Free trial and first-run flow | M | Signup to first approved idea in under 15 minutes |
 | P5-04 | Marketing site, bilingual, "your marketing co-founder" | L | Live on the product domain |
