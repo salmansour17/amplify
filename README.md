@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01) and CI (task P0-02) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02) and the module boundary test (task P0-03) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -38,6 +38,7 @@ npm run dev -w @amplify/web
 | `packages/integrations` | Social platforms, WhatsApp, Stripe, email, storage |
 | `packages/ui` | Design system in the Soft studio style |
 | `packages/db` | Prisma schema, migrations, row-level security |
+| `tests` | Repository-wide tests, including the module and workspace boundary test |
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and every push to `main`: format, lint, typecheck, test and build.
 

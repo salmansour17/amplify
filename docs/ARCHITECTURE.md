@@ -68,7 +68,15 @@ amplify/
   prototype/      The hand-run Balesh cycle that this product automates
 ```
 
-npm workspaces, as in Jiwar. Node 22 LTS, TypeScript strict everywhere.
+npm workspaces, as in Jiwar. Node 22 LTS, TypeScript strict everywhere. Repository-wide tests, including the boundary test, live in `tests/`.
+
+Which workspace may import which (checked by `tests/module-boundaries.test.ts`; rules in `tests/boundaries/rules.ts`):
+
+- `shared` imports no other workspace; `db`, `agents`, `integrations` and `ui` import only `shared`.
+- `core` imports `shared`, `db`, `agents` and `integrations`.
+- `api` and `worker` import any package except `ui`.
+- `web` imports only `shared` and `ui`, so server code never reaches the browser.
+- No package imports an app. Every import of another workspace is declared in `package.json` and goes through its entry point, never a subpath or a relative path.
 
 ## 3. Modules
 
@@ -95,9 +103,10 @@ npm workspaces, as in Jiwar. Node 22 LTS, TypeScript strict everywhere.
 | `billing` | Plans, subscriptions, usage ledger (tokens, searches, renders, messages, cycles), limits | `identity` | P0 |
 | `audit` | Append-only log of security-relevant actions | all write to it | P0 |
 
-Rules (checked by `tests/module-boundaries.test.ts`):
+Rules (checked by `tests/module-boundaries.test.ts`, which also fails if `tests/boundaries/rules.ts` and the table above disagree):
 
-- A module imports another module only through its public `index.ts`, and only if the table above allows it. No cycles.
+- Each module is a folder in `packages/core/src`; nothing else sits there except the package `index.ts`.
+- A module imports another module only through its public `index.ts` (written `../brands/index.js`), and only if the table above allows it. Every module may write to `audit`. No cycles.
 - Only the owning module reads or writes its tables.
 - Cross-module side effects go through domain events (an in-process event bus, persisted to an outbox table so the worker can react reliably).
 

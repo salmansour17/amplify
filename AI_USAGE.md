@@ -18,6 +18,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 6 | 2026-12-05 | First commit and push to GitHub | Pending |
 | 7 | 2026-12-05 | Decision records approved, Stripe for billing, P0-01 monorepo skeleton | Approved |
 | 8 | 2026-12-05 | P0-02 CI on GitHub Actions | Approved |
+| 9 | 2026-12-05 | P0-03 module boundary test | Approved |
 
 ---
 
@@ -76,3 +77,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-02"
 - **What the AI did:** On branch `p0-02-ci`, added `.github/workflows/ci.yml`: on every pull request and every push to `main` it installs with `npm ci` on the Node version in `.nvmrc`, then runs format check, lint (including the dash check), typecheck, tests and build. Actions are pinned to commit hashes, the token is read only, and a newer push cancels an older run on the same pull request. Ran the same steps locally from a clean install (all pass) and confirmed a deliberately broken test makes `npm test` fail. Found that GitHub does not allow branch protection on a private repository on a free personal plan, so a red run cannot yet block the merge button; asked the founder how to proceed. The founder made the repository public ("i made it public"); the AI then turned on branch protection for `main`: the CI "Check" job must pass and the branch must be up to date before merging, the rule applies to admins too, and force pushes and deleting `main` are blocked. No review is required, so the founder can still merge their own pull requests.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-02-ci`.
+
+## 9. P0-03: module boundary test
+
+- **Date:** 2026-12-05
+- **Task given:** "merged, start P0-03"
+- **What the AI did:** On branch `p0-03-module-boundaries`, added a `tests` workspace with `tests/module-boundaries.test.ts`. The allowed dependencies live in `tests/boundaries/rules.ts`: the 20 domain modules from ARCHITECTURE section 3, and which workspace may import which (the web app can never import server code, no package imports an app). The checker reads every import in `packages/core/src` (including type-only and dynamic imports) and fails on a dependency the table does not allow, an import that reaches inside another module instead of its `index.ts`, a folder that is not a module, or a cycle. It also fails on an undeclared or forbidden workspace import, and if the rules file and the architecture table disagree. 18 unit tests cover each rule. Proved it on the real repo by adding a forbidden `identity` to `brands` import and a `web` to `core` import: both failed with a clear reason, then were removed. Documented the workspace rules in ARCHITECTURE section 2 and the module rules in section 3.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-03-module-boundaries`.
