@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@amplify/ui/theme.css';
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-base text-ink;
+  }
+}
