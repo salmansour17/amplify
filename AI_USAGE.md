@@ -1,0 +1,62 @@
+# AI usage log
+
+Every step where AI did work on Amplify: the task as it was given, what the AI did, and the founder's decision. The task is quoted in the founder's own words. A decision is only recorded once the founder has given it; until then it says **Pending**.
+
+Decision values: **Approved** (used as delivered), **Edited** (used with the founder's changes), **Declined** (not used), **Pending** (waiting).
+
+AI used: Claude (Anthropic), through Claude Code.
+
+## Summary
+
+| # | Date | Step | Decision |
+|---|---|---|---|
+| 1 | 2026-11-15 | Prototype: research, ideas and critic for Balesh | Edited |
+| 2 | 2026-11-15 | Prototype: drafts, second critic round, content calendar | Approved |
+| 3 | 2026-12-04 | Product foundations: brand round 1, PRD, architecture, decisions, roadmap | Edited |
+| 4 | 2026-12-05 | Brand round 2, co-founder positioning, feature priorities, WhatsApp recap | Edited |
+| 5 | 2026-12-05 | Brand sign-off and this log | Approved |
+| 6 | 2026-12-05 | First commit and push to GitHub | Pending |
+
+---
+
+## 1. Prototype: research, ideas and critic for Balesh
+
+- **Date:** 2026-11-15
+- **Task given:** "You are Amplify, a small AI marketing factory for early-stage startups whose founding teams are all engineers with no marketing background. You will run one full cycle of the factory for one real startup, Balesh, and produce a week of ready-to-review marketing content." (Full brief, with guardrails and phases, is reflected in [prototype/balesh-cycle-1/AMPLIFY_WORKSPACE.md](prototype/balesh-cycle-1/AMPLIFY_WORKSPACE.md).)
+- **What the AI did:** Ran web searches and wrote a cited Research Brief (5 trends, 3 HR talking points, 5 phrases, 3 competitors, upcoming dates), stating where research was thin. Proposed 6 campaign ideas (3 students, 2 HR, 1 universities). Scored them as the Critic on fit, voice, evidence and risk, flagged the wasta sketch (S3) and the Gulf statistic (H2), and recommended a top 4.
+- **Decision:** **Edited.** "Approve top 4". S1, S2, H1 and U1 approved; S3 and H2 not used.
+
+## 2. Prototype: drafts, second critic round, content calendar
+
+- **Date:** 2026-11-15
+- **Task given:** The Phase 2 part of the same brief: "For each approved idea, produce the finished draft", then a second critic review, the "Amplify · Balesh · Content Calendar" page and an AI Disclosure Summary.
+- **What the AI did:** Wrote 4 drafts (reel script, carousel, LinkedIn post, email) with Arabic and English captions, hashtags, timing and calls to action. The Critic found 7 problems (made-up app wording, licensed audio, an overstated claim, an unlabelled example, an invented origin story, an unsupported Jordan opening, an unconfirmed promise), which were fixed. Built and published the content calendar with approve, edit and reject buttons, a "Why this post" panel and a disclosure log. Listed every remaining `[NEEDS REAL DATA]` item.
+- **Decision:** **Approved.** "Approve all 4".
+
+## 3. Product foundations
+
+- **Date:** 2026-12-04
+- **Task given:** "okay so i made a repo in my github called amplify i want us to start actually building this project with very good base architecture to be able to use this software comercially and sell it to marketing agencies and or small businesses trying to manage their social media accounts without relying on external agencies. lets start by figuring out the color scheme and the logo of the app and the general design and then moving on to the software architecture lets think of the best way to build this and separate it into features and tasks okay? if u remember how we built the rahmed website and the jiwar webapp i want the same quality"
+- **What the AI did:** Read the Jiwar and Rahmeh projects to match their stack and conventions. Designed three brand directions (Indigo and Saffron, Pomegranate, Cobalt and Sun) with logos, type and a UI preview, recommending A. Wrote the PRD, the architecture (modular monolith, Postgres with row-level security, a code-driven agent workflow on the Claude API, a guardrail engine, platform adapters), ten decision records, a phased roadmap with task IDs, `CLAUDE.md` and the README. Moved the prototype into `prototype/`. Flagged the AWS Amplify name clash and the payments question.
+- **Decision:** **Edited.** The founder chose direction B's colours, rejected all three logos, replaced the feature list with their own P0, P1, P2 priorities, added the daily WhatsApp recap and the "marketing co-founder" positioning, and asked for a UI style to be designed. The architecture decisions are still marked Proposed.
+
+## 4. Brand round 2, positioning, priorities, WhatsApp recap
+
+- **Date:** 2026-12-05
+- **Task given:** "also a whatsapp message at the beggining of every morning that recaps everything from the dat before or at the end of the day. i want it to be marketed or presented as "your marketing co founder" or something along the lines of that i like the color cheme of B pomegranate but i dont like any of the logos also i want to think of a design style for the UI" (with a screenshot of the feature priority table).
+- **What the AI did:** Designed six new marks in the Pomegranate palette and three UI styles shown on the same Today screen, plus Arabic and English mock-ups of the WhatsApp recap with its rules (real numbers only, no blind approvals, opt-in). Recommended the Lean-in A mark and the Soft studio style. Rewrote the PRD around the co-founder positioning and the founder's priorities, added autonomy levels, rebuilt the roadmap into P0, P1 and P2 phases, added modules (strategy, briefings, leads, email, ads, autonomy) to the architecture, and added decision records 11 to 13.
+- **Decision:** **Edited.** The founder chose the Partners mark instead of the recommended Lean-in A, asked for the colour roles to be flipped (white and light colours for most of the screen, pomegranate and teal as accents), and approved Soft studio.
+
+## 5. Brand sign-off and this log
+
+- **Date:** 2026-12-05
+- **Task given:** "Partners logo is my favorite but for the color pallete make the majority of the website white aand the lighter colors and use tge pomegranate and the teal and whatevre for accents so switch  the roles of the colors. lets go for the soft studio UI. lets an AI Usage md that we will also push to the repo regularly where it says what the task was that was given and what the AI did in that step and if i approved, declined. or edited the step"
+- **What the AI did:** Made the final Partners logo files (light, dark, app icon). Built and published a brand sheet with the flipped colour roles, the Soft studio Today screen, components and rules. Rewrote `docs/brand/BRAND.md` with the new tokens and colour shares, marked decision 10 as decided, pointed roadmap tasks P0-05, P0-07 and P0-09 at the final brand, created this log with the four earlier steps, and added a rule to `CLAUDE.md` to keep it updated.
+- **Decision:** **Approved.** "Commit and push". Committed as delivered, with no changes.
+
+## 6. First commit and push
+
+- **Date:** 2026-12-05
+- **Task given:** "Commit and push"
+- **What the AI did:** Recorded the decision for step 5, then committed the docs, brand files, prototype and this log as the first commit on `main` and pushed it to the GitHub repository.
+- **Decision:** **Pending.**

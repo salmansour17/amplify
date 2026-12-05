@@ -1,0 +1,334 @@
+<title>Amplify · Balesh · Content Calendar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: week strip on top, then a two-column workbench: the open draft on the left, "Why this post" on the right. */
+:root{
+  --bg:#f3f7f8; --surface:#ffffff; --surface-2:#e9f1f3; --line:#d5e1e4;
+  --fg:#12262b; --muted:#56707a;
+  --teal:#1a93ac; --teal-ink:#0e6577; --teal-soft:#dff1f5; --on-teal:#ffffff;
+  --stu:#c2410c; --stu-soft:#fdebdf;
+  --hr:#4338ca; --hr-soft:#e6e5fb;
+  --uni:#15803d; --uni-soft:#dff3e5;
+  --wait:#8a5a00; --wait-soft:#fdf1cf;
+  --ok:#15803d; --ok-soft:#dff3e5; --no:#b42318; --no-soft:#fde4e1;
+  --slide-light:#fbfaf6; --slide-ink:#12262b;
+  --display:"Space Grotesk","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --body:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --arabic:"IBM Plex Sans Arabic","Inter",Tahoma,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c181b; --surface:#13252a; --surface-2:#1a3037; --line:#284048;
+  --fg:#e7f1f3; --muted:#9bb3bb;
+  --teal:#2fb0ca; --teal-ink:#7fd3e4; --teal-soft:#143842; --on-teal:#06222a;
+  --stu:#fb9a6b; --stu-soft:#3a2216; --hr:#a5a0f7; --hr-soft:#25234d; --uni:#6fd08c; --uni-soft:#15321f;
+  --wait:#f2c75c; --wait-soft:#3a2f10; --ok:#6fd08c; --ok-soft:#15321f; --no:#ff8f85; --no-soft:#3d1a17;
+  --slide-light:#f4f1e8; --slide-ink:#12262b; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0c181b; --surface:#13252a; --surface-2:#1a3037; --line:#284048;
+  --fg:#e7f1f3; --muted:#9bb3bb;
+  --teal:#2fb0ca; --teal-ink:#7fd3e4; --teal-soft:#143842; --on-teal:#06222a;
+  --stu:#fb9a6b; --stu-soft:#3a2216; --hr:#a5a0f7; --hr-soft:#25234d; --uni:#6fd08c; --uni-soft:#15321f;
+  --wait:#f2c75c; --wait-soft:#3a2f10; --ok:#6fd08c; --ok-soft:#15321f; --no:#ff8f85; --no-soft:#3d1a17;
+  --slide-light:#f4f1e8; --slide-ink:#12262b; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--teal);color:var(--on-teal);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px}
+h1{font-family:var(--display);font-size:22px;line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:12px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 13px var(--body);padding:8px 14px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg)}
+button:focus-visible,.card:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--muted);font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.tag.stu{background:var(--stu-soft);color:var(--stu)} .tag.hr{background:var(--hr-soft);color:var(--hr)} .tag.uni{background:var(--uni-soft);color:var(--uni)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{display:flex;flex-direction:column;gap:8px;min-width:0}
+.day h3{margin:0;font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.day h3 span{font-variant-numeric:tabular-nums;color:var(--fg)}
+.slot{border:1px dashed var(--line);border-radius:var(--r);min-height:120px;display:grid;place-items:center;color:var(--muted);font-size:12px;padding:8px;text-align:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:start;min-width:0}
+.card[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+.card .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pf{font:700 10px var(--display);background:var(--fg);color:var(--bg);border-radius:6px;padding:3px 6px;letter-spacing:.03em}
+.fmt{font-size:12px;color:var(--muted)}
+.hook{font-weight:600;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.hook[dir="rtl"],.ar{font-family:var(--arabic)}
+.badge{align-self:flex-start;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--wait-soft);color:var(--wait)}
+.badge.approved{background:var(--ok-soft);color:var(--ok)} .badge.rejected{background:var(--no-soft);color:var(--no)} .badge.edit{background:var(--hr-soft);color:var(--hr)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{flex:1 1 auto;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 12px var(--body);padding:6px 8px;border-radius:9px;cursor:pointer}
+.acts button.ap{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-family:var(--display);font-size:18px;margin:0;text-wrap:balance}
+.panel h4{margin:0;font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:13px}
+.block{display:flex;flex-direction:column;gap:8px}
+.slides{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.slidewrap{flex:0 0 190px;display:flex;flex-direction:column;gap:6px}
+.slide{aspect-ratio:4/5;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-family:var(--arabic);position:relative;background:var(--slide-light);color:var(--slide-ink);border:1px solid var(--line)}
+.slide.t{background:#1a93ac;color:#fff;border-color:#1a93ac}
+.slide b{font-size:16px;line-height:1.4} .slide span{font-size:12px;line-height:1.55}
+.slide i{position:absolute;top:8px;inset-inline-start:10px;font:600 10px var(--body);opacity:.7;font-style:normal}
+.vd{font-size:11.5px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.tc{white-space:nowrap;font-variant-numeric:tabular-nums}
+.text{white-space:pre-wrap;background:var(--surface-2);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.65;max-width:72ch;overflow-wrap:anywhere}
+.need{background:var(--wait-soft);color:var(--wait);border-radius:6px;padding:0 4px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--teal-soft);color:var(--teal-ink);border-radius:999px;padding:3px 10px;font-size:12px;font-family:var(--arabic)}
+.scores{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px;align-items:center}
+.bar{display:flex;gap:3px} .bar i{width:14px;height:6px;border-radius:3px;background:var(--line)} .bar i.on{background:var(--teal)}
+.total{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted)}
+a{color:var(--teal-ink)}
+ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:13px var(--body);padding:8px}
+@media (max-width:1000px){ .bench{grid-template-columns:1fr} .week{grid-template-columns:repeat(2,minmax(0,1fr))} .slot{min-height:60px} }
+@media (max-width:520px){ .week{grid-template-columns:1fr} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">b</div>
+      <div>
+        <h1>Amplify · Balesh · Content Calendar</h1>
+        <div class="sub">Week of Mon 16 to Sun 22 November 2026 · 4 drafts approved by you on 15 Nov 2026 · nothing has been posted</div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-cal" aria-selected="true">Calendar</button>
+      <button role="tab" id="tab-log" aria-selected="false">Disclosure Log</button>
+    </div>
+  </header>
+
+  <section id="view-cal" style="display:flex;flex-direction:column;gap:20px">
+    <div class="legend">
+      <span class="tag stu">Students</span><span class="tag hr">HR</span><span class="tag uni">Universities</span>
+      <span>Approve, Edit and Reject are saved in this browser only. Tell Amplify your decision in the chat too.</span>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="bench">
+      <article class="panel" id="draft"></article>
+      <aside class="panel" id="why"></aside>
+    </div>
+  </section>
+
+  <section id="view-log" hidden>
+    <div class="panel">
+      <h2>Disclosure Log</h2>
+      <div class="note">One row per agent step in this cycle. All content on this page was drafted by AI agents and has not been published.</div>
+      <div class="tw"><table id="log"></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const N = s => `[NEEDS REAL DATA: ${s}]`;
+const POSTS = [
+{ id:"S1", day:0, seg:"stu", segName:"Students · Jordan", pf:["IG","TT"], pfName:"Instagram Reel + TikTok", format:"Reel", when:"Mon 16 Nov · 8:00 pm Amman",
+  hook:"أنا قبل ما أكبس Apply على أول تدريب بحياتي", hookRtl:true,
+  script:[
+   ["0:00–0:02","Close-up, student at laptop, finger hovering over the trackpad","أنا قبل ما أكبس Apply على أول تدريب بحياتي","(room sound only)"],
+   ["0:02–0:05","Same shot, slow zoom on face","طب إذا ما ردّوا؟","طب إذا ما ردّوا؟"],
+   ["0:05–0:08","Jump cut, pacing the room","طب… إذا ردّوا؟؟","لحظة… طب إذا ردّوا؟!"],
+   ["0:08–0:11","Jump cut, staring at the CV","الـCV تبعي صفحة وحدة ونصها اسمي","الـCV تبعي صفحة وحدة… ونصها اسمي."],
+   ["0:11–0:14","Phone in hand: real screen recording of a match in the app. "+N("real app screen recording"),"Balesh لقالي تدريب بناسب الـskills تبعتي","أوكي… هاد فعلاً بناسبني."],
+   ["0:14–0:16","Taps Apply, exhales, drops phone on the bed","خلص. كبست. 🫡","خلص. كبست."],
+   ["0:16–0:18","End card, logo on teal","أول تدريب؟ خلّيه يكون اللي بناسبك.","—"]],
+  audio:"Overthinking format in the style of the “Paid Me No Mind” trend, with an original voiceover. A quiet, tense “thinking” loop that cuts to silence on the tap. If a trend sound is used, pick one marked for business use in TikTok’s Creative Center.",
+  capAr:"كلنا عملنا overthinking قبل أول Apply 😅 الفرق إنه Balesh بطابق الـskills والأهداف تبعتك مع التدريب اللي فعلاً بناسبك، فبتكبس وإنت مرتاح. نزّل الـapp، الرابط بالبايو.",
+  capArLabel:"Caption · Jordanian Arabic",
+  capEn:"We all overthought our first Apply 😅 Balesh matches your skills and goals with internships that actually fit, so you can hit the button and breathe. Download the app, link in bio.",
+  tags:["#Balesh","#تدريب","#طلاب_الجامعات","#الأردن","#عمان","#internship","#unilife"],
+  cta:"Download the app (link in bio).",
+  why:{ finding:"The “Paid Me No Mind” overthinking lip-sync is live on Instagram and TikTok this week, and raw Reels with a hook in the first 1 to 3 seconds are outperforming polished video. Jordanian students mix English into Arabic as a matter of course.",
+    sources:[["New Engen TikTok trends, 13 Nov 2026","https://newengen.com/insights/tiktok-trends/"],["New Engen Instagram trends, 13 Nov 2026","https://newengen.com/insights/instagram-trends/"],["Yarmouk University study, 2015","https://ideas.repec.org/a/ibn/eltjnl/v8y2015i12p86.html"]],
+    scores:[5,5,4,4], verdict:"Strongest student idea. Check the audio is cleared for business accounts.",
+    fixes:["Made-up app wording replaced with a real screen recording (still needed from Balesh).","Licensed trend sound replaced with an original voiceover."] } },
+{ id:"H1", day:1, seg:"hr", segName:"HR and hiring managers", pf:["in"], pfName:"LinkedIn", format:"LinkedIn post", when:"Tue 17 Nov · 9:30 am",
+  hook:"A degree tells you what a student studied. It doesn't tell you what they can do in week one.",
+  text:`A degree tells you what a student studied. It doesn't tell you what they can do in week one.
+
+Our founding team is all engineers, so we treat internships as a matching problem: what a student can do and wants to learn on one side, what your team needs on the other.
+
+→ Matching: an algorithm compares students' skills and goals with your requirements.
+→ Vetting: candidates are vetted before they reach you.
+→ Orientation: interns attend orientation workshops before they start.
+→ Afterwards: post-internship analytics, so you can see how it went.
+
+${N("one concrete example or figure from a partner, shared with permission")}
+
+If you're planning your next intern intake: what is the one skill you wish interns arrived with? Tell us in the comments, or message us to see how matching would work for your team.`,
+  textLabel:"Full post · English",
+  capAr:`الشهادة بتقول شو درس الطالب. بس ما بتقول شو بقدر يعمل من أول أسبوع.
+
+فريقنا المؤسس كله مهندسين، فتعاملنا مع التدريب كمسألة مطابقة: مهارات الطالب وأهدافه من جهة، واحتياج فريقكم من جهة.
+
+← مطابقة: خوارزمية بتقارن مهارات الطلاب وأهدافهم مع متطلباتكم.
+← تدقيق: المرشحين بنمرّوا بتدقيق قبل ما يوصلوكم.
+← تهيئة: ورشات تهيئة قبل بداية التدريب.
+← بعد التدريب: تحليلات بتورجيكم كيف مشي.
+
+إذا بتخططوا لدفعة المتدربين الجاي: شو المهارة اللي بتتمنوا المتدرب ييجي وهو جاهز فيها؟ احكولنا بالتعليقات، أو ابعتولنا رسالة.`,
+  capArLabel:"Full post · Arabic (Jordanian-leaning, professional)",
+  tags:["#SkillsBasedHiring","#Internships","#EarlyCareers","#HR","#EmployerBrand","#Jordan","#Egypt","#Balesh"],
+  cta:"Comment with the one skill, or message Balesh.",
+  why:{ finding:"HR leaders in the region are talking about skills-based hiring: skills are described as “the real indicator of long-term return”, and degrees “alone no longer predict success”.",
+    sources:[["Great Place to Work Middle East, 17 Feb 2026","https://greatplacetowork.me/hr-trends-in-the-middle-east-2026/"],["DLMC Consultants, 25 Mar 2026","https://dynamiclogics.ae/mena-hirring-trends-2026/"]],
+    scores:[4,4,5,5], verdict:"Well grounded, low risk. Needs one concrete detail from Balesh to avoid sounding generic.",
+    fixes:["Removed a founder origin story that was not in the trusted context."] } },
+{ id:"U1", day:2, seg:"uni", segName:"University career offices", pf:["@"], pfName:"Email", format:"Email", when:"Wed 18 Nov · 10:00 am",
+  hook:"Subject: Career fair season just ended. What happens to your students next?",
+  text:`Subject (Egypt): Career fair season just ended. What happens to your students next?
+Subject (Jordan): After the introductions: what happens to your students next?
+
+Dear ${N("recipient name")},
+
+(Egypt opening) Autumn employment fairs have just wrapped up on several Cairo campuses.
+(Jordan opening) Career events are where students and employers first meet.
+
+The harder part to see is what happens afterwards: who got an internship, whether it fitted, and what they learned.
+
+That is the part Balesh is built for. We are an internship platform (iOS and web) used by about 5,000 students and 50+ partner universities and companies in Jordan and Egypt. For career offices, we offer:
+
+• Matching: an AI-driven algorithm matches each student's skills and goals with what partner companies need.
+• Preparation: vetting and orientation workshops before the internship starts.
+• Outcomes: post-internship analytics, so your office can see and report how placements went.
+
+${N("one anonymised example of an analytics report")}
+
+Would you be open to a 20-minute call next week? I would be glad to show you what the analytics look like.
+
+Warm regards,
+${N("sender name, title, contact")}
+Balesh · 1st place, Startup World Cup regional qualifier (Pegasus Tech Ventures)`,
+  textLabel:"Full email · English",
+  capAr:`الموضوع: بعد التعارف الأول… ماذا يحدث لطلابكم؟
+
+تحية طيبة،
+
+فعاليات التوظيف هي المكان الذي يلتقي فيه الطلاب بأصحاب العمل لأول مرة. لكن الأصعب هو معرفة ما يحدث بعدها: من حصل على تدريب؟ وهل كان مناسباً له؟ وماذا تعلّم؟
+
+هذا ما بُنيت Balesh من أجله. نحن منصة تدريب (تطبيق iOS وموقع إلكتروني) يستخدمها نحو ٥٬٠٠٠ طالب وأكثر من ٥٠ جهة شريكة من جامعات وشركات في الأردن ومصر. ونقدّم لمكاتب الإرشاد الوظيفي:
+
+• المطابقة: خوارزمية تعتمد على الذكاء الاصطناعي تطابق مهارات كل طالب وأهدافه مع احتياجات الشركات الشريكة.
+• التهيئة: تدقيق وورش تهيئة قبل بدء التدريب.
+• النتائج: تحليلات بعد انتهاء التدريب، ليتمكن مكتبكم من متابعة النتائج وتوثيقها.
+
+هل يناسبكم اتصال لمدة ٢٠ دقيقة الأسبوع القادم؟ يسعدني أن أعرض عليكم شكل هذه التحليلات.
+
+مع خالص التحية،`,
+  capArLabel:"Full email · Arabic (plain professional register)",
+  tags:["#CareerServices","#HigherEducation","#Internships","#StudentOutcomes","#Jordan","#Egypt"],
+  tagsNote:"Hashtags are not used in email. These are for a LinkedIn version of the same message.",
+  cta:"Reply to book a 20-minute call.",
+  why:{ finding:"Fair season has just ended in Cairo: Ain Shams University's Employment Week ran 25 to 29 October and the AUC Employment Fair was on 7 November. In Jordan, recent graduates are taking longer on average to land a first job.",
+    sources:[["Shorouk News, 1 Nov 2026","https://www.shorouknews.com/news/view.aspx?cdate=01112026&id=f12bcb31-f7b4-4246-9968-44d9270afdeb"],["AUC Employment Fair, 2026","https://auc-connect.aucegypt.edu/publicev/rsvp_boot?id=300123638"],["ERF working paper, Jun 2026","https://erf.org.eg/app/uploads/2026/06/1782563637_771_2168250_swp2026_6.pdf"]],
+    scores:[4,4,4,4], verdict:"Good timing. Must not read as “fairs don't work”.",
+    fixes:["Split into Egypt and Jordan openings: no autumn fairs were found in Amman.","Cut an unconfirmed promise of analytics “for a faculty of your choice”."] } },
+{ id:"S2", day:3, seg:"stu", segName:"Students · Egypt", pf:["IG"], pfName:"Instagram", format:"Carousel · 7 slides", when:"Thu 19 Nov · 9:00 pm Cairo",
+  hook:"عايزين خبرة… عشان تدريب؟ 🙃", hookRtl:true,
+  slides:[
+   ["t","عايزين خبرة… عشان تدريب؟ 🙃","اسحب، عندك خبرة أكتر ما انت فاكر","Full teal background, huge white type, small “اسحب ←” tag in the bottom corner."],
+   ["","الخبرة مش بس شغل بمرتب.","أي حاجة عملتها وطلعت منها بنتيجة = خبرة.","Off-white background, teal headline, one hand-drawn underline under “خبرة”."],
+   ["","مشروع التخرج أو مشروع مادة","اكتب عملت إيه بالظبط، مش اسم المادة. مثال: «عملنا خطة تسويق لمحل حقيقي في ٤ أسابيع»","Off-white. A before/after pair of sticky notes; the example sits in a dashed box labelled مثال."],
+   ["t","الأنشطة الطلابية","نظمت event؟ مسكت السوشيال ميديا لأسرة أو club؟ ده شغل بجد.","Teal background, cut-out photo of students at an event. No partner logos."],
+   ["","التطوع والشغل الحر","درّست لحد؟ صممت لوجو لصاحبك؟ اتحسبت.","Off-white, two simple icons (book, pen), coral tick mark."],
+   ["","اكتبها صح","عملت إيه + بإيه + النتيجة. من غير أرقام مضروبة. اللي حصل وبس.","The formula as three rounded chips in a row: teal, coral, dark."],
+   ["t","حط ده كله في البروفايل بتاعك على Balesh","وسيب الـmatching علينا.","Teal, logo, a “اعمل Save 🔖” button shape. "+N("confirm the profile has fields for projects and activities")]],
+  capAr:"ساعات بتحس إن كل تدريب عايز خبرة، وانت أصلاً بتدور على التدريب عشان تجيب الخبرة 🙃 كبّر دماغك. انت عندك خبرة فعلاً، بس محتاج تكتبها صح. اعمل save وابعته لصاحبك اللي بيقول «معنديش حاجة أكتبها».",
+  capArLabel:"Caption · Egyptian Arabic",
+  capEn:"Sometimes it feels like every internship wants experience, and you're looking for the internship to get the experience 🙃 You already have more than you think. You just need to write it down properly. Save this, and send it to the friend who says “I have nothing to put on my CV”.",
+  tags:["#Balesh","#تدريب","#تدريب_صيفي","#طلبة_جامعة","#القاهرة","#internship","#CVtips"],
+  cta:"Save the post, then add these to your Balesh profile.",
+  why:{ finding:"Carousels are reported to beat video on saves and shares. Some Egyptian internship listings do ask for prior training, and graduates in the region are taking longer to land a first job. “كبّر دماغك” is sourced Egyptian slang for “let it go”.",
+    sources:[["New Engen Instagram trends, 13 Nov 2026","https://newengen.com/insights/instagram-trends/"],["Egyincs internship listing, 2026","https://egyincs.com/opportunities/beyti-summer-internship-program/"],["ArabicPod101, undated","https://www.arabicpod101.com/lesson/arabic-teachers-answer-your-questions-20-what-is-egyptian-arabic-slang-like"]],
+    scores:[5,4,4,5], verdict:"Useful and saveable. Keep it specific, not a lecture.",
+    fixes:["Caption no longer states that every listing demands experience; it now says “sometimes it feels like”.","The slide 3 example is labelled مثال so it is not read as a real student's project."] } }
+];
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], DATES=[16,17,18,19,20,21,22];
+const SCORE_LABELS=["Audience fit","Voice","Evidence","Risk (5 = safest)"];
+const STATUS={wait:["Awaiting approval",""],approved:["Approved by you","approved"],rejected:["Rejected by you","rejected"],edit:["Changes requested","edit"]};
+let state={}, notes={}, sel="S1";
+try{ state=JSON.parse(localStorage.getItem("amp-state")||"{}"); notes=JSON.parse(localStorage.getItem("amp-notes")||"{}"); }catch(e){}
+const save=()=>{ try{ localStorage.setItem("amp-state",JSON.stringify(state)); localStorage.setItem("amp-notes",JSON.stringify(notes)); }catch(e){} };
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rich=s=>esc(s).replace(/\[NEEDS REAL DATA: [^\]]*\]/g,m=>`<span class="need">${m}</span>`);
+const badge=id=>{const [t,c]=STATUS[state[id]||"approved"];return `<span class="badge ${c}">${t}</span>`};
+
+function renderWeek(){
+  document.getElementById("week").innerHTML=DAYS.map((d,i)=>{
+    const ps=POSTS.filter(p=>p.day===i);
+    return `<div class="day"><h3>${d}<span>${DATES[i]} Nov</span></h3>`+(ps.length?ps.map(p=>`
+      <div class="card" role="button" tabindex="0" aria-pressed="${p.id===sel}" data-id="${p.id}">
+        <div class="row">${p.pf.map(x=>`<span class="pf" title="${esc(p.pfName)}">${x}</span>`).join("")}<span class="tag ${p.seg}">${esc(p.segName)}</span></div>
+        <div class="fmt">${esc(p.format)} · ${esc(p.when.split(" · ")[1])}</div>
+        <div class="hook" ${p.hookRtl?'dir="rtl"':''}>${esc(p.hook)}</div>
+        ${badge(p.id)}
+        <div class="acts"><button class="ap" data-act="approved" data-id="${p.id}">Approve</button><button data-act="edit" data-id="${p.id}">Edit</button><button data-act="rejected" data-id="${p.id}">Reject</button></div>
+      </div>`).join(""):`<div class="slot">No post planned</div>`)+`</div>`;
+  }).join("");
+}
+function renderDraft(){
+  const p=POSTS.find(x=>x.id===sel); let h=`
+    <div class="block"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${p.seg}">${esc(p.segName)}</span>${badge(p.id)}</div>
+    <h2 ${p.hookRtl?'dir="rtl" class="ar"':''}>${esc(p.hook)}</h2>
+    <div class="meta"><span>${esc(p.id)} · ${esc(p.format)}</span><span>${esc(p.pfName)}</span><span>${esc(p.when)} <em>[AI Inference: time not researched]</em></span></div></div>`;
+  if(state[p.id]==="edit") h+=`<div class="block"><h4>Your change notes (saved in this browser)</h4><textarea id="note-${p.id}" data-note="${p.id}" placeholder="What should change? Paste this into the chat with Amplify.">${esc(notes[p.id]||"")}</textarea></div>`;
+  if(p.slides) h+=`<div class="block"><h4>Slides</h4><div class="slides">`+p.slides.map((s,i)=>`<div class="slidewrap"><div class="slide ${s[0]}" dir="rtl"><i>${i+1}/${p.slides.length}</i><b>${esc(s[1])}</b><span>${esc(s[2])}</span></div><div class="vd">${rich(s[3])}</div></div>`).join("")+`</div></div>`;
+  if(p.script) h+=`<div class="block"><h4>Shot-by-shot script</h4><div class="tw"><table><tr><th>Time</th><th>Shot</th><th>On-screen text</th><th>Voiceover (Jordanian)</th></tr>`+p.script.map(r=>`<tr><td class="tc">${r[0]}</td><td>${rich(r[1])}</td><td dir="rtl" class="ar">${esc(r[2])}</td><td dir="rtl" class="ar">${esc(r[3])}</td></tr>`).join("")+`</table></div></div><div class="block"><h4>Audio</h4><div>${esc(p.audio)}</div></div>`;
+  if(p.text) h+=`<div class="block"><h4>${esc(p.textLabel)}</h4><div class="text">${rich(p.text)}</div></div>`;
+  h+=`<div class="block"><h4>${esc(p.capArLabel)}</h4><div class="text ar" dir="rtl">${rich(p.capAr)}</div></div>`;
+  if(p.capEn) h+=`<div class="block"><h4>Caption · English</h4><div class="text">${rich(p.capEn)}</div></div>`;
+  h+=`<div class="block"><h4>Hashtags</h4>${p.tagsNote?`<div class="note">${esc(p.tagsNote)}</div>`:""}<div class="chips">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div></div>
+      <div class="block"><h4>Call to action</h4><div>${esc(p.cta)}</div></div>`;
+  document.getElementById("draft").innerHTML=h;
+  const w=p.why, tot=w.scores.reduce((a,b)=>a+b,0);
+  document.getElementById("why").innerHTML=`
+    <h2>Why this post</h2>
+    <div class="block"><h4>Research finding</h4><div>${esc(w.finding)}</div>
+      <ul>${w.sources.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul></div>
+    <div class="block"><h4>Critic scores</h4>
+      <div class="scores">${w.scores.map((v,i)=>`<span>${SCORE_LABELS[i]}</span><span class="bar" title="${v} of 5">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}"></i>`).join("")}</span>`).join("")}</div>
+      <div><span class="total">${tot}</span> <span class="note">of 20</span></div>
+      <div>${esc(w.verdict)}</div></div>
+    <div class="block"><h4>Fixes after second review</h4><ul>${w.fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>
+    <div class="note">All Arabic still needs a read by a native speaker from the target market before posting.</div>`;
+}
+const LOG=[
+ ["Research Agent","Trusted Balesh context; web search results from 15 Nov 2026","Research Brief: 5 tables (trends, HR talking points, slang, competitors, dates), with sources and stated gaps","Read by you. No changes requested"],
+ ["Ideation Agent","Research Brief","6 campaign ideas: S1, S2, S3 (students), H1, H2 (HR), U1 (universities)","Shown to you for approval"],
+ ["Critic Agent, round 1","Research Brief and the 6 ideas","Scores on fit, voice, evidence and risk; flags; recommended top 4","You approved the top 4: S1, S2, H1, U1. S3 and H2 were not approved"],
+ ["Production Agent","The 4 approved ideas and the critic's flags","First drafts: 1 reel script, 1 carousel, 1 LinkedIn post, 1 email, each with captions, hashtags, timing and call to action","No separate decision. You reviewed the fixed versions"],
+ ["Critic Agent, round 2","The 4 first drafts","7 fixes: made-up app wording, licensed audio, an overstated claim, an unlabelled example, an invented origin story, an unsupported Jordan opening, an unconfirmed promise","No separate decision. You reviewed the fixed versions"],
+ ["Production Agent, fixes","The 7 fixes","Final drafts and this content calendar","You approved all 4 on 15 Nov 2026. Placeholders and a native-speaker read remain before posting"]
+];
+function renderLog(){
+  document.getElementById("log").innerHTML=`<tr><th>#</th><th>Agent</th><th>Input it read</th><th>What it produced</th><th>Human decision</th></tr>`+LOG.map((r,i)=>`<tr><td class="tc">${i+1}</td>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+}
+function render(){ renderWeek(); renderDraft(); }
+document.getElementById("week").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");
+  if(b){ const id=b.dataset.id; state[id]=state[id]===b.dataset.act?"wait":b.dataset.act; sel=id; save(); render(); return; }
+  const c=e.target.closest(".card"); if(c){ sel=c.dataset.id; render(); }
+});
+document.getElementById("week").addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){ e.preventDefault(); sel=e.target.dataset.id; render(); }
+});
+document.getElementById("draft").addEventListener("input",e=>{ if(e.target.dataset.note){ notes[e.target.dataset.note]=e.target.value; save(); } });
+const tabs={cal:document.getElementById("tab-cal"),log:document.getElementById("tab-log")};
+const show=v=>{ document.getElementById("view-cal").hidden=v!=="cal"; document.getElementById("view-log").hidden=v!=="log"; tabs.cal.setAttribute("aria-selected",v==="cal"); tabs.log.setAttribute("aria-selected",v==="log"); };
+tabs.cal.onclick=()=>show("cal"); tabs.log.onclick=()=>show("log");
+render(); renderLog();
+</script>

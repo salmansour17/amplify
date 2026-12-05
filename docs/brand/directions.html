@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplify Brand Directions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Alexandria:wght@500;700&family=Rubik:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a studio's identity proposal, confident and tidy.
+   IDEA: a brand sheet pinned on the wall: three option boards, then the chosen spec.
+   PICTURE: the recommended mark, huge, on its own indigo field.
+   COLOUR and TYPE: page chrome stays white and ink so each option shows its own colours; Readex Pro titles, Inter body.
+   LAYOUT: hero field, three boards side by side, then spec tables and a product preview. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111019);--panel:light-dark(#f6f6fa,#1a1926);--ink:light-dark(#17162b,#ecebf6);
+  --muted:light-dark(#5e5c78,#a3a1bf);--line:light-dark(#e3e2ee,#2c2a40);--pick:light-dark(#2b2a8c,#9d9cf7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+h3{font-size:20px;font-weight:600}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+/* hero */
+.hero{background:#2b2a8c;color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero p{color:#d9d8f6;font-size:17px}
+.bigmark{width:min(100%,420px);aspect-ratio:1;justify-self:center;border-radius:28%;background:#3a39b0;display:grid;place-items:center;box-shadow:0 30px 60px -20px #0b0a3d,inset 0 2px 0 #5a59cf}
+.bigmark svg{width:70%;height:70%;--bars:#fff;--dot:#ff8a1f}
+.lockups{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.lock{display:flex;align-items:center;gap:10px;background:#fff;color:#17162b;border-radius:16px;padding:10px 16px}
+.lock svg{width:34px;height:34px;--bars:#2b2a8c;--dot:#ff8a1f}
+.lock b{font:600 24px "Readex Pro",sans-serif;letter-spacing:-.02em}
+.lock.dark{background:#17162b;color:#fff}.lock.dark svg{--bars:#fff}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:22px;font-size:15px;color:#d9d8f6}
+.legend i{width:14px;height:14px;border-radius:4px;margin-top:5px}
+/* boards */
+.boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.board{border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.board.rec{border:2px solid var(--pick)}
+.bhead{background:var(--d);color:#fff;padding:22px;display:flex;flex-direction:column;gap:16px}
+.bhead .row{display:flex;align-items:center;gap:12px}
+.bhead svg{width:52px;height:52px}
+.bhead .wm{font:700 30px var(--f);letter-spacing:-.02em}
+.bhead .ar{font:600 22px var(--f)}
+.tagrec{align-self:flex-start;background:#fff;color:var(--d);font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.bbody{padding:20px;display:flex;flex-direction:column;gap:16px;flex:1}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw div{border-radius:12px;height:64px;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;font-size:11px;line-height:1.3;border:1px solid #0000001a}
+.typ{font-family:var(--f);font-size:26px;font-weight:700;line-height:1.15}
+.typ span{display:block;font-size:20px;font-weight:500}
+/* mini app */
+.mini{border-radius:14px;overflow:hidden;display:grid;grid-template-columns:44px 1fr;border:1px solid var(--line);background:#fff;color:var(--i);height:176px}
+.mini .side{background:var(--d);display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:10px}
+.mini .side svg{width:26px;height:26px}
+.mini .side i{width:18px;height:4px;border-radius:2px;background:#ffffff55}
+.mini .main{padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--s)}
+.card{background:#fff;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px #0000000f}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:600}
+.chip b{background:var(--i);color:#fff;border-radius:5px;padding:1px 5px;font-size:10px}
+.hook{font:600 13px "IBM Plex Sans Arabic",sans-serif;direction:rtl;text-align:right}
+.acts{display:flex;gap:6px;align-items:center}
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--x);color:var(--i)}
+.btn{margin-inline-start:auto;font-size:11px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--d);color:#fff}
+.why{font-size:14px;color:var(--muted)}
+.why b{color:var(--ink)}
+/* spec */
+.spec{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td code{font:500 13px ui-monospace,Consolas,monospace}
+.dot{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:middle;margin-inline-end:8px;border:1px solid #00000022}
+.scale div{display:flex;align-items:baseline;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.scale span{width:92px;flex:none;color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto}
+/* product preview */
+.app{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#17162b;display:grid;grid-template-columns:200px minmax(0,1fr) 230px;font-size:13px}
+.nav{background:#17162b;color:#d8d7ee;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav .brand{display:flex;align-items:center;gap:8px;color:#fff;font:600 18px "Readex Pro";margin-bottom:12px}
+.nav .brand svg{width:26px;height:26px;--bars:#fff;--dot:#ff8a1f}
+.nav .client{background:#ffffff14;border-radius:10px;padding:8px 10px;margin-bottom:10px;color:#fff}
+.nav a{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none}
+.nav a.on{background:#2b2a8c;color:#fff}
+.cal{padding:16px;background:#f6f6fa;display:flex;flex-direction:column;gap:12px}
+.cal .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cal h4{margin:0;font:600 18px "Readex Pro"}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.day{display:flex;flex-direction:column;gap:6px}
+.day small{color:#5e5c78;font-weight:600}
+.post{background:#fff;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px;border:1px solid #e3e2ee}
+.post.sel{border:2px solid #2b2a8c}
+.seg{font-size:10px;font-weight:600;border-radius:999px;padding:1px 7px;align-self:flex-start}
+.s1{background:#ffe8d1;color:#8a4300}.s2{background:#e6e5fb;color:#2b2a8c}.s3{background:#dff3e8;color:#1e6b46}
+.wait{font-size:10px;font-weight:600;color:#8a5a00}
+.rail{border-inline-start:1px solid #e3e2ee;padding:16px;display:flex;flex-direction:column;gap:10px}
+.rail h5{margin:0;font:600 15px "Readex Pro"}
+.bar{display:grid;grid-template-columns:1fr 60px;gap:8px;align-items:center;font-size:12px}
+.bar i{height:6px;border-radius:3px;background:linear-gradient(90deg,#2b2a8c var(--v),#e3e2ee var(--v))}
+.go{background:#2b2a8c;color:#fff;border-radius:10px;padding:9px;text-align:center;font-weight:600}
+.ghost{border:1px solid #e3e2ee;border-radius:10px;padding:9px;text-align:center;font-weight:600}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.rule{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.rule .demo{height:96px;border-radius:12px;display:grid;place-items:center;background:var(--panel)}
+.rule svg{--bars:#2b2a8c;--dot:#ff8a1f}
+.note{border-inline-start:4px solid #ff8a1f;background:var(--panel);padding:14px 16px;border-radius:10px}
+@media(max-width:1000px){.boards,.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.app{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;flex-wrap:wrap;align-items:center}.nav .brand,.nav .client{margin:0}.rail{border-inline-start:0;border-top:1px solid #e3e2ee}}
+@media(max-width:700px){.hero .wrap,.grid2,.boards,.rules{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.bigmark{width:min(100%,260px)}}
+@media(prefers-reduced-motion:no-preference){.bigmark svg .b{transform-origin:bottom;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}.bigmark svg .b2{animation-delay:.12s}.bigmark svg .b3{animation-delay:.24s}.bigmark svg circle{animation:pop .5s .5s both}}
+@keyframes rise{from{transform:scaleY(.2)}}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mA" viewBox="0 0 48 48">
+    <rect class="b" x="6" y="25" width="7.5" height="15" rx="3.75" fill="var(--bars)"/>
+    <rect class="b b2" x="16" y="18" width="7.5" height="22" rx="3.75" fill="var(--bars)"/>
+    <rect class="b b3" x="26" y="11" width="7.5" height="29" rx="3.75" fill="var(--bars)"/>
+    <circle cx="39.5" cy="8.5" r="4.5" fill="var(--dot)"/>
+  </symbol>
+  <symbol id="mB" viewBox="0 0 48 48">
+    <path d="M11 7h26a7 7 0 0 1 7 7v15a7 7 0 0 1-7 7H21l-9 7v-7h-1a7 7 0 0 1-7-7V14a7 7 0 0 1 7-7z" fill="var(--bars)"/>
+    <path d="M15 26l9-8.5 9 8.5" fill="none" stroke="var(--dot)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="mC" viewBox="0 0 48 48">
+    <circle cx="16" cy="27" r="8.5" fill="none" stroke="var(--bars)" stroke-width="5.5"/>
+    <path d="M24.5 17v19" stroke="var(--bars)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M31 19a11 11 0 0 1 0 16M37 13a19 19 0 0 1 0 28" fill="none" stroke="var(--dot)" stroke-width="4.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="small" style="color:#ffb470;font-weight:600">Recommended direction A · Indigo and Saffron</p>
+      <h1 style="margin-top:10px">A marketing team that asks before it posts.</h1>
+      <p style="margin-top:16px">The mark is the product. Three bars rise like a volume meter: the research, ideation and production agents doing the work. The saffron dot above them is the person who approves it. Nothing gets louder without you.</p>
+      <div class="lockups">
+        <div class="lock"><svg><use href="#mA"/></svg><b>amplify</b></div>
+        <div class="lock dark"><svg><use href="#mA"/></svg><b style="font-family:'Readex Pro'">أمبليفاي</b></div>
+      </div>
+      <div class="legend">
+        <i style="background:#fff"></i><span>Bars: the agents. Rounded and rising like a volume meter, which reads the same in Arabic and English, so the mark never needs mirroring.</span>
+        <i style="background:#ff8a1f"></i><span>Dot: the human approver. Always saffron, always above, never inside the bars.</span>
+      </div>
+    </div>
+    <div class="bigmark" role="img" aria-label="Amplify mark: three rising bars and a saffron dot"><svg viewBox="0 0 48 48"><use href="#mA"/></svg></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div>
+      <h2>Three directions</h2>
+      <p class="muted" style="margin-top:8px">Each board shows the mark, an English and Arabic lockup, the palette, the type pairing and the same approval card in that skin. All three typefaces are free on Google Fonts and cover Arabic and Latin, so one family can carry both scripts.</p>
+    </div>
+    <div class="boards" id="boards"></div>
+  </div>
+</section>
+
+<section class="band spec">
+  <div class="wrap">
+    <div>
+      <h2>Direction A, as a system</h2>
+      <p class="muted" style="margin-top:8px">If you choose A, these become the design tokens in <code>packages/ui</code>. Saffron is a fill and highlight colour only: it fails contrast as text on white, so text on saffron is always ink.</p>
+    </div>
+    <div class="grid2">
+      <div class="scroll"><table class="stack" id="tok"></table></div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="scroll"><table class="stack" id="sem"></table></div>
+        <div class="scale" id="scale"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div>
+      <h2>How the product would look</h2>
+      <p class="muted" style="margin-top:8px">The week view from the Balesh prototype, rebuilt in direction A. Agencies switch clients from the top of the sidebar; every post carries one audience segment and waits for approval.</p>
+    </div>
+    <div class="app">
+      <nav class="nav">
+        <div class="brand"><svg><use href="#mA"/></svg>amplify</div>
+        <div class="client">Balesh ▾</div>
+        <a class="on" href="#preview">Calendar</a><a href="#preview">Cycles</a><a href="#preview">Studio</a><a href="#preview">Approvals</a><a href="#preview">Brand kit</a><a href="#preview">Analytics</a>
+      </nav>
+      <div class="cal" id="preview">
+        <div class="top"><h4>Week of 16 November</h4><span class="ghost" style="padding:6px 12px">New cycle</span></div>
+        <div class="week" id="week"></div>
+      </div>
+      <aside class="rail">
+        <h5>Why this post</h5>
+        <p style="font-size:12px;color:#5e5c78">Overthinking lip-sync trend is live on Instagram and TikTok this week. Source: New Engen, 13 Nov 2026.</p>
+        <div id="bars"></div>
+        <div class="go">Approve</div><div class="ghost">Request changes</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band spec">
+  <div class="wrap">
+    <h2>Logo rules</h2>
+    <div class="rules">
+      <div class="rule"><div class="demo"><svg width="56" height="56" style="outline:1px dashed var(--muted);outline-offset:14px"><use href="#mA"/></svg></div><b>Clear space</b><span class="muted small">Keep one dot-width of empty space on every side.</span></div>
+      <div class="rule"><div class="demo" style="gap:14px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px"><svg width="16" height="16"><use href="#mA"/></svg><svg width="24" height="24"><use href="#mA"/></svg><svg width="40" height="40"><use href="#mA"/></svg></div><b>Minimum size</b><span class="muted small">16px for favicons. Below 24px, drop the wordmark.</span></div>
+      <div class="rule"><div class="demo" style="background:#2b2a8c"><svg width="56" height="56" style="--bars:#fff"><use href="#mA"/></svg></div><b>On colour</b><span class="muted small">White bars on indigo or ink. The dot stays saffron on every ground.</span></div>
+      <div class="rule"><div class="demo"><svg width="56" height="56" style="--dot:#2b2a8c;opacity:.45"><use href="#mA"/></svg></div><b>Never</b><span class="muted small">Recolour the dot, add a fourth bar, outline the mark or put it on a photo without a tile.</span></div>
+    </div>
+    <p class="note small"><b>Check the name before you spend on it.</b> "Amplify" is also the name of Amazon's AWS Amplify developer platform, which sits in the same software trademark classes. Before buying a domain or printing anything, run a trademark search in Jordan and in your target markets, or consider a distinct full name such as "Amplify Studio" with its own domain. The mark above works with any name.</p>
+  </div>
+</section>
+
+<script>
+{
+const D=[
+ {id:"A",name:"Indigo and Saffron",rec:true,sym:"mA",d:"#2b2a8c",x:"#ff8a1f",s:"#eeedfa",i:"#17162b",f:"'Readex Pro'",font:"Readex Pro",
+  why:"Calm and trustworthy for agencies, warm and loud enough for small businesses. No major social tool owns indigo with orange. The mark tells the product story on its own."},
+ {id:"B",name:"Pomegranate",sym:"mB",d:"#b3183a",x:"#1f8a84",s:"#fbeaee",i:"#22121a",f:"Alexandria",font:"Alexandria",
+  why:"The most regional and the most expressive: pomegranate red with a teal accent and a speech bubble that points up. Risk: red sits close to Hootsuite, and red buttons read as warnings."},
+ {id:"C",name:"Cobalt and Sun",sym:"mC",d:"#1e46f0",x:"#ffc93c",s:"#e9eeff",i:"#0c1230",f:"Rubik",font:"Rubik",
+  why:"The most playful: a lowercase a sending out signal waves. Easy to like, but cobalt blue is the default colour of SaaS, so it is the hardest to remember."}];
+const card=b=>`<div class="mini" style="--d:${b.d};--x:${b.x};--s:${b.s};--i:${b.i}">
+  <div class="side"><svg style="--bars:#fff;--dot:${b.x}"><use href="#${b.sym}"/></svg><i></i><i></i><i></i></div>
+  <div class="main"><div class="card"><span class="chip"><b>IG</b>Reel · Mon 8:00 pm</span>
+  <div class="hook">أنا قبل ما أكبس Apply على أول تدريب بحياتي</div>
+  <div class="acts"><span class="badge">Awaiting approval</span><span class="btn">Approve</span></div></div></div></div>`;
+document.getElementById("boards").innerHTML=D.map(b=>`<article class="board${b.rec?" rec":""}" style="--d:${b.d};--f:${b.f}">
+ <div class="bhead">${b.rec?'<span class="tagrec">Recommended</span>':""}
+  <div class="row"><svg style="--bars:#fff;--dot:${b.x}"><use href="#${b.sym}"/></svg><span class="wm">amplify</span></div>
+  <span class="ar">أمبليفاي</span></div>
+ <div class="bbody"><h3>${b.id} · ${b.name}</h3>
+  <div class="sw">${[["Dominant",b.d,"#fff"],["Accent",b.x,b.i],["Support",b.s,b.i],["Ink",b.i,"#fff"]].map(([n,c,t])=>`<div style="background:${c};color:${t}"><b>${n}</b>${c}</div>`).join("")}</div>
+  <div class="typ" style="--f:${b.f}">Post less. Say more.<span>انشر أقل، وقول أكثر</span></div>
+  <span class="muted small">${b.font} for headings in both scripts · Inter and IBM Plex Sans Arabic for the interface</span>
+  ${card(b)}
+  <p class="why"><b>Why:</b> ${b.why}</p></div></article>`).join("");
+const T=[["Primary","#2b2a8c","#9d9cf7","Buttons, links, selected states"],["Primary hover","#3a39b0","#b4b3fa","Hover and pressed"],["Accent","#ff8a1f","#ff9a3d","The approval dot, highlights, focus rings on dark"],["Ground","#ffffff","#111019","Page"],["Surface","#f6f6fa","#1a1926","Panels, calendar"],["Line","#e3e2ee","#2c2a40","Borders, dividers"],["Ink","#17162b","#ecebf6","Text"],["Muted","#5e5c78","#a3a1bf","Secondary text"]];
+const sw=c=>`<span class="dot" style="background:${c}"></span><code>${c}</code>`;
+document.getElementById("tok").innerHTML=`<thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Use</th></tr></thead><tbody>${T.map(r=>`<tr><td>${r[0]}</td><td>${sw(r[1])}</td><td>${sw(r[2])}</td><td>${r[3]}</td></tr>`).join("")}</tbody>`;
+const S=[["Approved","#1e8a5a"],["Awaiting approval","#b26b00"],["Rejected","#c62d3a"],["Needs real data","#b26b00"]];
+document.getElementById("sem").innerHTML=`<thead><tr><th>Status colour</th><th>Value</th></tr></thead><tbody>${S.map(r=>`<tr><td>${r[0]}</td><td>${sw(r[1])}</td></tr>`).join("")}</tbody>`;
+const Z=[["Display 40","40px","600","Readex Pro","أسبوع المحتوى"],["Title 24","24px","600","Readex Pro","Week of 16 November"],["Body 15","15px","400","Inter","Every post waits for your approval."],["Label 13","13px","500","Inter","Awaiting approval"]];
+document.getElementById("scale").innerHTML=Z.map(z=>`<div><span>${z[0]}</span><b style="font:${z[2]} ${z[1]}/1.2 '${z[3]}','IBM Plex Sans Arabic',sans-serif">${z[4]}</b></div>`).join("");
+const W=[["Mon",[["Students JO","s1","أنا قبل ما أكبس Apply…",1]]],["Tue",[["HR","s2","A degree tells you what a student studied…"]]],["Wed",[["Universities","s3","Career fair season just ended…"]]],["Thu",[["Students EG","s1","عايزين خبرة… عشان تدريب؟"]]],["Fri",[]]];
+document.getElementById("week").innerHTML=W.map(([d,ps])=>`<div class="day"><small>${d}</small>${ps.map(p=>`<div class="post${p[3]?" sel":""}"><span class="seg ${p[1]}">${p[0]}</span><span style="font-weight:600">${p[2]}</span><span class="wait">Awaiting approval</span></div>`).join("")||'<div class="post" style="border-style:dashed;color:#5e5c78">Nothing planned</div>'}</div>`).join("");
+document.getElementById("bars").innerHTML=[["Audience fit",5],["Voice",5],["Evidence",4],["Risk",4]].map(([n,v])=>`<div class="bar"><span>${n} ${v}/5</span><i style="--v:${v*20}%"></i></div>`).join("");
+}
+</script>
+</body>
+</html>

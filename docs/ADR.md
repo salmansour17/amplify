@@ -1,0 +1,151 @@
+# Architecture decision record
+
+Decisions are added when they are made, not reconstructed later. Each entry says what forced the decision, what was chosen, what was rejected and why, and what it costs later. Status **Proposed** means the founder has not yet confirmed it.
+
+## 1. A modular monolith, not microservices
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: One small team, no customers yet, and a domain whose parts (brands, cycles, content, approvals) change together while the product is found. The product still has to be built so parts can be split later.
+
+Decision: One TypeScript codebase with domain modules in `packages/core`, deployed as two processes (API and worker) against one Postgres database. Module boundaries are enforced by a test that fails on forbidden imports.
+
+Rejected: **Microservices from day one** (Rahmeh's assignment 2 shape) because every feature would cross a network boundary and a deploy pipeline per service, for a team of one or two. **A single process** because cycles and scheduled publishing would block API requests.
+
+Consequences: Simple deploys and refactors now. Splitting a module out later means replacing in-process calls with HTTP, which the boundary rules make mechanical.
+
+## 2. TypeScript end to end, NestJS, React, Prisma
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: The web app, API, worker and shared schemas must agree on types, and the team already ships this stack (Jiwar).
+
+Decision: npm workspaces monorepo; NestJS for API and worker; React with Vite, TanStack Router and Query, Tailwind and Radix for the web; Prisma for the database; Zod schemas shared between web, API and agent outputs.
+
+Rejected: **Next.js** for the app, because the product is an authenticated single-page app with a separate API and worker; server rendering adds little and splits logic between two servers. **Python for the agents**, because a second language doubles tooling and the Anthropic TypeScript SDK covers everything needed.
+
+Consequences: One language and one test runner. Next.js or Astro may still be used for the public marketing site, which is a separate app.
+
+## 3. Postgres as database and job queue
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: Cycles are long, multi-step and pause for humans; posts must publish at exact times; nothing may be lost or run twice.
+
+Decision: Postgres (Supabase) for all data, and pg-boss (a Postgres-backed queue) for jobs, delayed jobs and cron. The cycle state machine lives in tables; a state change and its next job are written in one transaction.
+
+Rejected: **Temporal**, excellent but a cluster to run or pay for, sized for problems we do not have yet. **Inngest or Trigger.dev**, good, but put the core loop on a third-party runtime. **BullMQ**, adds Redis as a second stateful service.
+
+Consequences: One stateful service to back up and secure. If job volume outgrows Postgres, the queue sits behind an interface and can move to a dedicated system.
+
+## 4. Multi-tenancy in one schema with row-level security
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: Agencies hold many client brands; a leak between customers would end the business.
+
+Decision: Shared tables with `org_id` on every tenant-owned row. The API sets the organisation per request; Postgres row-level security policies enforce it as a second wall. Tests call every endpoint as another organisation's user and expect 404.
+
+Rejected: **A database per tenant**, strong isolation but heavy migrations and cost at hundreds of small customers. **App-level checks only**, one missed `where` clause away from a leak.
+
+Consequences: Every query runs inside a transaction that sets the tenant. Enterprise customers who need their own database can get one later through the same schema.
+
+## 5. The cycle is a code-driven workflow on the Claude Messages API
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: The prototype's agents run in a fixed order with two human gates, and every step must be costed, versioned and auditable.
+
+Decision: Each agent is one or a few Messages API calls with structured outputs, orchestrated by the cycle state machine. Research uses the web search server tool for cited, dated sources. Default model `claude-opus-5-5` with adaptive thinking, set per step in one config file. Prompt caching on the brand kit; Message Batches for steps no one is waiting for; server-side refusal fallback enabled and logged.
+
+Rejected: **Claude Managed Agents** and other autonomous agent loops, because the order of steps is known in advance and the product's value is control and auditability; an open loop would make cost and output shape less predictable. **Multiple model providers** at the start, because evals and guardrails would have to be built twice.
+
+Consequences: Predictable cost per cycle and a disclosure log for free. If a step later needs open-ended tool use (for example, deep competitor research), that one step can become an agent without changing the others.
+
+## 6. Deterministic guardrails sit between the model and the user
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: The promise "no invented facts" cannot rest on a prompt alone.
+
+Decision: A guardrail engine in code runs on every agent output: numbers and names must trace to the facts ledger, research must carry sources, one segment per item, dialect and brand rules, platform limits. Failures become data requests or repair calls.
+
+Rejected: Prompt-only instructions, which the prototype showed are necessary but not sufficient.
+
+Consequences: Some valid drafts will be flagged; the UI must make resolving a flag one click.
+
+## 7. Platform publishing behind adapters, assisted publishing first
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: Meta, LinkedIn and TikTok each gate their publishing APIs behind reviews that take weeks and can be refused.
+
+Decision: One adapter interface per platform. Every platform starts in assisted mode (reminder, copy, download, mark as posted) and moves to direct publishing when its review is granted. Reviews are started in phase 0.
+
+Consequences: The product is sellable before any review lands. The calendar and approval flows do not depend on direct publishing.
+
+## 8. Slides rendered with headless Chromium
+
+Date: 2026-12-04 · Status: Proposed
+
+Context: Carousels need on-brand images in Arabic and English.
+
+Decision: Brand templates in HTML and CSS, rendered to PNG by Playwright's Chromium in the worker.
+
+Rejected: **Satori and similar SVG renderers**, fast but weak on Arabic shaping and right-to-left layout.
+
+Consequences: The worker image is larger and rendering costs CPU; renders are cached by content hash.
+
+## 9. Billing through a merchant of record
+
+Date: 2026-12-04 · Status: Open, needs the founder's input
+
+Context: The company's legal home decides which payment providers can pay it out. Stripe does not onboard businesses registered in Jordan or Egypt directly (check this for the company's actual entity).
+
+Options: **Paddle or Lemon Squeezy** as merchant of record (they sell to the customer and handle VAT and sales tax worldwide, then pay the company); **Stripe** through an entity in a supported country such as the UAE; a **regional gateway** (PayTabs, Paymob) for local cards.
+
+Proposal: Paddle for subscriptions at launch, behind a `billing` interface so a regional gateway can be added for customers who need local payment methods.
+
+## 10. Brand: Partners mark, light-led Pomegranate palette, Soft studio UI
+
+Date: 2026-12-05 · Status: Decided by the founder
+
+Context: Round 1 (2026-12-04) showed three directions; the founder chose direction B's colours and rejected all three logos. Round 2 (2026-12-05) showed six marks and three UI styles.
+
+Decision: The **Partners** mark (two overlapping circles, pomegranate and teal, ink overlap); the founder preferred it over the recommended "Lean-in A". The palette's roles are **flipped** from the round 2 proposal at the founder's request: white, warm grey and blush cover most of every screen, and pomegranate `#b3183a` and teal `#1f8a84` are accents only. The **Soft studio** UI style. Because the brand is red, errors never rely on red alone.
+
+Rejected: Directions A (Indigo and Saffron) and C (Cobalt and Sun); the five other round 2 marks; the Briefing paper and Bold blocks styles for the app (Briefing paper is kept for reports and PDFs).
+
+Consequences: Tokens and rules in [`brand/BRAND.md`](brand/BRAND.md) are the source for `packages/ui` (task P0-05).
+
+## 11. Positioned as "your marketing co-founder"
+
+Date: 2026-12-05 · Status: Decided by the founder
+
+Context: The product was described as an AI marketing team. The founder wants it presented as a partner, not a tool.
+
+Decision: Tagline "Your marketing co-founder" (Arabic: شريكك المؤسّس في التسويق). The product behaves like one: it owns a strategy, does the work, checks in daily on WhatsApp and raises opportunities, and it asks before acting publicly or spending money.
+
+Consequences: The strategist, the daily recap and the "Today" home screen become P0, because without them the positioning is not true. The co-founder chat is always one line away in the UI.
+
+## 12. Daily recap through the WhatsApp Business Platform
+
+Date: 2026-12-05 · Status: Proposed
+
+Context: The founder wants a WhatsApp message every morning (or evening) that recaps the previous day.
+
+Decision: Meta's WhatsApp Business Platform Cloud API, sent directly from the worker, from a dedicated Amplify business number. The recap is a pre-approved template with variables; figures are inserted from stored data, never generated. Buttons open signed links; approvals are never made blind from a chat. Email is the fallback channel.
+
+Rejected: **Unofficial WhatsApp automation** (libraries that drive WhatsApp Web), which breaks WhatsApp's terms and gets numbers banned. **A messaging reseller (Twilio, 360dialog)** at the start, because it adds a margin and a second dashboard; it stays an option if template management becomes painful.
+
+Consequences: Needs Meta business verification (shared with the Instagram review), template approval and opt-in per phone number. Meta charges per template message, so the recap's cost is part of every plan.
+
+## 13. Autonomy is opt-in and levelled
+
+Date: 2026-12-05 · Status: Proposed
+
+Context: The P2 features (autonomous ads, a multi-agent department) push towards acting without asking, while the product's trust rests on approval.
+
+Decision: Three autonomy levels per feature (suggest, act with approval, act within rules). Everything starts at level 1 or 2. Level 3 is opt-in per feature, with hard limits (budget caps, allowed actions) checked in code by the `autonomy` module, and a single pause switch. Every autonomous action is in the disclosure log.
+
+Consequences: ADR 5 still holds for P0: cycles are workflows driven by code. In P2 the "department" is the same agents given scheduled triggers and level 3 permissions, not a free-roaming agent loop, unless evals show a step needs open-ended tool use.

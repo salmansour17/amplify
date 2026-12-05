@@ -1,0 +1,285 @@
+# Amplify: architecture
+
+Status: **proposed**, 2026-12-04. Each choice here has an entry in [`ADR.md`](ADR.md) with what was rejected and why. Nothing is built yet.
+
+## 1. Shape of the system
+
+A **modular monolith** in one TypeScript monorepo: one API process and one worker process built from the same modules, one Postgres database, and a React web app. Modules have hard boundaries (enforced by a test, as in the Rahmeh project) so any of them can become its own service later without a rewrite.
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W[Web app<br/>React SPA]
+    R[Client reviewer<br/>magic link]
+  end
+  subgraph Amplify
+    API[API<br/>NestJS]
+    WK[Worker<br/>NestJS standalone]
+    DB[(Postgres<br/>data + job queue)]
+    ST[(Object storage<br/>media)]
+  end
+  subgraph External
+    AN[Claude API<br/>Messages + web search]
+    META[Meta Graph API<br/>Instagram, Facebook]
+    LI[LinkedIn API]
+    TT[TikTok API<br/>later]
+    PAY[Billing provider]
+    MAIL[Email provider]
+    WA[WhatsApp Business<br/>Cloud API]
+  end
+  W -->|HTTPS, JWT| API
+  R -->|HTTPS, signed token| API
+  API --> DB
+  API --> ST
+  API -->|enqueue| DB
+  WK -->|poll jobs| DB
+  WK --> ST
+  WK --> AN
+  WK --> META
+  WK --> LI
+  WK --> WA
+  WA -->|replies, webhooks| API
+  WK -.-> TT
+  API --> PAY
+  PAY -->|webhooks| API
+  WK --> MAIL
+```
+
+**Why two processes from one codebase.** The API must answer in milliseconds. A cycle runs for minutes (web research, several model calls, image rendering) and publishing must fire at exact times. Those run in the worker, which pulls jobs from a queue stored in the same Postgres database. Both processes import the same modules, so there is one place where each rule lives.
+
+## 2. Repository layout
+
+```
+amplify/
+  apps/
+    web/          React + Vite SPA (app, client review pages)
+    api/          NestJS HTTP API, OpenAPI at /api/docs
+    worker/       NestJS standalone app: job handlers, schedulers
+  packages/
+    core/         Domain modules (see section 3): entities, services, repositories, policies
+    agents/       Agent definitions: prompts (versioned), output schemas, guardrail checks, evals
+    shared/       Zod schemas, enums and API types used by web and api
+    ui/           Design system: tokens, Tailwind preset, React components (Radix-based)
+    db/           Prisma schema, migrations, seed, row-level-security SQL
+    integrations/ Platform adapters (Meta, LinkedIn, TikTok), billing, email, storage
+  infra/          Terraform and deploy config
+  e2e/            Playwright tests
+  docs/           PRD, architecture, decisions, roadmap, brand
+  prototype/      The hand-run Balesh cycle that this product automates
+```
+
+npm workspaces, as in Jiwar. Node 22 LTS, TypeScript strict everywhere.
+
+## 3. Modules
+
+| Module | Owns | Talks to |
+|---|---|---|
+| Module | Owns | Talks to | Priority |
+|---|---|---|---|
+| `identity` | Users, organisations, memberships, roles, invitations, reviewer links, phone numbers and messaging consent | nothing | P0 |
+| `brands` | The brand brain: facts ledger, offers, audiences with dialect, voice guide, guardrails, visual identity, competitors, learned preferences | `identity` | P0 |
+| `onboarding` | Website and social crawl, onboarding interview, brand brain draft for review | `brands`, `research` | P0 |
+| `research` | Evidence records (source URL, title, published date, retrieved date, excerpt), trend snapshots, research cache | `brands` | P0 |
+| `strategy` | Monthly plans: goals, KPIs, pillars, channel mix, cadence, key dates; monthly reviews | `brands`, `research`, `analytics` | P0 |
+| `cycles` | Weekly cycles, the state machine, agent runs, ideas, critic reviews, the disclosure log | `brands`, `strategy`, `research`, `content` | P0 |
+| `content` | Content items, versions, slides, captions, hashtags, data requests, media renders | `brands` | P0 |
+| `approvals` | Approval requests, decisions, comments, audit trail | `content`, `identity` | P0 |
+| `scheduling` | Calendar slots, publish jobs, posting-time rules | `content`, `approvals`, `channels` | P0 |
+| `channels` | Connected social accounts, encrypted tokens, publish and insights adapters | `integrations` package | P0 |
+| `briefings` | The daily recap: assembling yesterday's events and metrics, choosing the opportunity, delivering by WhatsApp or email, replies | `cycles`, `approvals`, `scheduling`, `analytics`, `leads` (read only) | P0 |
+| `analytics` | Metric snapshots per post, account, audience and pillar; reports | `channels` | P1 |
+| `competitors` | Tracked competitor accounts, post snapshots, weekly digests | `brands`, `research` | P1 |
+| `leads` | Lead capture pages and forms, DM and WhatsApp keyword capture, lead inbox, pipeline stages, source attribution | `brands`, `channels` | P1 |
+| `email` | Lists, consent, campaigns, sequences, sending, bounces and unsubscribes | `brands`, `content`, `leads` | P1 |
+| `ads` | Ad accounts, campaigns drafted from posts, budgets, rules, spend ledger | `channels`, `analytics` | P2 |
+| `opportunities` | Scheduled scans and the opportunities they raise | `research`, `competitors`, `analytics`, `strategy` | P2 |
+| `autonomy` | Per-feature autonomy levels and rules, checked before any action | `identity` | P0 (levels 1 and 2), P2 (level 3) |
+| `billing` | Plans, subscriptions, usage ledger (tokens, searches, renders, messages, cycles), limits | `identity` | P0 |
+| `audit` | Append-only log of security-relevant actions | all write to it | P0 |
+
+Rules (checked by `tests/module-boundaries.test.ts`):
+
+- A module imports another module only through its public `index.ts`, and only if the table above allows it. No cycles.
+- Only the owning module reads or writes its tables.
+- Cross-module side effects go through domain events (an in-process event bus, persisted to an outbox table so the worker can react reliably).
+
+## 4. The cycle engine
+
+The prototype's four agents become a **workflow run by code**, not a free-roaming agent. Each step is one or a few Claude API calls with a typed output; the code decides what runs next. This keeps cost predictable, makes every step auditable, and makes the two human gates ordinary states.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Researching: start
+  Researching --> Ideating
+  Ideating --> CritiquingIdeas
+  CritiquingIdeas --> AwaitingIdeaApproval
+  AwaitingIdeaApproval --> Ideating: request changes
+  AwaitingIdeaApproval --> Producing: approve ideas
+  Producing --> CritiquingDrafts
+  CritiquingDrafts --> Revising: fixes found
+  Revising --> AwaitingDraftApproval
+  CritiquingDrafts --> AwaitingDraftApproval: no fixes
+  AwaitingDraftApproval --> Producing: request changes
+  AwaitingDraftApproval --> Scheduled: approve drafts
+  Scheduled --> [*]
+  Researching --> Failed
+  Ideating --> Failed
+  Producing --> Failed
+  Failed --> Researching: retry from last good step
+```
+
+How it runs:
+
+1. Each state transition is a row update plus a job on the queue, in one database transaction (no lost or doubled steps).
+2. Each agent step writes an **agent run** record: agent, model, prompt version, input references, output, tokens, cost, latency, status. The disclosure log is a view over agent runs and approval decisions, so it can never drift from what happened.
+3. Outputs are validated twice: by the JSON schema (structured outputs), then by the **guardrail engine** (section 5). A failed check either triggers one automatic repair call or marks the item for a human.
+4. Humans can edit any idea or draft between steps. Edits are new versions, never overwrites.
+
+### Agents
+
+| Agent | Input | Output (schema in `packages/agents`) | Claude features |
+|---|---|---|---|
+| Research | Brand kit, segments, markets, dates | Trends, talking points, phrases, competitor notes, dates; each with evidence or `ai_inference` | Web search server tool (`web_search_20260209`), which returns cited, dated results |
+| Ideation | Research brief, brand kit, past performance | N ideas, each tied to one segment and to evidence ids | Structured outputs |
+| Critic | Ideas or drafts, rubric, brand kit | Scores per criterion, flags, verdicts, fixes | Structured outputs; separate prompt so it does not grade its own work |
+| Production | Approved ideas, brand kit, format specs | Drafts per format: slides with visual direction, scripts with timings, captions per language, hashtags, CTA, data requests | Structured outputs, streaming for long drafts |
+
+Model use: every step defaults to `claude-opus-5-5` with adaptive thinking, configured per step in one file so a cheaper model can be tried per step once the eval suite shows it holds quality. The brand kit and system prompts are stable prefixes, so prompt caching cuts the cost of repeated calls within a cycle. Steps that are not waiting on a person (overnight research refresh, bulk re-scoring) go through the Message Batches API at half price. Refusals are handled with the API's server-side fallback option, and logged.
+
+### Above the cycle: strategy and the brand brain
+
+```mermaid
+flowchart LR
+  ON[Onboarding] --> BB[(Brand brain)]
+  BB --> ST[Monthly strategy]
+  ST --> CY[Weekly cycles]
+  CY --> PUB[Publish]
+  PUB --> AN[Analytics]
+  AN --> BB
+  AN --> ST
+  AN --> BR[Daily recap]
+  CY --> BR
+```
+
+The strategist runs once a month (and on demand). Its plan sets the pillars, audiences, cadence and dates each weekly cycle works from, so cycles stop being one-off weeks. Approvals, edits and results write back to the brand brain as learned preferences ("this owner always shortens hooks", "carousels beat reels for this audience"), which every agent reads.
+
+### The daily recap
+
+1. A scheduled job per organisation fires at the owner's chosen local time.
+2. `briefings` collects yesterday's events and metrics from the other modules into a typed summary. **Numbers come from the database only.** The model may choose which items matter and write the wording, but every figure is inserted from the summary, never generated.
+3. The text is filled into a pre-approved WhatsApp template (or email if the owner prefers or WhatsApp fails).
+4. Buttons carry signed, expiring links into the app. Replies such as "stop" or a question go to an inbound webhook; questions get an answer in the app's co-founder chat and a short reply on WhatsApp.
+
+### Autonomy
+
+Every action that publishes, sends or spends asks the `autonomy` module first. Level 1 (suggest) and level 2 (act with approval) exist from P0; level 3 (act within rules) is built with ads in P2. A single pause switch per organisation stops all outgoing actions.
+
+## 5. Guardrail engine
+
+Deterministic checks in `packages/agents/guardrails`, run on every agent output before anyone sees it. They are the product's promise, so they are tested like business logic.
+
+| Check | Rule |
+|---|---|
+| Numbers | Every number, percentage or count in a draft must match a fact in the brand's ledger, or be turned into a data request. |
+| Names and quotes | Partner names, testimonials and quotes must come from the ledger. Otherwise: data request. |
+| Evidence | Every research item has a source URL and a retrieved date, or carries the `ai_inference` label. Dead or off-domain links are flagged. |
+| Segment isolation | Every idea and draft targets exactly one segment. |
+| Language and dialect | Arabic text for a segment is checked for the segment's dialect and for formal register where informal is required (model-graded, with examples per dialect). |
+| Brand rules | Banned words and phrases, tone rules and hashtag limits from the brand kit. |
+| Platform limits | Caption length, hashtag count, slide count, video length per platform. |
+
+## 6. Data model (core tables)
+
+Every tenant-owned table has `org_id`. Postgres row-level security policies restrict every query to the caller's organisation, as a second wall behind the application's own checks.
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ MEMBERSHIP : has
+  USER ||--o{ MEMBERSHIP : has
+  ORGANIZATION ||--o{ BRAND : owns
+  BRAND ||--o{ FACT : "facts ledger"
+  BRAND ||--o{ SEGMENT : "audiences"
+  BRAND ||--o{ CHANNEL : "connected accounts"
+  BRAND ||--o{ CYCLE : runs
+  CYCLE ||--o{ AGENT_RUN : logs
+  CYCLE ||--o{ IDEA : proposes
+  IDEA ||--o{ CRITIC_REVIEW : scored_by
+  IDEA ||--o| CONTENT_ITEM : becomes
+  CONTENT_ITEM ||--o{ CONTENT_VERSION : versions
+  CONTENT_ITEM ||--o{ APPROVAL : decided_by
+  CONTENT_ITEM ||--o{ DATA_REQUEST : needs
+  CONTENT_ITEM ||--o{ PUBLICATION : published_as
+  CYCLE ||--o{ EVIDENCE : cites
+  IDEA }o--o{ EVIDENCE : based_on
+  SEGMENT ||--o{ IDEA : targets
+  ORGANIZATION ||--o{ USAGE_EVENT : meters
+```
+
+Key fields worth fixing early:
+
+- `fact`: claim, value, unit, source, verified_by, verified_at, expires_at. Facts expire so stale numbers resurface as data requests.
+- `segment`: name, language, dialect (`ar-JO`, `ar-EG`, ...), register, platforms, tone notes, example posts.
+- `agent_run`: agent, model, prompt_version, input_refs, output (JSONB), input_tokens, output_tokens, cache_read_tokens, cost_usd, latency_ms, status, error.
+- `content_version`: format, body (JSONB, schema per format), captions per locale, hashtags, cta, created_by (user or agent run).
+- `approval`: decision, actor (user or reviewer link), comment, version id. An approval is tied to a version, so editing after approval resets the status.
+
+## 7. Web app
+
+React, Vite, TypeScript, TanStack Router (typed routes) and TanStack Query, Tailwind with the Amplify tokens from `packages/ui`, Radix primitives for accessible menus, dialogs and popovers, react-i18next with full RTL. Same base as Jiwar, plus a typed router because this app has many nested screens.
+
+Main screens: Calendar, Cycles (the workspace view of a run), Studio (draft editor with live slide previews), Approvals inbox, Brand kit, Channels, Analytics, Settings and billing. Client reviewers get a minimal approval page with no navigation.
+
+## 8. Integrations
+
+Each platform is an adapter behind one interface (`publish`, `refreshToken`, `fetchInsights`, `limits`), so adding TikTok or X is a new file, not a change to scheduling.
+
+| Platform | API | Gate before we can use it |
+|---|---|---|
+| Instagram, Facebook | Meta Graph API (content publishing, insights) | Meta business verification and app review |
+| LinkedIn | Posts API, organization pages | LinkedIn Community Management API access request |
+| TikTok | Content Posting API | TikTok app audit |
+| WhatsApp | WhatsApp Business Platform (Cloud API), templates and webhooks | Meta business verification, a dedicated phone number, template approval; charged per template message |
+| Email | A transactional and bulk email provider (for example Amazon SES or Resend) | Domain authentication (SPF, DKIM, DMARC) per sending brand |
+| Ads (P2) | Meta Marketing API, then Google Ads and TikTok Ads | Each platform's developer access review |
+
+These reviews take weeks and need a working app and a privacy policy, so they start in phase 0. Until each is granted, that platform uses assisted publishing.
+
+Tokens are stored encrypted (AES-256-GCM, envelope encryption with a key held outside the database) and refreshed by the worker before they expire.
+
+**Media rendering.** Carousel slides are rendered from brand templates (HTML and CSS) to PNG with headless Chromium in the worker. Chromium shapes Arabic text correctly, which lighter renderers do not.
+
+## 9. Security and privacy
+
+- Auth: Supabase Auth (email and password, magic links, Google sign-in), JWT verified in the API. Behind an `identity` interface so SSO for agencies can be added later.
+- Authorisation: role guards on every route (owner, admin, editor, reviewer), plus brand-level access for agencies, plus database row-level security.
+- Client reviewer links: signed, scoped to one cycle, expiring, revocable.
+- Audit log for sign-ins, role changes, channel connections, approvals and publishes.
+- Personal data kept to a minimum; data processing agreement for agencies; data deletion on request. Jordan's Personal Data Protection Law (2023) and Egypt's (151 of 2020) apply, plus GDPR for any EU customers.
+- Secrets in the host's secret store, never in the repo.
+
+## 10. Hosting (proposed)
+
+| Part | Where | Why |
+|---|---|---|
+| Postgres, auth, storage | Supabase, Frankfurt region | Same as Jiwar; one managed service for three needs; close to Amman and Cairo |
+| API and worker | Containers on a managed platform in Frankfurt (Fly.io or Azure Container Apps) | Long-running worker and headless Chromium need real containers, not serverless functions |
+| Web | Static hosting on a CDN (Cloudflare Pages or Vercel) | It is a static bundle |
+| Infra as code | Terraform | As in Rahmeh |
+
+Environments: local (Docker for Postgres and Supabase), preview per pull request, staging, production.
+
+## 11. Quality
+
+- Unit and integration tests with Vitest; API tests with Supertest against a real Postgres.
+- Tenant isolation tests: every endpoint called as a user of another organisation must return 404.
+- Module boundary test (section 3).
+- Playwright end to end tests for the cycle, approvals and calendar, in Arabic and English.
+- **Agent evals** in `packages/agents/evals`: golden brand kits and expected properties (no invented numbers, dialect correct, segment isolation, schema valid). Run on every prompt change and before any model change.
+- CI on GitHub Actions: typecheck, lint, test, build, evals (on agent changes), deploy previews.
+
+## 12. Observability and cost control
+
+- Structured logs (pino), errors to Sentry, traces with OpenTelemetry.
+- Cost ledger: every agent run records tokens and dollar cost; dashboards per org, per cycle and per step.
+- Hard limits per plan, checked before a cycle starts and before each paid step.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Amplify">
+  <defs><clipPath id="amp-left-d"><circle cx="18.5" cy="24" r="13"/></clipPath></defs>
+  <circle cx="18.5" cy="24" r="13" fill="#f0567a"/>
+  <circle cx="29.5" cy="24" r="13" fill="#4fc2ba"/>
+  <circle cx="29.5" cy="24" r="13" fill="#ffffff" clip-path="url(#amp-left-d)"/>
+</svg>

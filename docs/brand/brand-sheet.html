@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplify Brand Sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* VOICE: the signed-off brand sheet; calm, light, exact.
+   IDEA: the Soft studio itself: white cards on warm grey, colour only where a decision lives.
+   PICTURE: the Partners mark large on white, then the Today screen as the product would ship.
+   COLOUR and TYPE: white and warm grey carry the page; pomegranate and teal appear only as accents; Alexandria headings, Inter body.
+   LAYOUT: mark and lockups, colour proportion bar, Today mock, components, rules. */
+:root{color-scheme:light dark;
+  --ground:light-dark(#ffffff,#160d11);--surface:light-dark(#f8f4f5,#21151a);--blush:light-dark(#fbeaee,#3a1d26);
+  --line:light-dark(#ede3e6,#3a2a31);--ink:light-dark(#22121a,#f5ecef);--muted:light-dark(#6e5a62,#b9a4ac);
+  --pom:light-dark(#b3183a,#f0567a);--pomdeep:light-dark(#8e0f2c,#ff7d9a);--teal:light-dark(#1f8a84,#4fc2ba);
+  --tealsoft:light-dark(#e3f3f1,#14302e);--lens:light-dark(#22121a,#ffffff);--warn:light-dark(#a86400,#f2b14c);--warnsoft:light-dark(#fdf1dc,#3a2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;line-height:1.1;margin:0;text-wrap:balance;font-weight:600}
+h1{font-size:clamp(34px,5vw,50px);letter-spacing:-.02em}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}
+p{margin:0;max-width:66ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--ground);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hero{background:var(--ground);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
+.mark{width:min(100%,360px);aspect-ratio:1;justify-self:center;display:grid;place-items:center;background:var(--surface);border-radius:32px}
+.mark svg{width:74%;height:74%}
+.locks{display:flex;flex-wrap:wrap;gap:12px}
+.lock{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--ground)}
+.lock svg{width:32px;height:32px}.lock b{font:600 24px Alexandria,sans-serif;letter-spacing:-.02em}
+.ar{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;direction:rtl}
+.kick{color:var(--pom);font-weight:600;font-size:14px}
+/* proportion */
+.prop{display:flex;height:64px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.prop div{display:flex;align-items:flex-end;padding:8px;font-size:11px;font-weight:600;line-height:1.2}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.role{display:flex;gap:12px;align-items:flex-start}
+.sw{width:40px;height:40px;border-radius:12px;flex:none;border:1px solid var(--line)}
+.role code{font:500 12px ui-monospace,Consolas,monospace;color:var(--muted)}
+/* today mock */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);font-size:14px}
+.side{background:var(--ground);border-inline-end:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .brand{display:flex;align-items:center;gap:8px;font:600 18px Alexandria;margin:0 6px 14px}
+.side .brand svg{width:26px;height:26px}
+.client{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.side a{padding:8px 10px;border-radius:10px;color:var(--muted);text-decoration:none}
+.side a.on{background:var(--blush);color:var(--pom);font-weight:600}
+.main{padding:22px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.c{background:var(--ground);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.c h3{font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--surface);border-radius:12px;padding:10px}
+.stats b{display:block;font:600 22px Alexandria;font-variant-numeric:tabular-nums}
+.post{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.post time{font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tag{font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;display:inline-block}
+.t-pom{background:var(--blush);color:var(--pom)}.t-teal{background:var(--tealsoft);color:var(--teal)}.t-warn{background:var(--warnsoft);color:var(--warn)}
+.btn{border:0;border-radius:10px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:36px}
+.b-pri{background:var(--pom);color:#fff}.b-ok{background:var(--teal);color:#fff}.b-ghost{background:var(--ground);color:var(--ink);border:1px solid var(--line)}
+.chat{display:flex;gap:10px;align-items:center;background:var(--ground);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted)}
+.chat svg{width:20px;height:20px;flex:none}
+.samp{font-size:12px;color:var(--muted)}
+/* components */
+.comps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.comps .c{min-height:150px}
+.inp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--ground);color:var(--muted)}
+.inp.focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--tealsoft);color:var(--ink)}
+.err{border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.err i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 12px Inter;font-style:normal;flex:none}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rules ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px}
+@media(max-width:960px){.hero .wrap,.cols,.rules{grid-template-columns:minmax(0,1fr)}.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap;align-items:center;border-inline-end:0;border-bottom:1px solid var(--line)}.side .brand,.client{margin:0}.roles,.comps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.roles,.comps,.stats{grid-template-columns:minmax(0,1fr)}.mark{width:min(100%,240px)}.post{grid-template-columns:44px minmax(0,1fr)}.post .btn{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.mark .r{animation:slide .9s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes slide{from{transform:translateX(-6px);opacity:.3}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="P" viewBox="0 0 48 48">
+    <clipPath id="Pc"><circle cx="18.5" cy="24" r="13"/></clipPath>
+    <circle cx="18.5" cy="24" r="13" fill="var(--pom)"/>
+    <g class="r"><circle cx="29.5" cy="24" r="13" fill="var(--teal)"/>
+    <circle cx="29.5" cy="24" r="13" fill="var(--lens)" clip-path="url(#Pc)"/></g>
+  </symbol>
+</svg>
+
+<section class="band hero">
+  <div class="wrap">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <span class="kick">Brand sheet · signed off 5 December 2026</span>
+      <h1>Your marketing co-founder.</h1>
+      <div class="ar" style="font-size:26px;font-weight:600">شريكك المؤسّس في التسويق</div>
+      <p class="muted">The Partners mark: two circles, you and your co-founder. Where they overlap is where the work happens. White and soft greys carry everything; pomegranate and teal only appear where something matters.</p>
+      <div class="locks">
+        <div class="lock"><svg><use href="#P"/></svg><b>amplify</b></div>
+        <div class="lock"><svg><use href="#P"/></svg><b class="ar">أمبليفاي</b></div>
+      </div>
+    </div>
+    <div class="mark" role="img" aria-label="Partners mark: a pomegranate circle and a teal circle overlapping, the overlap in ink"><svg viewBox="0 0 48 48"><use href="#P"/></svg></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div><h2>Colour roles</h2><p class="muted" style="margin-top:8px">Roughly how much of any screen each colour covers. Light colours do the work; the brand colours are the accents.</p></div>
+    <div class="prop" role="img" aria-label="White 55 percent, warm grey 25, blush 8, ink text 6, pomegranate 4, teal 2">
+      <div style="flex:55;background:#ffffff;color:#6e5a62">White 55%</div>
+      <div style="flex:25;background:#f8f4f5;color:#6e5a62">Warm grey 25%</div>
+      <div style="flex:8;background:#fbeaee;color:#8e0f2c">Blush 8%</div>
+      <div style="flex:6;background:#22121a;color:#fff">Ink</div>
+      <div style="flex:4;background:#b3183a"></div>
+      <div style="flex:2;background:#1f8a84"></div>
+    </div>
+    <div class="roles" id="roles"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div><h2>Soft studio: the Today screen</h2><p class="muted" style="margin-top:8px">White cards on warm grey, 16px corners, one main action per card. Sample data.</p></div>
+    <div class="app">
+      <nav class="side">
+        <div class="brand"><svg><use href="#P"/></svg>amplify</div>
+        <div class="client"><span>Balesh</span><span class="muted">▾</span></div>
+        <a class="on" href="#today">Today</a><a href="#today">Strategy</a><a href="#today">Cycles</a><a href="#today">Calendar</a><a href="#today">Approvals</a><a href="#today">Brand brain</a><a href="#today">Analytics</a>
+      </nav>
+      <div class="main" id="today">
+        <div class="top"><div><span class="samp">Saturday 5 December</span><h2 style="font-size:26px">Good morning, Lina</h2></div><button class="btn b-ghost">New cycle</button></div>
+        <div class="cols">
+          <div class="stack">
+            <div class="c"><div class="row"><h3>While you slept</h3><span class="samp">sample figures</span></div>
+              <div class="stats"><div><b>2</b>posts live</div><div><b>4,200</b>reel reach</div><div><b>3</b>new leads</div></div></div>
+            <div class="c"><div class="row"><h3>Waiting for your yes</h3><span class="tag t-warn">3 to approve</span></div>
+              <div class="post"><time>20:00</time><div><span class="tag t-pom">Students JO</span> Reel: first Apply</div><button class="btn b-ok">Review</button></div>
+              <div class="post"><time>09:30</time><div><span class="tag t-teal">HR</span> LinkedIn: skills over degrees</div><button class="btn b-ok">Review</button></div>
+              <div class="post"><time>Thu</time><div><span class="tag t-pom">Students EG</span> Carousel needs one real figure</div><button class="btn b-ghost">Add figure</button></div></div>
+          </div>
+          <div class="stack">
+            <div class="c"><div class="row"><h3>Idea from your co-founder</h3><span class="tag t-teal">Opportunity</span></div>
+              <p class="muted small">Midterms start Sunday in Cairo. A short "study break" carousel for Egyptian students could ride it.</p>
+              <div class="row"><button class="btn b-pri">Draft it</button><button class="btn b-ghost">Not now</button></div></div>
+            <div class="c"><h3>This month's plan</h3><p class="muted small">Pillar: first internship stories. 9 of 16 posts done.</p>
+              <div style="height:8px;border-radius:4px;background:var(--surface);overflow:hidden"><div style="width:56%;height:100%;background:var(--teal)"></div></div></div>
+          </div>
+        </div>
+        <div class="chat"><svg><use href="#P"/></svg>Ask your co-founder anything about Balesh…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Components</h2>
+    <div class="comps">
+      <div class="c"><h3>Buttons</h3><div class="row" style="justify-content:flex-start"><button class="btn b-pri">Draft it</button><button class="btn b-ok">Approve</button><button class="btn b-ghost">Cancel</button></div><p class="samp">Pomegranate for the one main action, teal for approving, white for everything else.</p></div>
+      <div class="c"><h3>Status tags</h3><div class="row" style="justify-content:flex-start"><span class="tag t-teal">Approved</span><span class="tag t-warn">Awaiting approval</span><span class="tag t-warn">Needs real data</span><span class="tag t-pom">Students JO</span></div><p class="samp">Soft fills with strong text, never a solid block of colour.</p></div>
+      <div class="c"><h3>Input and error</h3><div class="inp focus">balesh.jo</div><div class="err"><i>!</i><span>We could not reach this website. Check the address, or paste your About text instead.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap rules">
+    <div class="card"><h3>Logo rules</h3><ul class="small" style="margin-top:10px">
+      <li>Clear space: half a circle's width on every side.</li>
+      <li>Minimum 16px; below 24px drop the wordmark.</li>
+      <li>On dark grounds use the dark version: lighter pomegranate and teal, white overlap.</li>
+      <li>Never swap the circle colours, separate them, or add a third.</li>
+      <li>The mark is the co-founder's avatar in chat, WhatsApp and notifications.</li></ul></div>
+    <div class="card"><h3>Colour rules</h3><ul class="small" style="margin-top:10px">
+      <li>No large brand-colour fills: no red sidebars, banners or hero blocks.</li>
+      <li>One pomegranate button per card at most.</li>
+      <li>Teal means a decision or a good state: approve, live, progress.</li>
+      <li>Errors are never shown by red alone: ink outline, icon, a sentence that says how to fix it.</li>
+      <li>Audience tags use soft fills from a set of eight, chosen per brand.</li></ul></div>
+  </div>
+</section>
+
+<script>
+{
+const R=[["White","#ffffff","Cards, sidebar, page in the marketing site"],["Warm grey","#f8f4f5","App background behind cards"],["Blush","#fbeaee","Selected item, soft tags"],["Ink","#22121a","Text and the logo overlap"],["Pomegranate","#b3183a","Main action, active nav text, brand moments"],["Deep seed","#8e0f2c","Hover and pressed for pomegranate"],["Teal","#1f8a84","Approve, live, progress, focus ring"],["Muted","#6e5a62","Secondary text"]];
+document.getElementById("roles").innerHTML=R.map(([n,c,u])=>`<div class="role"><span class="sw" style="background:${c}"></span><div><b>${n}</b> <code>${c}</code><div class="muted small">${u}</div></div></div>`).join("");
+}
+</script>
+</body>
+</html>

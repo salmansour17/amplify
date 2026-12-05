@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplify Co-founder Identity</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a founder's identity review: warm, sure of itself, no filler.
+   IDEA: a pinned review board: logo sheet, UI style swatches, a phone with the morning message.
+   PICTURE: the hero is a pomegranate field with the recommended mark large and the tagline in both scripts.
+   COLOUR and TYPE: Pomegranate leads, teal is the sharp accent, blush supports; Alexandria for display in both scripts, Inter and Plex Arabic for UI.
+   LAYOUT: hero band, logo grid, three style mocks, WhatsApp phones beside the rules, then the palette. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#160d11);--panel:light-dark(#f8f4f5,#21151a);--ink:light-dark(#22121a,#f5ecef);
+  --muted:light-dark(#6e5a62,#b9a4ac);--line:light-dark(#ede3e6,#3a2a31);
+  --pom:light-dark(#b3183a,#f0567a);--teal:light-dark(#1f8a84,#4fc2ba);--blush:light-dark(#fbeaee,#3a1d26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,54px);font-weight:600;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+h3{font-size:19px;font-weight:600}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.alt{background:var(--panel)}
+/* hero */
+.hero{background:#b3183a;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -55% auto;width:70vw;max-width:760px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d42a50,#8e0f2c 70%);opacity:.55}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero p{color:#ffd9e1;font-size:17px}
+.ar{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;direction:rtl}
+.heroar{font-size:clamp(24px,3vw,32px);font-weight:600;margin-top:10px;color:#fff}
+.tile{width:min(100%,380px);aspect-ratio:1;justify-self:center;border-radius:28%;background:#fff;display:grid;place-items:center;box-shadow:0 34px 70px -24px #4d0616}
+.tile svg{width:66%;height:66%}
+.pill{display:inline-flex;gap:8px;align-items:center;background:#ffffff1f;border:1px solid #ffffff40;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#fff}
+/* logos */
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.logo{border:1px solid var(--line);border-radius:22px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.logo.rec{border:2px solid var(--pom)}
+.stage{background:var(--blush);display:grid;place-items:center;height:170px;position:relative}
+.stage svg{width:96px;height:96px}
+.rectag{position:absolute;top:12px;inset-inline-start:12px;background:var(--pom);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.lbody{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.lock{display:flex;align-items:center;gap:10px}
+.lock svg{width:30px;height:30px}
+.lock b{font:600 22px Alexandria,sans-serif;letter-spacing:-.02em}
+.sizes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.app{border-radius:12px;background:#b3183a;display:grid;place-items:center}
+.app svg{--m:#fff;--d:#7fe0d8}
+.fav{border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;width:28px;height:28px}
+.fav svg{width:16px;height:16px}
+/* styles */
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sty{display:flex;flex-direction:column;gap:12px}
+.mock{border-radius:18px;overflow:hidden;border:1px solid var(--line);height:400px;font-size:12px;color:#22121a;display:flex;flex-direction:column}
+.mock .bar{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.mock .bar svg{width:20px;height:20px}
+.mock .bar b{font:600 14px Alexandria}
+.mock .bar span{margin-inline-start:auto;font-size:11px}
+.mock h4{margin:0;font:600 17px/1.2 Alexandria}
+.chat{margin-top:auto;display:flex;gap:6px;align-items:center;border-radius:12px;padding:8px 10px}
+.chat i{width:8px;height:8px;border-radius:50%;background:#1f8a84;flex:none}
+/* style 1 soft */
+.s1{background:#f8f4f5}.s1 .bar{background:#fff;border-bottom:1px solid #ede3e6}
+.s1 .body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.s1 .card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px #22121a14;display:flex;flex-direction:column;gap:6px}
+.s1 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.s1 .btn{background:#b3183a;color:#fff;border-radius:10px;padding:5px 10px;font-weight:600;font-size:11px}
+.s1 .chat{background:#fff;border:1px solid #ede3e6}
+.tag{font-size:10px;font-weight:600;border-radius:999px;padding:1px 8px}
+/* style 2 paper */
+.s2{background:#fff}.s2 .bar{border-bottom:2px solid #22121a}
+.s2 .body{padding:14px 16px;display:flex;flex-direction:column;gap:0;flex:1}
+.s2 .kick{font-size:11px;font-weight:600;color:#b3183a;margin-bottom:4px}
+.s2 h4{font-size:21px;margin-bottom:10px}
+.s2 .nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #22121a;border-bottom:1px solid #ede3e6}
+.s2 .nums div{padding:8px 6px 8px 0}.s2 .nums b{display:block;font:600 22px Alexandria;font-variant-numeric:tabular-nums}
+.s2 .line{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid #ede3e6;align-items:baseline}
+.s2 .line em{font-style:normal;color:#6e5a62;font-variant-numeric:tabular-nums}
+.s2 .line u{text-decoration:none;color:#b3183a;font-weight:600}
+.s2 .chat{border-top:2px solid #22121a;border-radius:0;padding:10px 0 0}
+/* style 3 bold */
+.s3{background:#fff}.s3 .bar{padding:12px}
+.s3 .body{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.s3 .hero3{background:#b3183a;color:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.s3 .hero3 h4{font-size:19px}
+.s3 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.s3 .t{border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.s3 .t b{font:700 24px Alexandria}
+.s3 .chunk{align-self:flex-start;background:#fff;color:#b3183a;border-radius:999px;padding:6px 12px;font-weight:700}
+.s3 .chat{background:#22121a;color:#fff;border-radius:999px;padding:9px 14px}
+.verdict{font-size:14px;color:var(--muted)}.verdict b{color:var(--ink)}
+/* whatsapp */
+.wa{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:28px;align-items:start}
+.phone{width:290px;border-radius:38px;background:#22121a;padding:10px;box-shadow:0 30px 60px -30px #22121a99}
+.screen{border-radius:30px;overflow:hidden;background:#efe7e2;height:560px;display:flex;flex-direction:column}
+.wtop{background:#3b2a30;color:#fff;display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.wtop .av{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.wtop .av svg{width:22px;height:22px}
+.wtop small{display:block;color:#d9c9cf;font-size:11px}
+.msgs{padding:14px 10px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1}
+.time{align-self:center;background:#fff;border-radius:8px;padding:2px 10px;font-size:11px;color:#6e5a62}
+.bub{background:#fff;color:#22121a;border-radius:12px;border-start-start-radius:3px;padding:10px 12px;font-size:13px;line-height:1.5;max-width:94%;box-shadow:0 1px 1px #0000001a}
+.bub b{font-weight:600}
+.bub ul{margin:4px 0;padding-inline-start:16px}
+.samp{background:#fbeaee;color:#8e0f2c;border-radius:4px;padding:0 4px;font-size:11px;font-weight:600}
+.qr{display:flex;flex-direction:column;gap:6px;max-width:94%}
+.qr span{background:#fff;color:#1f8a84;border-radius:10px;padding:8px;text-align:center;font-weight:600;font-size:13px;box-shadow:0 1px 1px #0000001a}
+.rules{display:flex;flex-direction:column;gap:14px}
+.rules li{margin-bottom:6px}
+/* palette */
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.sw{border-radius:16px;height:120px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:12px;border:1px solid #22121a1a}
+.sw b{font-size:14px}
+.note{border-inline-start:4px solid var(--teal);background:var(--panel);padding:14px 16px;border-radius:10px}
+@media(max-width:1050px){.logos,.styles{grid-template-columns:repeat(2,minmax(0,1fr))}.wa{grid-template-columns:auto minmax(0,1fr)}.wa .rules{grid-column:1/-1}.pal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.hero .wrap,.logos,.styles,.wa{grid-template-columns:minmax(0,1fr)}.phone{justify-self:center}.tile{width:min(100%,240px)}.pal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.tile svg .lean{stroke-dasharray:80;animation:draw 1.1s cubic-bezier(.3,.7,.2,1) both}.tile svg circle{animation:pop .4s 1s both}}
+@keyframes draw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="L1" viewBox="0 0 48 48">
+    <path class="lean" d="M12 40L24 9L36 40" fill="none" stroke="var(--m,#b3183a)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="31" r="4.2" fill="var(--d,#1f8a84)"/>
+  </symbol>
+  <symbol id="L2" viewBox="0 0 48 48">
+    <clipPath id="L2c"><circle cx="18.5" cy="24" r="13"/></clipPath>
+    <circle cx="18.5" cy="24" r="13" fill="var(--m,#b3183a)"/>
+    <circle cx="29.5" cy="24" r="13" fill="var(--d,#1f8a84)"/>
+    <circle cx="29.5" cy="24" r="13" fill="var(--x,#22121a)" clip-path="url(#L2c)"/>
+  </symbol>
+  <symbol id="L3" viewBox="0 0 48 48">
+    <path d="M16 13.5L18.5 6.5L21.5 10.5L24 5L26.5 10.5L29.5 6.5L32 13.5Z" fill="var(--m,#b3183a)" stroke="var(--m,#b3183a)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="24" cy="28" r="15" fill="var(--m,#b3183a)"/>
+    <circle cx="29" cy="24" r="3.6" fill="var(--d,#1f8a84)"/>
+  </symbol>
+  <symbol id="L4" viewBox="0 0 48 48">
+    <circle cx="19" cy="29" r="9" fill="none" stroke="var(--m,#b3183a)" stroke-width="6"/>
+    <path d="M30 38V12M23 18.5L30 11.5L37 18.5" fill="none" stroke="var(--m,#b3183a)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="19" cy="29" r="3" fill="var(--d,#1f8a84)"/>
+  </symbol>
+  <symbol id="L5" viewBox="0 0 48 48">
+    <path d="M17 9a10 10 0 0 1 4 19.2c-1.2 4.6-4.4 8.3-9 10.3c1.8-2.6 2.7-5.2 2.8-7.9A10 10 0 0 1 17 9z" fill="var(--m,#b3183a)"/>
+    <path d="M33.5 15a7.5 7.5 0 0 1 3 14.4c-.9 3.5-3.3 6.2-6.8 7.7c1.4-1.9 2-3.9 2.1-5.9A7.5 7.5 0 0 1 33.5 15z" fill="var(--d,#1f8a84)"/>
+  </symbol>
+  <symbol id="L6" viewBox="0 0 48 48">
+    <path d="M9 26l9.5 9.5L39 12" fill="none" stroke="var(--m,#b3183a)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="39" cy="12" r="5" fill="var(--d,#1f8a84)"/>
+  </symbol>
+</svg>
+
+<section class="band hero">
+  <div class="wrap">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span class="pill">Positioning · Pomegranate palette · Logo round 2</span>
+      <h1>Your marketing co-founder.</h1>
+      <div class="ar heroar">شريكك المؤسّس في التسويق</div>
+      <p>Not a tool you have to drive. A partner who knows your business, sets the plan, does the work, checks in every morning on WhatsApp, and never posts without your yes.</p>
+      <p class="small" style="color:#ffc2cf">Recommended mark: two strokes lean on each other to form the A of Amplify. You and your co-founder, holding each other up. The teal dot is the crossbar: the decision only you make.</p>
+    </div>
+    <div class="tile" role="img" aria-label="Recommended mark: two leaning strokes forming an A, with a teal dot as the crossbar"><svg viewBox="0 0 48 48"><use href="#L1"/></svg></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div>
+      <h2>Six new marks</h2>
+      <p class="muted" style="margin-top:8px">All in the Pomegranate palette, each built around the co-founder idea. Shown large, as a lockup, as an app icon and at favicon size, because a mark that dies at 16 pixels is not a mark.</p>
+    </div>
+    <div class="logos" id="logos"></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div>
+      <h2>Three UI styles</h2>
+      <p class="muted" style="margin-top:8px">The same screen in each: <b>Today</b>, the home page a co-founder would open with. Last night's recap, what needs your decision, today's posts, and a line to ask your co-founder anything.</p>
+    </div>
+    <div class="styles" id="styles"></div>
+    <p class="note small"><b>Structure, whatever the style:</b> Today is the home screen, not a dashboard of charts. Work arrives as decisions (approve, change, skip). The co-founder is always one line away at the bottom, and every answer it gives links back to the page it is about.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div>
+      <h2>The daily WhatsApp recap</h2>
+      <p class="muted" style="margin-top:8px">One message a day at the time the owner picks: a morning brief at 8:00 or an evening wrap at 21:00, in their language. Numbers below are sample data.</p>
+    </div>
+    <div class="wa">
+      <div class="phone"><div class="screen">
+        <div class="wtop"><span class="av"><svg><use href="#L1"/></svg></span><div><b>Amplify</b><small>Business account</small></div></div>
+        <div class="msgs">
+          <span class="time">8:00 AM</span>
+          <div class="bub ar" style="text-align:right">
+            <b>صباح الخير لينا ☀️</b><br>هاد ملخص مبارح:
+            <ul><li>نزل بوستين على إنستغرام</li><li>ريلز «أول Apply» وصل لـ <span class="samp">4,200</span> شخص، أعلى من معدلك</li><li>إجا <span class="samp">3</span> رسائل من شركات مهتمة</li></ul>
+            <b>اليوم:</b> عندك 3 بوستات بستنوا موافقتك، وفي ترند جديد ممكن يناسبنا.
+          </div>
+          <div class="qr ar"><span>راجع البوستات</span><span>شو الترند؟</span></div>
+        </div>
+      </div></div>
+      <div class="phone"><div class="screen">
+        <div class="wtop"><span class="av"><svg><use href="#L1"/></svg></span><div><b>Amplify</b><small>Business account</small></div></div>
+        <div class="msgs">
+          <span class="time">9:00 PM</span>
+          <div class="bub">
+            <b>Today's wrap, Lina</b>
+            <ul><li>2 posts went live, both on time</li><li>Best performer: the HR post on LinkedIn, <span class="samp">38</span> comments</li><li>1 new lead from the bio link: <span class="samp">a training company</span></li></ul>
+            <b>Tomorrow:</b> Thursday's carousel still needs a real figure from you.
+          </div>
+          <div class="qr"><span>Add the figure</span><span>Open tomorrow's plan</span></div>
+        </div>
+      </div></div>
+      <div class="rules">
+        <h3>Rules for the recap</h3>
+        <ul class="small">
+          <li><b>Never approves from WhatsApp blindly.</b> Buttons open a signed review link; posts are approved where you can see them.</li>
+          <li><b>Only real numbers.</b> The recap is built from stored metrics and events, not written freely by the model, so it cannot invent a figure.</li>
+          <li><b>One message, not a stream.</b> One per day by default; urgent alerts (a failed publish, a token about to expire) are separate and rare.</li>
+          <li><b>Opt in, easy out.</b> The owner confirms their number and can switch to email or turn it off by replying "stop".</li>
+          <li><b>Their dialect.</b> Same language settings as the brand kit: Jordanian, Egyptian or English.</li>
+        </ul>
+        <p class="note small">Sent through Meta's WhatsApp Business Platform. Business-initiated messages need pre-approved templates and Meta charges per message, so the recap is a template with variables, and its cost goes in the plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The Pomegranate palette, finished</h2>
+    <div class="pal" id="pal"></div>
+    <p class="muted small">Pomegranate on white passes contrast for text and buttons. Teal is for the decision moments (the dot, approve, live states) and is never used for long text on blush. Status colours stay separate: green approved, amber waiting, and red is avoided for errors because the brand already is red, so errors use ink on a strong outline plus an icon.</p>
+  </div>
+</section>
+
+<script>
+{
+const L=[
+ ["L1","Lean-in A",true,"Two strokes lean on each other to make the A. The teal dot is the crossbar: your decision holds the letter together. Works at 16px, draws in one stroke for animation."],
+ ["L2","Partners",false,"Two circles, you and your co-founder; the overlap, in ink, is where the work happens. Very clear story, but Venn shapes are common in fintech and consulting."],
+ ["L3","Crowned seed",false,"An abstract pomegranate: a round body, its crown, one teal seed. Regional and warm, a nod to the palette. Reads as fruit before it reads as marketing."],
+ ["L4","Growing a",false,"A lowercase a whose stem becomes an upward arrow. Says growth at a glance, but arrows-up are what every marketing tool draws."],
+ ["L5","Conversation",false,"Two quote marks in dialogue, the big one yours. Good for a co-founder you talk to; looks like a messaging app at small sizes."],
+ ["L6","Signed off",false,"A tick that keeps rising into a teal dot: approval that leads to growth. Strong at small sizes, but ticks read as to-do apps."]];
+const fav=id=>`<span class="fav"><svg><use href="#${id}"/></svg></span>`;
+document.getElementById("logos").innerHTML=L.map(([id,n,r,w])=>`<article class="logo${r?" rec":""}">
+ <div class="stage">${r?'<span class="rectag">Recommended</span>':""}<svg><use href="#${id}"/></svg></div>
+ <div class="lbody"><h3>${n}</h3>
+  <div class="lock"><svg><use href="#${id}"/></svg><b>amplify</b><b class="ar" style="font-size:19px;margin-inline-start:auto">أمبليفاي</b></div>
+  <div class="sizes"><span class="app" style="width:48px;height:48px"><svg style="width:30px;height:30px"><use href="#${id}"/></svg></span><span class="app" style="width:32px;height:32px;border-radius:9px"><svg style="width:20px;height:20px"><use href="#${id}"/></svg></span>${fav(id)}<span class="muted small">app icon, small icon, favicon</span></div>
+  <p class="verdict">${w}</p></div></article>`).join("");
+const bar=bg=>`<div class="bar"><svg><use href="#L1"/></svg><b>amplify</b><span>Balesh ▾</span></div>`;
+const S=[
+ ["Soft studio","Calm white cards on a blush-grey ground, generous space, 16px corners, one pomegranate button per card. Friendly for owner-operators, still tidy enough for agencies.",
+  `<div class="mock s1">${bar()}<div class="body">
+   <div><span class="muted" style="font-size:11px">Friday 5 December</span><h4>Good morning, Lina</h4></div>
+   <div class="card"><b>While you slept</b><span style="color:#6e5a62">2 posts live · reel reached 4,200 · 3 new leads</span></div>
+   <div class="card"><div class="row"><b>3 posts need you</b><span class="btn">Review</span></div><div class="row"><span class="tag" style="background:#fbeaee;color:#b3183a">Students JO</span><span style="color:#6e5a62">Reel · today 8:00 pm</span></div></div>
+   <div class="card"><div class="row"><b>Idea from your co-founder</b><span class="tag" style="background:#dff2f0;color:#1f8a84">Opportunity</span></div><span style="color:#6e5a62">Midterms start Sunday in Cairo. A short "study break" carousel could ride it.</span></div>
+   <div class="chat"><i></i><span style="color:#6e5a62">Ask your co-founder…</span></div></div></div>`],
+ ["Briefing paper","Reads like a morning brief: strong headings, big numbers, ruled lines instead of cards, colour only for what needs you. Dense and serious, which agencies like; colder for small owners. Worth borrowing for client reports and the disclosure PDF.",
+  `<div class="mock s2">${bar()}<div class="body">
+   <span class="kick">Morning brief · Fri 5 Dec</span><h4>Two posts went out. Three need your yes.</h4>
+   <div class="nums"><div><b>4,200</b>reach, best reel</div><div><b>3</b>new leads</div><div><b>3</b>to approve</div></div>
+   <div class="line"><em>20:00</em><span>Reel · Students JO · first Apply</span><u>Review</u></div>
+   <div class="line"><em>09:30</em><span>LinkedIn · HR · skills over degrees</span><u>Review</u></div>
+   <div class="line"><em>Sun</em><span>Opportunity · Cairo midterms start</span><u>Plan</u></div>
+   <div class="chat"><i></i><span style="color:#6e5a62">Ask your co-founder…</span></div></div></div>`],
+ ["Bold blocks","Big pomegranate blocks, chunky pills, 22px corners, numbers as tiles. Energetic and memorable, close to the social apps owners live in; gets loud when there is a lot on screen.",
+  `<div class="mock s3">${bar()}<div class="body">
+   <div class="hero3"><span style="opacity:.8;font-size:11px">Good morning, Lina</span><h4>3 posts are waiting for your yes</h4><span class="chunk">Review now</span></div>
+   <div class="tiles"><div class="t" style="background:#fbeaee;color:#8e0f2c"><b>4,200</b>reach on the reel</div><div class="t" style="background:#dff2f0;color:#14615c"><b>3</b>new leads</div></div>
+   <div class="t" style="background:#f8f4f5"><span style="font-weight:600">Co-founder idea</span><span style="color:#6e5a62">Cairo midterms start Sunday. Study-break carousel?</span></div>
+   <div class="chat"><i></i><span>Ask your co-founder…</span></div></div></div>`]];
+document.getElementById("styles").innerHTML=S.map(([n,w,m],i)=>`<div class="sty"><h3>${i+1} · ${n}</h3>${m}<p class="verdict"><b>${i===0?"Recommended for the app. ":""}</b>${w}</p></div>`).join("")+"";
+const P=[["Pomegranate","#b3183a","#fff","Brand, primary buttons"],["Deep seed","#8e0f2c","#fff","Hover, hero shading"],["Teal","#1f8a84","#fff","Decisions, live, approve"],["Blush","#fbeaee","#22121a","Selected rows, tags"],["Warm grey","#f8f4f5","#22121a","App ground"],["Ink","#22121a","#fff","Text"]];
+document.getElementById("pal").innerHTML=P.map(([n,c,t,u])=>`<div class="sw" style="background:${c};color:${t}"><b>${n}</b>${c}<span style="opacity:.8">${u}</span></div>`).join("");
+}
+</script>
+</body>
+</html>

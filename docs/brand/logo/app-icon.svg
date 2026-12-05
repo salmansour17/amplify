@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Amplify">
+  <defs><clipPath id="amp-icon"><circle cx="26.5" cy="32" r="14"/></clipPath></defs>
+  <rect width="64" height="64" rx="16" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="none" stroke="#ede3e6"/>
+  <circle cx="26.5" cy="32" r="14" fill="#b3183a"/>
+  <circle cx="37.5" cy="32" r="14" fill="#1f8a84"/>
+  <circle cx="37.5" cy="32" r="14" fill="#22121a" clip-path="url(#amp-icon)"/>
+</svg>
