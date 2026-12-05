@@ -65,6 +65,8 @@ Logical CSS properties everywhere so every screen flips to right-to-left. A test
 
 White cards on warm grey, 16px corners, hairline borders, very soft shadows, generous spacing, one main action per card. The home screen is **Today**: last night's recap, decisions waiting, today's posts, one opportunity, the month's plan, and the co-founder chat line at the bottom. Reports, the disclosure PDF and the recap's in-app view use the denser **Briefing paper** layout from round 2.
 
+The components (buttons, fields, dialogs, tabs, toasts, badges and the rest) live in `packages/ui` and are shown together, in both languages and both themes, at `/design` in the web app. Button rules: `primary` (pomegranate) at most once per card, `approve` (teal) for saying yes, `secondary` or `ghost` for everything else.
+
 ## Copy
 
 Plain and warm, like a partner talking. Say what will happen ("Approve and schedule"). No em dashes or en dashes anywhere.

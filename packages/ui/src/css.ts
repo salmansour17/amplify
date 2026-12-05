@@ -1,4 +1,13 @@
-import { COLOR_TOKENS, colors, fonts, radius, shadows, spacingUnit, typeScale } from './tokens.js';
+import {
+  COLOR_TOKENS,
+  colors,
+  fonts,
+  radius,
+  scrim,
+  shadows,
+  spacingUnit,
+  typeScale,
+} from './tokens.js';
 import type { Theme } from './tokens.js';
 
 const HEADER =
@@ -12,6 +21,7 @@ function themeVariables(theme: Theme, indent: string): string {
   const lines = [
     `color-scheme: ${theme};`,
     ...COLOR_TOKENS.map((token) => `--amp-color-${token}: ${colors[theme][token]};`),
+    `--amp-color-scrim: ${scrim[theme]};`,
     `--amp-shadow-card: ${shadows[theme].card};`,
     `--amp-shadow-raised: ${shadows[theme].raised};`,
   ];
@@ -70,6 +80,7 @@ export function renderTailwindTheme(): string {
   const lines = [
     '--color-*: initial;',
     ...COLOR_TOKENS.map((token) => `--color-${token}: var(--amp-color-${token});`),
+    '--color-scrim: var(--amp-color-scrim);',
     '--font-*: initial;',
     '--font-display: var(--amp-font-display);',
     '--font-sans: var(--amp-font-sans);',
@@ -88,6 +99,9 @@ export function renderTailwindTheme(): string {
 
   return `${HEADER}
 @import './tokens.css';
+
+/* Generate the classes the components use. */
+@source '../src';
 
 /* \`dark:\` follows the data-theme attribute that the app sets on <html>. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

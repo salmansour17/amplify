@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02) the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05) and fonts with right-to-left support (task P0-06) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02) the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06) and the core components (task P0-07) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -24,7 +24,7 @@ npm run typecheck
 npm run lint        # ESLint, then a check that no file contains an em or en dash
 npm test
 npm run build
-npm run dev -w @amplify/web
+npm run dev -w @amplify/web   # then open http://localhost:5173/design for the components
 ```
 
 | Workspace | What it is |
@@ -36,7 +36,7 @@ npm run dev -w @amplify/web
 | `packages/core` | Domain modules (ARCHITECTURE section 3) |
 | `packages/agents` | Agent prompts, schemas, guardrails, evals and the model config |
 | `packages/integrations` | Social platforms, WhatsApp, Stripe, email, storage |
-| `packages/ui` | Design system in the Soft studio style |
+| `packages/ui` | Design system: tokens, Tailwind theme and React components in the Soft studio style |
 | `packages/db` | Prisma schema, migrations, row-level security |
 | `tests` | Repository-wide tests: module and workspace boundaries, logical CSS |
 

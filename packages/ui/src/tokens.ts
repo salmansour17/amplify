@@ -99,6 +99,12 @@ export const radius = {
 /** Every space is a multiple of this many pixels. */
 export const spacingUnit = 4;
 
+/** The veil behind dialogs. */
+export const scrim: Record<Theme, string> = {
+  light: 'rgb(34 18 26 / 0.32)',
+  dark: 'rgb(0 0 0 / 0.6)',
+};
+
 /** Very soft shadows: `card` for cards on the surface, `raised` for popovers and dialogs. */
 export const shadows: Record<Theme, { card: string; raised: string }> = {
   light: {

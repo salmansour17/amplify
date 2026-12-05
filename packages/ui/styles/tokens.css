@@ -48,6 +48,7 @@
   --amp-color-warning: #a86400;
   --amp-color-warning-strong: #965a00;
   --amp-color-warning-soft: #fdf1dc;
+  --amp-color-scrim: rgb(34 18 26 / 0.32);
   --amp-shadow-card: 0 1px 2px rgb(34 18 26 / 0.04), 0 8px 24px rgb(34 18 26 / 0.05);
   --amp-shadow-raised: 0 2px 4px rgb(34 18 26 / 0.06), 0 16px 40px rgb(34 18 26 / 0.1);
 }
@@ -71,6 +72,7 @@
     --amp-color-warning: #f2b14c;
     --amp-color-warning-strong: #f2b14c;
     --amp-color-warning-soft: #3a2c12;
+    --amp-color-scrim: rgb(0 0 0 / 0.6);
     --amp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
     --amp-shadow-raised: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.45);
   }
@@ -94,6 +96,7 @@
   --amp-color-warning: #f2b14c;
   --amp-color-warning-strong: #f2b14c;
   --amp-color-warning-soft: #3a2c12;
+  --amp-color-scrim: rgb(0 0 0 / 0.6);
   --amp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --amp-shadow-raised: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.45);
 }

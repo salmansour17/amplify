@@ -1,6 +1,9 @@
 /* Generated from packages/ui/src/tokens.ts by `npm run styles -w @amplify/ui`. Do not edit. */
 @import './tokens.css';
 
+/* Generate the classes the components use. */
+@source '../src';
+
 /* `dark:` follows the data-theme attribute that the app sets on <html>. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -22,6 +25,7 @@
   --color-warning: var(--amp-color-warning);
   --color-warning-strong: var(--amp-color-warning-strong);
   --color-warning-soft: var(--amp-color-warning-soft);
+  --color-scrim: var(--amp-color-scrim);
   --font-*: initial;
   --font-display: var(--amp-font-display);
   --font-sans: var(--amp-font-sans);
