@@ -36,10 +36,16 @@ Light colours carry the product. Pomegranate and teal are accents.
 | `line` | `#ede3e6` | `#3a2a31` | Borders | hairlines |
 | `primary` (pomegranate) | `#b3183a` | `#f0567a` | The one main action per card, active nav text, brand moments | accent |
 | `primary-deep` | `#8e0f2c` | `#ff7d9a` | Hover and pressed | accent |
-| `accent` (teal) | `#1f8a84` | `#4fc2ba` | Approve, live, progress, focus ring | accent |
+| `on-primary` | `#ffffff` | `#160d11` | Text and icons on a pomegranate button | text |
+| `accent` (teal) | `#1f8a84` | `#4fc2ba` | Live and progress marks, focus ring, icons | accent |
+| `accent-strong` | `#17746f` | `#4fc2ba` | Teal text and tag text; approve button fill | accent |
 | `accent-soft` | `#e3f3f1` | `#14302e` | Teal tags | soft fill |
-| `warning` | `#a86400` | `#f2b14c` | Awaiting approval, needs real data | status |
+| `on-accent` | `#ffffff` | `#160d11` | Text and icons on a teal button | text |
+| `warning` | `#a86400` | `#f2b14c` | Awaiting approval, needs real data: icons and marks | status |
+| `warning-strong` | `#965a00` | `#f2b14c` | Warning text and tag text | status |
 | `warning-soft` | `#fdf1dc` | `#3a2c12` | Warning tags | soft fill |
+
+Text contrast: every text colour meets WCAG AA (4.5 to 1) on the grounds it is used on, and a test in `packages/ui` checks it. The signed-off teal `#1f8a84` and amber `#a86400` are slightly too light for small text, so text uses the `-strong` versions; `accent` and `warning` stay for icons, marks and focus rings. In dark mode, text on pomegranate and teal buttons is dark, not white. (Added 2026-12-05 with task P0-05; the signed-off colours are unchanged.)
 
 Rules: no large brand-colour fills (no red sidebars, banners or hero blocks); at most one pomegranate button per card; tags are soft fills with strong text; errors are never shown by red alone (ink outline, icon, a sentence that says how to fix it).
 

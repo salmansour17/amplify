@@ -4,3 +4,4 @@ package-lock.json
 docs
 prototype
 *.md
+packages/ui/styles

@@ -20,6 +20,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 8 | 2026-12-05 | P0-02 CI on GitHub Actions | Approved |
 | 9 | 2026-12-05 | P0-03 module boundary test | Approved |
 | 10 | 2026-12-05 | P0-04 pull request template | Approved |
+| 11 | 2026-12-05 | P0-05 design tokens and Tailwind theme | Approved |
 
 ---
 
@@ -92,3 +93,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-04"
 - **What the AI did:** On branch `p0-04-pr-template`, added `.github/pull_request_template.md`: the title and branch name start with the roadmap task ID, then sections for the task and its "Done when", what changed and why, and how it was verified (screenshots in Arabic and English for UI). Its checklist covers only what CI cannot check, taken from the rules in `CLAUDE.md`: row-level security and tenant isolation tests, guardrails, no invented facts, model ids and eval runs, i18n and logical CSS, runtime dependency approval, this log, and docs. Added the branch and pull request convention to the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-04-pr-template`.
+
+## 11. P0-05: design tokens and Tailwind theme
+
+- **Date:** 2026-12-05
+- **Task given:** "merged, start P0-05"
+- **What the AI did:** On branch `p0-05-design-tokens`, added the design tokens to `packages/ui` (`src/tokens.ts`): light and dark colours from `BRAND.md`, fonts, a type scale with room for Arabic marks, corner radii (16px cards), a 4px spacing unit and soft shadows. They are generated into `styles/tokens.css` (plain CSS variables, dark mode through `data-theme` or the system setting) and `styles/theme.css` (a Tailwind CSS 4 theme that removes Tailwind's default colours, so off-brand classes do not exist). Tests check that the tokens equal the colour table in `BRAND.md`, that every text colour meets WCAG AA contrast in both themes, and that the committed CSS is up to date. The contrast check found that the signed-off teal and amber fail AA for small text and that white text fails on dark-mode buttons, so the AI added `accent-strong`, `warning-strong`, `on-primary` and `on-accent` to `BRAND.md` without changing any signed-off colour, and flagged it to the founder. Wired the theme into the web app with Tailwind (a build-time tool from decision 2) and checked the page in the browser in light, dark, Arabic and English.
+- **Decision:** **Approved.** "Commit, push, open PR", which keeps the four added text colours. Committed as delivered on branch `p0-05-design-tokens`.

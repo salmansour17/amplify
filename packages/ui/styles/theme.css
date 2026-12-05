@@ -1,0 +1,54 @@
+/* Generated from packages/ui/src/tokens.ts by `npm run styles -w @amplify/ui`. Do not edit. */
+@import './tokens.css';
+
+/* `dark:` follows the data-theme attribute that the app sets on <html>. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--amp-color-ground);
+  --color-surface: var(--amp-color-surface);
+  --color-blush: var(--amp-color-blush);
+  --color-ink: var(--amp-color-ink);
+  --color-muted: var(--amp-color-muted);
+  --color-line: var(--amp-color-line);
+  --color-primary: var(--amp-color-primary);
+  --color-primary-deep: var(--amp-color-primary-deep);
+  --color-on-primary: var(--amp-color-on-primary);
+  --color-accent: var(--amp-color-accent);
+  --color-accent-strong: var(--amp-color-accent-strong);
+  --color-accent-soft: var(--amp-color-accent-soft);
+  --color-on-accent: var(--amp-color-on-accent);
+  --color-warning: var(--amp-color-warning);
+  --color-warning-strong: var(--amp-color-warning-strong);
+  --color-warning-soft: var(--amp-color-warning-soft);
+  --font-*: initial;
+  --font-display: var(--amp-font-display);
+  --font-sans: var(--amp-font-sans);
+  --spacing: var(--amp-spacing);
+  --radius-*: initial;
+  --radius-sm: var(--amp-radius-sm);
+  --radius-md: var(--amp-radius-md);
+  --radius-lg: var(--amp-radius-lg);
+  --radius-full: var(--amp-radius-full);
+  --text-*: initial;
+  --text-xs: var(--amp-text-xs);
+  --text-xs--line-height: var(--amp-text-xs-line-height);
+  --text-sm: var(--amp-text-sm);
+  --text-sm--line-height: var(--amp-text-sm-line-height);
+  --text-base: var(--amp-text-base);
+  --text-base--line-height: var(--amp-text-base-line-height);
+  --text-lg: var(--amp-text-lg);
+  --text-lg--line-height: var(--amp-text-lg-line-height);
+  --text-xl: var(--amp-text-xl);
+  --text-xl--line-height: var(--amp-text-xl-line-height);
+  --text-2xl: var(--amp-text-2xl);
+  --text-2xl--line-height: var(--amp-text-2xl-line-height);
+  --text-3xl: var(--amp-text-3xl);
+  --text-3xl--line-height: var(--amp-text-3xl-line-height);
+  --text-4xl: var(--amp-text-4xl);
+  --text-4xl--line-height: var(--amp-text-4xl-line-height);
+  --shadow-*: initial;
+  --shadow-card: var(--amp-shadow-card);
+  --shadow-raised: var(--amp-shadow-raised);
+}

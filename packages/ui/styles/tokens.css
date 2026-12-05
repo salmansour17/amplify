@@ -1,0 +1,95 @@
+/* Generated from packages/ui/src/tokens.ts by `npm run styles -w @amplify/ui`. Do not edit. */
+:root {
+  --amp-font-display: Alexandria, 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --amp-font-sans: Inter, 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --amp-spacing: 0.25rem;
+  --amp-radius-sm: 0.5rem;
+  --amp-radius-md: 0.75rem;
+  --amp-radius-lg: 1rem;
+  --amp-radius-full: 9999px;
+  --amp-text-xs: 0.75rem;
+  --amp-text-xs-line-height: 1.125rem;
+  --amp-text-sm: 0.875rem;
+  --amp-text-sm-line-height: 1.375rem;
+  --amp-text-base: 1rem;
+  --amp-text-base-line-height: 1.625rem;
+  --amp-text-lg: 1.125rem;
+  --amp-text-lg-line-height: 1.75rem;
+  --amp-text-xl: 1.25rem;
+  --amp-text-xl-line-height: 1.875rem;
+  --amp-text-2xl: 1.5rem;
+  --amp-text-2xl-line-height: 2.125rem;
+  --amp-text-3xl: 1.875rem;
+  --amp-text-3xl-line-height: 2.5rem;
+  --amp-text-4xl: 2.25rem;
+  --amp-text-4xl-line-height: 2.875rem;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --amp-color-ground: #ffffff;
+  --amp-color-surface: #f8f4f5;
+  --amp-color-blush: #fbeaee;
+  --amp-color-ink: #22121a;
+  --amp-color-muted: #6e5a62;
+  --amp-color-line: #ede3e6;
+  --amp-color-primary: #b3183a;
+  --amp-color-primary-deep: #8e0f2c;
+  --amp-color-on-primary: #ffffff;
+  --amp-color-accent: #1f8a84;
+  --amp-color-accent-strong: #17746f;
+  --amp-color-accent-soft: #e3f3f1;
+  --amp-color-on-accent: #ffffff;
+  --amp-color-warning: #a86400;
+  --amp-color-warning-strong: #965a00;
+  --amp-color-warning-soft: #fdf1dc;
+  --amp-shadow-card: 0 1px 2px rgb(34 18 26 / 0.04), 0 8px 24px rgb(34 18 26 / 0.05);
+  --amp-shadow-raised: 0 2px 4px rgb(34 18 26 / 0.06), 0 16px 40px rgb(34 18 26 / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --amp-color-ground: #160d11;
+    --amp-color-surface: #21151a;
+    --amp-color-blush: #3a1d26;
+    --amp-color-ink: #f5ecef;
+    --amp-color-muted: #b9a4ac;
+    --amp-color-line: #3a2a31;
+    --amp-color-primary: #f0567a;
+    --amp-color-primary-deep: #ff7d9a;
+    --amp-color-on-primary: #160d11;
+    --amp-color-accent: #4fc2ba;
+    --amp-color-accent-strong: #4fc2ba;
+    --amp-color-accent-soft: #14302e;
+    --amp-color-on-accent: #160d11;
+    --amp-color-warning: #f2b14c;
+    --amp-color-warning-strong: #f2b14c;
+    --amp-color-warning-soft: #3a2c12;
+    --amp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --amp-shadow-raised: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --amp-color-ground: #160d11;
+  --amp-color-surface: #21151a;
+  --amp-color-blush: #3a1d26;
+  --amp-color-ink: #f5ecef;
+  --amp-color-muted: #b9a4ac;
+  --amp-color-line: #3a2a31;
+  --amp-color-primary: #f0567a;
+  --amp-color-primary-deep: #ff7d9a;
+  --amp-color-on-primary: #160d11;
+  --amp-color-accent: #4fc2ba;
+  --amp-color-accent-strong: #4fc2ba;
+  --amp-color-accent-soft: #14302e;
+  --amp-color-on-accent: #160d11;
+  --amp-color-warning: #f2b14c;
+  --amp-color-warning-strong: #f2b14c;
+  --amp-color-warning-soft: #3a2c12;
+  --amp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --amp-shadow-raised: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.45);
+}
