@@ -8,13 +8,13 @@ export const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
 
 /** All source files under a folder, keyed by forward-slash path relative to it. */
-export function readSources(dir: string): SourceFiles {
+export function readSources(dir: string, pattern: RegExp = SOURCE): SourceFiles {
   const files = new Map<string, string>();
   const walk = (current: string): void => {
     for (const entry of readdirSync(current)) {
       const path = join(current, entry);
       if (statSync(path).isDirectory()) walk(path);
-      else if (SOURCE.test(entry) && !entry.endsWith('.d.ts')) {
+      else if (pattern.test(entry) && !entry.endsWith('.d.ts')) {
         files.set(relative(dir, path).split(sep).join('/'), readFileSync(path, 'utf8'));
       }
     }

@@ -21,6 +21,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 9 | 2026-12-05 | P0-03 module boundary test | Approved |
 | 10 | 2026-12-05 | P0-04 pull request template | Approved |
 | 11 | 2026-12-05 | P0-05 design tokens and Tailwind theme | Approved |
+| 12 | 2026-12-05 | P0-06 fonts and right-to-left support | Approved |
 
 ---
 
@@ -100,3 +101,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-05"
 - **What the AI did:** On branch `p0-05-design-tokens`, added the design tokens to `packages/ui` (`src/tokens.ts`): light and dark colours from `BRAND.md`, fonts, a type scale with room for Arabic marks, corner radii (16px cards), a 4px spacing unit and soft shadows. They are generated into `styles/tokens.css` (plain CSS variables, dark mode through `data-theme` or the system setting) and `styles/theme.css` (a Tailwind CSS 4 theme that removes Tailwind's default colours, so off-brand classes do not exist). Tests check that the tokens equal the colour table in `BRAND.md`, that every text colour meets WCAG AA contrast in both themes, and that the committed CSS is up to date. The contrast check found that the signed-off teal and amber fail AA for small text and that white text fails on dark-mode buttons, so the AI added `accent-strong`, `warning-strong`, `on-primary` and `on-accent` to `BRAND.md` without changing any signed-off colour, and flagged it to the founder. Wired the theme into the web app with Tailwind (a build-time tool from decision 2) and checked the page in the browser in light, dark, Arabic and English.
 - **Decision:** **Approved.** "Commit, push, open PR", which keeps the four added text colours. Committed as delivered on branch `p0-05-design-tokens`.
+
+## 12. P0-06: fonts and right-to-left support
+
+- **Date:** 2026-12-05
+- **Task given:** "merged, start P0-06'"
+- **What the AI did:** Asked how to load the fonts; the founder chose the recommended Fontsource packages. On branch `p0-06-fonts-rtl`, added `@fontsource-variable/alexandria`, `@fontsource-variable/inter` and `@fontsource/ibm-plex-sans-arabic` (400, 500, 600) to the web app, served from our own domain, each file limited to one script so a page downloads only what it uses. Updated the font tokens so anything marked Arabic uses IBM Plex Sans Arabic first. Added `tests/logical-css.test.ts`, which fails on physical left or right styling (CSS properties, Tailwind classes, inline styles) in the web app and the design system, with 6 unit tests, and proved it catches a real `ml-4`. Checked in the browser that the right fonts load in Arabic and English and that the layout mirrors exactly between right to left and left to right. Updated `BRAND.md` and the README.
+- **Decision:** **Approved.** Chose "Fontsource packages (Recommended)" for the fonts, then "Commit, push, open PR". Committed as delivered on branch `p0-06-fonts-rtl`.

@@ -65,10 +65,15 @@ export const colors: Record<Theme, Record<ColorToken, string>> = {
   },
 };
 
-/** Alexandria for display in both scripts; Inter for Latin text, with IBM Plex Sans Arabic for Arabic glyphs. */
+/**
+ * Alexandria for display in both scripts. Interface text is Inter, or IBM Plex Sans Arabic inside
+ * anything marked `lang="ar"`, so Arabic digits and punctuation match the Arabic letters.
+ * The web app loads the variable versions ("... Variable") from Fontsource.
+ */
 export const fonts = {
-  display: ['Alexandria', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
-  sans: ['Inter', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
+  display: ['Alexandria Variable', 'Alexandria', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
+  sans: ['Inter Variable', 'Inter', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
+  sansArabic: ['IBM Plex Sans Arabic', 'Inter Variable', 'Inter', 'system-ui', 'sans-serif'],
 } as const;
 
 /** Font size and line height in pixels. Line heights are generous so Arabic marks have room. */

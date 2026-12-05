@@ -41,6 +41,10 @@ export function renderTokensCss(): string {
 ${shared.join('\n')}
 }
 
+:lang(ar) {
+  --amp-font-sans: ${fontStack(fonts.sansArabic)};
+}
+
 :root,
 :root[data-theme='light'] {
 ${themeVariables('light', '  ')}

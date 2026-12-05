@@ -1,7 +1,7 @@
 /* Generated from packages/ui/src/tokens.ts by `npm run styles -w @amplify/ui`. Do not edit. */
 :root {
-  --amp-font-display: Alexandria, 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  --amp-font-sans: Inter, 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --amp-font-display: 'Alexandria Variable', Alexandria, 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --amp-font-sans: 'Inter Variable', Inter, 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --amp-spacing: 0.25rem;
   --amp-radius-sm: 0.5rem;
   --amp-radius-md: 0.75rem;
@@ -23,6 +23,10 @@
   --amp-text-3xl-line-height: 2.5rem;
   --amp-text-4xl: 2.25rem;
   --amp-text-4xl-line-height: 2.875rem;
+}
+
+:lang(ar) {
+  --amp-font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', Inter, system-ui, sans-serif;
 }
 
 :root,

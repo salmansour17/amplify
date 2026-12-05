@@ -57,7 +57,9 @@ Rules: no large brand-colour fills (no red sidebars, banners or hero blocks); at
 | Interface, Latin | Inter 400 to 600 |
 | Interface, Arabic | IBM Plex Sans Arabic 400 to 600 |
 
-Logical CSS properties everywhere so every screen flips to right-to-left.
+Interface text inside anything marked Arabic (`lang="ar"`) uses IBM Plex Sans Arabic first, so Arabic digits and punctuation match the letters. The web app serves the fonts itself from the Fontsource packages (variable Alexandria and Inter), under the SIL Open Font License.
+
+Logical CSS properties everywhere so every screen flips to right-to-left. A test in `tests/logical-css.test.ts` fails on physical left or right styling (`margin-left`, `ml-4`, `text-right` and so on) in the web app and the design system.
 
 ## UI style: Soft studio
 
