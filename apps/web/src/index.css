@@ -1,6 +1,14 @@
 @import 'tailwindcss';
 @import '@amplify/ui/theme.css';
 
+/* Brand fonts, served from our own domain. Each file covers one script, so a page only
+   downloads the Arabic or Latin files it uses. */
+@import '@fontsource-variable/alexandria';
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+
 @layer base {
   body {
     @apply bg-surface font-sans text-base text-ink;

@@ -14,6 +14,9 @@
   "dependencies": {
     "@amplify/shared": "0.0.0",
     "@amplify/ui": "0.0.0",
+    "@fontsource-variable/alexandria": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "i18next": "^27.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
