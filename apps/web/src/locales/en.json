@@ -3,5 +3,121 @@
     "name": "amplify",
     "tagline": "Your marketing co-founder",
     "switchLanguage": "العربية"
+  },
+  "ui": {
+    "notifications": "Notifications",
+    "dismiss": "Dismiss",
+    "close": "Close"
+  },
+  "design": {
+    "title": "Components",
+    "intro": "The building blocks of Amplify in the Soft studio style. Every example works with the keyboard: Tab to move, Enter or Space to press, the arrow keys inside lists and tabs, Escape to close.",
+    "contents": "On this page",
+    "theme": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "button": {
+      "title": "Button",
+      "about": "Pomegranate for the one main action on a card, teal for saying yes, quiet buttons for everything else.",
+      "primary": "Start a cycle",
+      "approve": "Approve",
+      "secondary": "Edit draft",
+      "ghost": "Skip",
+      "disabled": "Publishing",
+      "small": "Small"
+    },
+    "input": {
+      "title": "Text field",
+      "about": "A label above, a hint below. A problem is an ink outline, an icon and a sentence on how to fix it.",
+      "brand": "Brand name",
+      "brandHint": "As your customers know it",
+      "website": "Website",
+      "websiteValue": "balesh",
+      "websiteError": "Enter the full address, starting with https://"
+    },
+    "select": {
+      "title": "Select",
+      "about": "Opens with Enter, Space or the arrow keys. Typing a letter jumps to an option.",
+      "label": "Platform",
+      "placeholder": "Choose a platform",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok (after the platform review)"
+    },
+    "dialog": {
+      "title": "Dialog",
+      "about": "Focus moves inside and stays there. Escape closes it and returns you to the button you pressed.",
+      "open": "Review post",
+      "heading": "Approve this post?",
+      "body": "It will publish to Instagram on Sunday at 7 pm. You can still edit it until then.",
+      "description": "Nothing is posted without your approval.",
+      "cancel": "Not yet",
+      "confirm": "Approve and schedule"
+    },
+    "popover": {
+      "title": "Popover",
+      "about": "Extra detail next to the thing it explains. Escape or a click outside closes it.",
+      "open": "Why this post?",
+      "heading": "Why this post",
+      "body": "It answers the question students asked most in this week's research, and it fits the plan's pillar for this month."
+    },
+    "tabs": {
+      "title": "Tabs",
+      "about": "The arrow keys move in reading order, so they flip in Arabic.",
+      "label": "Cycle steps",
+      "research": "Research",
+      "ideas": "Ideas",
+      "drafts": "Drafts",
+      "researchBody": "Five trends and three competitors, each with a source and a date.",
+      "ideasBody": "Six ideas, scored by the critic. Pick the ones to write.",
+      "draftsBody": "Four drafts waiting for your review."
+    },
+    "toast": {
+      "title": "Toast",
+      "about": "A short message in the corner at the end of the line. F8 moves focus to it, Escape dismisses it.",
+      "success": "Show success",
+      "warning": "Show warning",
+      "successTitle": "Post scheduled",
+      "successBody": "Sunday at 7 pm on Instagram.",
+      "warningTitle": "One fact is missing",
+      "warningBody": "Add the number of partner companies before this post can go out."
+    },
+    "badge": {
+      "title": "Badge",
+      "about": "Soft fills with strong text. Problems use an ink outline, never red alone.",
+      "draft": "Draft",
+      "new": "New",
+      "approved": "Approved",
+      "needsData": "Needs real data",
+      "failed": "Failed"
+    },
+    "avatar": {
+      "title": "Avatar",
+      "about": "A photo when there is one, otherwise initials in either script.",
+      "person": "Salma Mansour",
+      "personArabic": "ليان أحمد",
+      "brand": "Balesh"
+    },
+    "tooltip": {
+      "title": "Tooltip",
+      "about": "Shows on hover and on keyboard focus. Never the only place important information lives.",
+      "copy": "Copy caption",
+      "copyHint": "Copies the caption in the current language"
+    },
+    "empty": {
+      "title": "Empty state",
+      "about": "What a page shows before it has anything, and how to start.",
+      "heading": "No posts this week yet",
+      "body": "Start a cycle and your co-founder will research, suggest ideas and draft the posts for you to approve.",
+      "action": "Start a cycle"
+    },
+    "error": {
+      "title": "Error state",
+      "about": "An ink outline, an icon and a sentence on what to do.",
+      "heading": "Could not load the calendar",
+      "body": "Check your connection, then try again. Nothing you approved was lost.",
+      "action": "Try again"
+    }
   }
 }

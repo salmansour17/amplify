@@ -22,6 +22,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 10 | 2026-12-05 | P0-04 pull request template | Approved |
 | 11 | 2026-12-05 | P0-05 design tokens and Tailwind theme | Approved |
 | 12 | 2026-12-05 | P0-06 fonts and right-to-left support | Approved |
+| 13 | 2026-12-05 | P0-07 core components and demo page | Approved |
 
 ---
 
@@ -108,3 +109,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-06'"
 - **What the AI did:** Asked how to load the fonts; the founder chose the recommended Fontsource packages. On branch `p0-06-fonts-rtl`, added `@fontsource-variable/alexandria`, `@fontsource-variable/inter` and `@fontsource/ibm-plex-sans-arabic` (400, 500, 600) to the web app, served from our own domain, each file limited to one script so a page downloads only what it uses. Updated the font tokens so anything marked Arabic uses IBM Plex Sans Arabic first. Added `tests/logical-css.test.ts`, which fails on physical left or right styling (CSS properties, Tailwind classes, inline styles) in the web app and the design system, with 6 unit tests, and proved it catches a real `ml-4`. Checked in the browser that the right fonts load in Arabic and English and that the layout mirrors exactly between right to left and left to right. Updated `BRAND.md` and the README.
 - **Decision:** **Approved.** Chose "Fontsource packages (Recommended)" for the fonts, then "Commit, push, open PR". Committed as delivered on branch `p0-06-fonts-rtl`.
+
+## 13. P0-07: core components and demo page
+
+- **Date:** 2026-12-05
+- **Task given:** "merged, start P0-07"
+- **What the AI did:** On branch `p0-07-core-components`, built the 12 components in `packages/ui` on Radix (`radix-ui`, covered by decision 2) in the Soft studio style: Button (primary, approve, secondary, ghost), Input and TextField, Select, Dialog, Popover, Tabs, Toast, Badge, Avatar, Tooltip, EmptyState and ErrorState, plus a `UiProvider` that sets the reading direction, tooltips and toasts. Wrote its own small icons and class helper instead of adding more packages, so Radix is the only new runtime dependency. Errors use an ink outline, an icon and a sentence, never red alone; all text, including screen reader labels, comes in as props so it goes through i18n. Added a `scrim` token for the dialog backdrop. 18 component tests cover keyboard use (Tab, Enter, Space, arrow keys reversed in right to left, Escape and focus return) and screen reader wiring. Built a demo page at `/design` with every component in Arabic and English and a light or dark switch, with a test that the two languages have the same strings. Checked the dropdown, dialog, toast, dark mode and right to left in the browser. Updated `BRAND.md` and the README.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-07-core-components`.
