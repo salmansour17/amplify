@@ -72,8 +72,6 @@ npm workspaces, as in Jiwar. Node 22 LTS, TypeScript strict everywhere.
 
 ## 3. Modules
 
-| Module | Owns | Talks to |
-|---|---|---|
 | Module | Owns | Talks to | Priority |
 |---|---|---|---|
 | `identity` | Users, organisations, memberships, roles, invitations, reviewer links, phone numbers and messaging consent | nothing | P0 |

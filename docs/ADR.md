@@ -1,10 +1,10 @@
 # Architecture decision record
 
-Decisions are added when they are made, not reconstructed later. Each entry says what forced the decision, what was chosen, what was rejected and why, and what it costs later. Status **Proposed** means the founder has not yet confirmed it.
+Decisions are added when they are made, not reconstructed later. Each entry says what forced the decision, what was chosen, what was rejected and why, and what it costs later. Status **Proposed** means the founder has not yet confirmed it; **Decided** means they have.
 
 ## 1. A modular monolith, not microservices
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: One small team, no customers yet, and a domain whose parts (brands, cycles, content, approvals) change together while the product is found. The product still has to be built so parts can be split later.
 
@@ -16,7 +16,7 @@ Consequences: Simple deploys and refactors now. Splitting a module out later mea
 
 ## 2. TypeScript end to end, NestJS, React, Prisma
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: The web app, API, worker and shared schemas must agree on types, and the team already ships this stack (Jiwar).
 
@@ -28,7 +28,7 @@ Consequences: One language and one test runner. Next.js or Astro may still be us
 
 ## 3. Postgres as database and job queue
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: Cycles are long, multi-step and pause for humans; posts must publish at exact times; nothing may be lost or run twice.
 
@@ -40,7 +40,7 @@ Consequences: One stateful service to back up and secure. If job volume outgrows
 
 ## 4. Multi-tenancy in one schema with row-level security
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: Agencies hold many client brands; a leak between customers would end the business.
 
@@ -52,7 +52,7 @@ Consequences: Every query runs inside a transaction that sets the tenant. Enterp
 
 ## 5. The cycle is a code-driven workflow on the Claude Messages API
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: The prototype's agents run in a fixed order with two human gates, and every step must be costed, versioned and auditable.
 
@@ -64,7 +64,7 @@ Consequences: Predictable cost per cycle and a disclosure log for free. If a ste
 
 ## 6. Deterministic guardrails sit between the model and the user
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: The promise "no invented facts" cannot rest on a prompt alone.
 
@@ -76,7 +76,7 @@ Consequences: Some valid drafts will be flagged; the UI must make resolving a fl
 
 ## 7. Platform publishing behind adapters, assisted publishing first
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: Meta, LinkedIn and TikTok each gate their publishing APIs behind reviews that take weeks and can be refused.
 
@@ -86,7 +86,7 @@ Consequences: The product is sellable before any review lands. The calendar and 
 
 ## 8. Slides rendered with headless Chromium
 
-Date: 2026-12-04 · Status: Proposed
+Date: 2026-12-04 · Status: Decided by the founder on 2026-12-05
 
 Context: Carousels need on-brand images in Arabic and English.
 
@@ -96,15 +96,20 @@ Rejected: **Satori and similar SVG renderers**, fast but weak on Arabic shaping 
 
 Consequences: The worker image is larger and rendering costs CPU; renders are cached by content hash.
 
-## 9. Billing through a merchant of record
+## 9. Billing through Stripe
 
-Date: 2026-12-04 · Status: Open, needs the founder's input
+Date: 2026-12-04, decided 2026-12-05 · Status: Decided by the founder
 
-Context: The company's legal home decides which payment providers can pay it out. Stripe does not onboard businesses registered in Jordan or Egypt directly (check this for the company's actual entity).
+Context: Amplify sells monthly subscriptions with usage limits to agencies and businesses, first in Jordan and Egypt. The company's legal home decides which payment providers can pay it out.
 
-Options: **Paddle or Lemon Squeezy** as merchant of record (they sell to the customer and handle VAT and sales tax worldwide, then pay the company); **Stripe** through an entity in a supported country such as the UAE; a **regional gateway** (PayTabs, Paymob) for local cards.
+Decision: **Stripe**: Stripe Billing for plans, trials, upgrades and invoices, Stripe Checkout and the customer portal for payment details, Stripe Tax to calculate tax, and webhooks into the `billing` module. Stripe sits behind the `billing` interface in `packages/integrations`, so no other module talks to Stripe directly.
 
-Proposal: Paddle for subscriptions at launch, behind a `billing` interface so a regional gateway can be added for customers who need local payment methods.
+Rejected: **Paddle or Lemon Squeezy** as merchant of record, the earlier proposal; the founder chose Stripe. **A regional gateway** (PayTabs, Paymob) at launch.
+
+Consequences:
+- Stripe does not onboard companies registered in Jordan or Egypt, so the company needs an entity in a country Stripe supports (for example the UAE, or a US company through Stripe Atlas) before task P5-01. This is a long-lead item.
+- Stripe is not a merchant of record: the company itself registers for, collects and files VAT or sales tax where it is required. Stripe Tax calculates it but does not file it everywhere.
+- Customers in Jordan and Egypt pay by international card. If local payment methods turn out to matter, a regional gateway can be added behind the same `billing` interface.
 
 ## 10. Brand: Partners mark, light-led Pomegranate palette, Soft studio UI
 
@@ -130,7 +135,7 @@ Consequences: The strategist, the daily recap and the "Today" home screen become
 
 ## 12. Daily recap through the WhatsApp Business Platform
 
-Date: 2026-12-05 · Status: Proposed
+Date: 2026-12-05 · Status: Decided by the founder
 
 Context: The founder wants a WhatsApp message every morning (or evening) that recaps the previous day.
 
@@ -142,7 +147,7 @@ Consequences: Needs Meta business verification (shared with the Instagram review
 
 ## 13. Autonomy is opt-in and levelled
 
-Date: 2026-12-05 · Status: Proposed
+Date: 2026-12-05 · Status: Decided by the founder
 
 Context: The P2 features (autonomous ads, a multi-agent department) push towards acting without asking, while the product's trust rests on approval.
 

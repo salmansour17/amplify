@@ -1,0 +1,21 @@
+{
+  "name": "@amplify/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prisma schema, migrations, seed and row-level security SQL (task P0-10).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@amplify/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  }
+}

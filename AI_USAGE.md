@@ -16,6 +16,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 4 | 2026-12-05 | Brand round 2, co-founder positioning, feature priorities, WhatsApp recap | Edited |
 | 5 | 2026-12-05 | Brand sign-off and this log | Approved |
 | 6 | 2026-12-05 | First commit and push to GitHub | Pending |
+| 7 | 2026-12-05 | Decision records approved, Stripe for billing, P0-01 monorepo skeleton | Approved |
 
 ---
 
@@ -60,3 +61,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "Commit and push"
 - **What the AI did:** Recorded the decision for step 5, then committed the docs, brand files, prototype and this log as the first commit on `main` and pushed it to the GitHub repository.
 - **Decision:** **Pending.**
+
+## 7. Decision records approved, Stripe for billing, P0-01 monorepo skeleton
+
+- **Date:** 2026-12-05
+- **Task given:** "approve all the ADRs and start P0-01 but for the payment provider we will use stripe"
+- **What the AI did:** Marked decision records 1 to 8 and 10 to 13 as decided by the founder. Rewrote decision 9 for Stripe (Billing, Checkout, customer portal, Stripe Tax, behind the `billing` interface), noting that Stripe needs a company in a country it supports and is not a merchant of record, so tax filing stays with the company; updated the roadmap to match. On branch `p0-01-monorepo-skeleton`, built the monorepo: npm workspaces for `apps/web` (React, Vite, i18next, Arabic first), `apps/api` (NestJS, health check), `apps/worker` (NestJS standalone) and `packages/shared`, `core`, `agents`, `integrations`, `ui`, `db`; strict TypeScript; ESLint with type-aware rules; Prettier; Vitest; a lint check that fails on em or en dashes. Removed the dashes that check found in the prototype files and a duplicated header row in the architecture module table. Typecheck, lint, tests (6) and build pass, and the built API and worker start.
+- **Decision:** **Approved.** "yes" to committing and pushing it as delivered, on branch `p0-01-monorepo-skeleton`.

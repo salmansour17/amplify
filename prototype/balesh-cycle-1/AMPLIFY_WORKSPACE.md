@@ -27,7 +27,7 @@ Input read: trusted Balesh context, guardrails. Method: web search on 15 Nov 202
 | 4 | Dialect sketch comedy and POV skits | Short everyday-life sketches in local dialect; described as what drives shares in Egypt | Egypt-specific | [Bab Msr on Upper Egypt comedy creators](https://babmsr.com/en/beyond-cairo-the-southern-comedic-voices-reshaping-upper-egypt), 2026 (exact date not captured); [Favikon top Egyptian TikTokers](https://www.favikon.com/blog/top-tiktokers-egypt), 2026. Supporting, US-only: humour is the top attention driver for college students (42%), [Refuel Agency](https://www.refuelagency.com/blog/college/college-marketing-trends/), 2026 |
 | 5 | TikTok and Reels used as a search engine | Young users search inside the apps instead of Google, so titles and on-screen text need searchable wording | Jordan-specific and MENA | [Algurus, Digital Marketing Trends in Jordan 2026](https://algurus.com/digital-marketing-trends-in-jordan-2026-a-data-backed-forecast-for-marketers/), 2026 (exact date not captured); [Aghrba MENA guide](https://aghrba.com/en/blog/6a922126151892e93a00eb16), 2026 |
 
-Extra context: Arabic-first content is reported to get 35 to 50% higher engagement than translated English, but that figure is for GCC markets, not Jordan or Egypt ([Kolsquare](https://www.kolsquare.com/en/blog/influencer-marketing-in-the-middle-east-in-2026-high-stakes-high-spend-and-the-arabic-first-imperative), 30 Apr 2026). The same source notes Egyptian social ads "must be in Arabic or include an Arabic translation" — worth a legal check before paid promotion in Egypt.
+Extra context: Arabic-first content is reported to get 35 to 50% higher engagement than translated English, but that figure is for GCC markets, not Jordan or Egypt ([Kolsquare](https://www.kolsquare.com/en/blog/influencer-marketing-in-the-middle-east-in-2026-high-stakes-high-spend-and-the-arabic-first-imperative), 30 Apr 2026). The same source notes Egyptian social ads "must be in Arabic or include an Arabic translation", worth a legal check before paid promotion in Egypt.
 
 ### Table 2 · What HR and hiring managers are talking about
 
@@ -141,13 +141,13 @@ Posting times are `[AI Inference]`: I did no posting-time research. Check them a
 
 | Time | Shot | On-screen text | Voiceover (Jordanian) |
 |---|---|---|---|
-| 0:00–0:02 | Close-up, student at laptop, finger hovering over the trackpad | أنا قبل ما أكبس Apply على أول تدريب بحياتي | (room sound only) |
-| 0:02–0:05 | Same shot, slow zoom on face | طب إذا ما ردّوا؟ | طب إذا ما ردّوا؟ |
-| 0:05–0:08 | Jump cut, pacing the room | طب… إذا ردّوا؟؟ | لحظة… طب إذا ردّوا؟! |
-| 0:08–0:11 | Jump cut, staring at the CV | الـCV تبعي صفحة وحدة ونصها اسمي | الـCV تبعي صفحة وحدة… ونصها اسمي. |
-| 0:11–0:14 | Phone in hand, real screen recording of a match in the app `[NEEDS REAL DATA: real app screen recording]` | Balesh لقالي تدريب بناسب الـskills تبعتي | أوكي… هاد فعلاً بناسبني. |
-| 0:14–0:16 | Taps Apply, exhales, drops phone on the bed | خلص. كبست. 🫡 | خلص. كبست. |
-| 0:16–0:18 | End card, logo on teal | أول تدريب؟ خلّيه يكون اللي بناسبك. | — |
+| 0:00 to 0:02 | Close-up, student at laptop, finger hovering over the trackpad | أنا قبل ما أكبس Apply على أول تدريب بحياتي | (room sound only) |
+| 0:02 to 0:05 | Same shot, slow zoom on face | طب إذا ما ردّوا؟ | طب إذا ما ردّوا؟ |
+| 0:05 to 0:08 | Jump cut, pacing the room | طب… إذا ردّوا؟؟ | لحظة… طب إذا ردّوا؟! |
+| 0:08 to 0:11 | Jump cut, staring at the CV | الـCV تبعي صفحة وحدة ونصها اسمي | الـCV تبعي صفحة وحدة… ونصها اسمي. |
+| 0:11 to 0:14 | Phone in hand, real screen recording of a match in the app `[NEEDS REAL DATA: real app screen recording]` | Balesh لقالي تدريب بناسب الـskills تبعتي | أوكي… هاد فعلاً بناسبني. |
+| 0:14 to 0:16 | Taps Apply, exhales, drops phone on the bed | خلص. كبست. 🫡 | خلص. كبست. |
+| 0:16 to 0:18 | End card, logo on teal | أول تدريب؟ خلّيه يكون اللي بناسبك. | (none) |
 
 - **Audio:** overthinking format in the style of the "Paid Me No Mind" trend, with an original voiceover. Quiet, tense "thinking" loop that cuts to silence on the tap. If a trend sound is used, pick one marked for business use in TikTok's Creative Center.
 - **Caption (Jordanian):** كلنا عملنا overthinking قبل أول Apply 😅 الفرق إنه Balesh بطابق الـskills والأهداف تبعتك مع التدريب اللي فعلاً بناسبك، فبتكبس وإنت مرتاح. نزّل الـapp، الرابط بالبايو.
