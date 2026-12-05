@@ -1,0 +1,133 @@
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Logo,
+  MenuIcon,
+  SheetContent,
+  cx,
+  focusRing,
+} from '@amplify/ui';
+import { Link, Outlet, useRouterState } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { BrandSwitcher, brandName } from './BrandSwitcher.tsx';
+import type { BrandId } from './brands.ts';
+import { ChatLine } from './ChatLine.tsx';
+import { NAV, navItemFor } from './nav.ts';
+
+function Sidebar({
+  brand,
+  onBrandChange,
+  onNavigate,
+}: {
+  brand: BrandId;
+  onBrandChange: (brand: BrandId) => void;
+  onNavigate?: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-5">
+      <Logo name={t('app.name')} className="px-2" />
+      <BrandSwitcher value={brand} onChange={onBrandChange} />
+      <nav aria-label={t('shell.nav')}>
+        <ul className="flex flex-col gap-0.5">
+          {NAV.map((item) => (
+            <li key={item.id}>
+              <Link
+                to={item.path}
+                activeOptions={{ exact: true }}
+                onClick={onNavigate}
+                className={cx(
+                  'flex items-center rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-ink',
+                  'data-[status=active]:bg-blush data-[status=active]:font-semibold data-[status=active]:text-primary',
+                  focusRing,
+                )}
+              >
+                {t(`nav.${item.id}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
+/**
+ * The frame around every signed-in page: sidebar with the brand switcher and sections, a top bar,
+ * the page, and the co-founder chat line. Below 1024px the sidebar becomes a drawer.
+ */
+export function AppShell() {
+  const { t, i18n } = useTranslation();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [brand, setBrand] = useState<BrandId>('balesh');
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const current = navItemFor(pathname);
+  const title = current ? t(`nav.${current.id}`) : t('pages.notFound.title');
+
+  useEffect(() => {
+    document.title = `${title} | ${t('app.name')}`;
+  }, [title, t]);
+
+  return (
+    <div className="min-h-dvh bg-surface text-ink lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-ground px-4 py-2 font-semibold shadow-raised focus:not-sr-only focus:fixed focus:top-3 focus:start-3"
+      >
+        {t('shell.skip')}
+      </a>
+
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-e border-line bg-ground px-3 py-5 lg:block">
+        <Sidebar brand={brand} onBrandChange={setBrand} />
+      </aside>
+
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-ground px-4 py-3 lg:static lg:border-0 lg:bg-transparent lg:px-8 lg:pt-7 lg:pb-2">
+          <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+            <DialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lg:hidden"
+                aria-label={t('shell.openMenu')}
+              >
+                <MenuIcon className="size-5" />
+              </Button>
+            </DialogTrigger>
+            <SheetContent title={t('shell.nav')} closeLabel={t('shell.closeMenu')}>
+              <Sidebar
+                brand={brand}
+                onBrandChange={setBrand}
+                onNavigate={() => {
+                  setMenuOpen(false);
+                }}
+              />
+            </SheetContent>
+          </Dialog>
+          <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold lg:text-2xl">
+            {title}
+          </h1>
+          <Button
+            variant="ghost"
+            size="sm"
+            lang={i18n.language === 'ar' ? 'en' : 'ar'}
+            onClick={() => void i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
+          >
+            {t('app.switchLanguage')}
+          </Button>
+        </header>
+
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none lg:px-8">
+          <Outlet />
+        </main>
+
+        <div className="sticky bottom-0 px-4 pb-4 lg:px-8 lg:pb-6">
+          <ChatLine brand={brandName(brand, t)} />
+        </div>
+      </div>
+    </div>
+  );
+}

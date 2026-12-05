@@ -8,6 +8,7 @@ export * from './components/badge.js';
 export * from './components/button.js';
 export * from './components/dialog.js';
 export * from './components/input.js';
+export * from './components/logo.js';
 export * from './components/popover.js';
 export * from './components/provider.js';
 export * from './components/select.js';
