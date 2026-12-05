@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02) and the module boundary test (task P0-03) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02) the module boundary test (task P0-03) and the pull request template (task P0-04) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -40,6 +40,6 @@ npm run dev -w @amplify/web
 | `packages/db` | Prisma schema, migrations, row-level security |
 | `tests` | Repository-wide tests, including the module and workspace boundary test |
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and every push to `main`: format, lint, typecheck, test and build.
+Work happens on one branch per roadmap task, named after its ID (for example `p1-14-facts-ledger-expiry`), and reaches `main` through a pull request that uses the template in `.github/pull_request_template.md`. CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and every push to `main`: format, lint, typecheck, test and build.
 
 Packages are written in TypeScript and compiled to `dist` by `npm run build`. During tests, type checks and the web build, apps read sibling packages straight from `src`, so nothing has to be built first.
