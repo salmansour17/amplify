@@ -17,6 +17,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 5 | 2026-12-05 | Brand sign-off and this log | Approved |
 | 6 | 2026-12-05 | First commit and push to GitHub | Pending |
 | 7 | 2026-12-05 | Decision records approved, Stripe for billing, P0-01 monorepo skeleton | Approved |
+| 8 | 2026-12-05 | P0-02 CI on GitHub Actions | Approved |
 
 ---
 
@@ -68,3 +69,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "approve all the ADRs and start P0-01 but for the payment provider we will use stripe"
 - **What the AI did:** Marked decision records 1 to 8 and 10 to 13 as decided by the founder. Rewrote decision 9 for Stripe (Billing, Checkout, customer portal, Stripe Tax, behind the `billing` interface), noting that Stripe needs a company in a country it supports and is not a merchant of record, so tax filing stays with the company; updated the roadmap to match. On branch `p0-01-monorepo-skeleton`, built the monorepo: npm workspaces for `apps/web` (React, Vite, i18next, Arabic first), `apps/api` (NestJS, health check), `apps/worker` (NestJS standalone) and `packages/shared`, `core`, `agents`, `integrations`, `ui`, `db`; strict TypeScript; ESLint with type-aware rules; Prettier; Vitest; a lint check that fails on em or en dashes. Removed the dashes that check found in the prototype files and a duplicated header row in the architecture module table. Typecheck, lint, tests (6) and build pass, and the built API and worker start.
 - **Decision:** **Approved.** "yes" to committing and pushing it as delivered, on branch `p0-01-monorepo-skeleton`.
+
+## 8. P0-02: CI on GitHub Actions
+
+- **Date:** 2026-12-05
+- **Task given:** "merged, start P0-02"
+- **What the AI did:** On branch `p0-02-ci`, added `.github/workflows/ci.yml`: on every pull request and every push to `main` it installs with `npm ci` on the Node version in `.nvmrc`, then runs format check, lint (including the dash check), typecheck, tests and build. Actions are pinned to commit hashes, the token is read only, and a newer push cancels an older run on the same pull request. Ran the same steps locally from a clean install (all pass) and confirmed a deliberately broken test makes `npm test` fail. Found that GitHub does not allow branch protection on a private repository on a free personal plan, so a red run cannot yet block the merge button; asked the founder how to proceed. The founder made the repository public ("i made it public"); the AI then turned on branch protection for `main`: the CI "Check" job must pass and the branch must be up to date before merging, the rule applies to admins too, and force pushes and deleting `main` are blocked. No review is required, so the founder can still merge their own pull requests.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-02-ci`.
