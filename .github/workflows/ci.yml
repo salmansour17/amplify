@@ -19,6 +19,23 @@ jobs:
     name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # A clean Postgres for every run: the migrations must apply to it from nothing (P0-10).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: amplify
+          POSTGRES_PASSWORD: amplify
+          POSTGRES_DB: amplify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U amplify -d amplify"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://amplify:amplify@localhost:5432/amplify
     steps:
       # Actions are pinned to a commit so a moved tag cannot change what runs.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,6 +47,12 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Migrate a clean database
+        run: npm run db:migrate
+
+      - name: Schema matches the migrations
+        run: npm run migrate:check -w @amplify/db
 
       - name: Format
         run: npm run format:check

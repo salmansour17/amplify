@@ -25,6 +25,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 13 | 2026-12-05 | P0-07 core components and demo page | Approved |
 | 14 | 2026-12-05 | P0-08 app shell | Approved |
 | 15 | 2026-12-06 | P0-09 logo assets | Approved |
+| 16 | 2026-12-06 | P0-10 Prisma schema and first migration | Approved |
 
 ---
 
@@ -132,3 +133,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-09"
 - **What the AI did:** On branch `p0-09-logo-assets`, wrote `scripts/generate-brand-assets.mjs` (run with `npm run brand-assets`), which renders the logo sources in `docs/brand/logo` into `apps/web/public` with a locally installed Chrome or Edge, so the brand fonts load from the Fontsource packages and no new dependency is needed. It makes `favicon.svg` (the app icon), `favicon.ico` (16, 32 and 48 pixels), `icon-192.png` and `icon-512.png`, a maskable `icon-maskable-512.png` and a 180 pixel `apple-touch-icon.png` (white full bleed with the mark inside the safe zone), and a 1200 by 630 `social-preview.png` with the mark, the wordmark in Alexandria 600 and the tagline in English and Arabic. Added `manifest.webmanifest` and, in `index.html`, the icon links, light and dark theme colours, and Open Graph and Twitter tags; the image address stays relative until the domain is set in P5-04. Added `tests/brand-assets.test.ts`, which checks the image sizes, the icon file, that the manifest and `index.html` point at files that exist, and that the favicon matches the brand source. Checked in the browser that every file is served with the right type and size. Updated `BRAND.md` and the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-09-logo-assets`.
+
+## 16. P0-10: Prisma schema and first migration
+
+- **Date:** 2026-12-06
+- **Task given:** "merged, start P0-10"
+- **What the AI did:** On branch `p0-10-prisma-schema`, added Prisma 7.10.1 to `packages/db` (Prisma is decision 2). Prisma 7 needs its Postgres driver adapter, so the new runtime packages are `@prisma/client`, `@prisma/adapter-pg` and `pg`; the `prisma` command-line tool is a dev dependency (`npm audit` reports a ReDoS advisory in a library inside that tool only). Wrote the schema for identity (users keyed by the Supabase Auth id, organisations as business or agency, memberships with the roles owner, admin, editor, reviewer), brands and audit events, with snake_case names and `org_id` on every tenant-owned table. Generated the first migration and added a trigger that makes `audit_events` append-only. Added `createDbClient`, a schema test (tables, `org_id` on tenant-owned tables, snake_case, the audit trigger) and 5 database tests (members and brands, one membership per user, cascade deletes, the audit log refusing update, delete and truncate). Added `docker-compose.yml` and `.env.example` for a local Postgres, and a Postgres service in CI that applies the migrations to a clean database and fails if the schema and migrations disagree. Docker Desktop crashed on this computer on leftover socket files, so the AI checked the migration with Prisma's built-in local Postgres instead: it applied cleanly to an empty database, Prisma found no difference from the schema, and all tests passed. Row-level security is left to P0-11. Updated the README and the architecture.
+- **Decision:** **Approved.** "Commit, push, open PR", which keeps the new runtime packages `@prisma/client`, `@prisma/adapter-pg` and `pg`. Committed as delivered on branch `p0-10-prisma-schema`.

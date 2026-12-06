@@ -223,6 +223,8 @@ erDiagram
   ORGANIZATION ||--o{ USAGE_EVENT : meters
 ```
 
+In place since P0-10 (`packages/db/prisma/schema.prisma`): `users` (the id is the Supabase Auth user id), `organizations` (a business or an agency), `memberships` (one role per user and organisation: owner, admin, editor, reviewer), `brands` and `audit_events`. Conventions: snake_case tables and columns, UUID version 7 ids made by the application, `timestamptz` times. `audit_events` is append-only: a database trigger rejects updates, deletes and truncation, and an organisation with audit events cannot be deleted. Row-level security on the tenant-owned tables arrives in P0-11.
+
 Key fields worth fixing early:
 
 - `fact`: claim, value, unit, source, verified_by, verified_at, expires_at. Facts expire so stale numbers resurface as data requests.

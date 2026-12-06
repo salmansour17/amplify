@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08) and the logo assets (task P0-09) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09) and the first database schema with its migration (task P0-10) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -25,6 +25,8 @@ npm run lint        # ESLint, then a check that no file contains an em or en das
 npm test
 npm run build
 npm run dev -w @amplify/web   # the app at http://localhost:5173, the components at /design
+npm run db:up         # local Postgres in Docker (docker-compose.yml)
+npm run db:migrate    # apply the migrations; database tests run when DATABASE_URL is set
 npm run brand-assets   # redraw the icons and social preview after a logo change (needs Chrome or Edge)
 ```
 
@@ -38,9 +40,9 @@ npm run brand-assets   # redraw the icons and social preview after a logo change
 | `packages/agents` | Agent prompts, schemas, guardrails, evals and the model config |
 | `packages/integrations` | Social platforms, WhatsApp, Stripe, email, storage |
 | `packages/ui` | Design system: tokens, Tailwind theme and React components in the Soft studio style |
-| `packages/db` | Prisma schema, migrations, row-level security |
+| `packages/db` | Prisma schema, migrations and the database client; row-level security from P0-11 |
 | `tests` | Repository-wide tests: module and workspace boundaries, logical CSS |
 
-Work happens on one branch per roadmap task, named after its ID (for example `p1-14-facts-ledger-expiry`), and reaches `main` through a pull request that uses the template in `.github/pull_request_template.md`. CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and every push to `main`: format, lint, typecheck, test and build.
+Work happens on one branch per roadmap task, named after its ID (for example `p1-14-facts-ledger-expiry`), and reaches `main` through a pull request that uses the template in `.github/pull_request_template.md`. CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and every push to `main`: format, lint, typecheck, test and build, against a clean Postgres that every migration must apply to.
 
-Packages are written in TypeScript and compiled to `dist` by `npm run build`. During tests, type checks and the web build, apps read sibling packages straight from `src`, so nothing has to be built first.
+Packages are written in TypeScript and compiled to `dist` by `npm run build`. During tests, type checks and the web build, apps read sibling packages straight from `src`, so nothing has to be built first. `npm install` also generates the Prisma client into `packages/db/src/generated` (not committed). To change the schema, edit `packages/db/prisma/schema.prisma` and run `npm run migrate:dev -w @amplify/db -- --name what-changed`; CI fails if the schema and the migrations disagree.

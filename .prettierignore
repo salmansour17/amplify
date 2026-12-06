@@ -5,3 +5,4 @@ docs
 prototype
 *.md
 packages/ui/styles
+packages/db/src/generated

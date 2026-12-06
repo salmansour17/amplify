@@ -24,7 +24,10 @@
     "format:check": "prettier --check .",
     "test": "npm run test --workspaces --if-present",
     "clean": "node scripts/clean.mjs",
-    "brand-assets": "node scripts/generate-brand-assets.mjs"
+    "brand-assets": "node scripts/generate-brand-assets.mjs",
+    "postinstall": "npm run generate -w @amplify/db",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "npm run migrate:deploy -w @amplify/db"
   },
   "engines": {
     "node": ">=22"

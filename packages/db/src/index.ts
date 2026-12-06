@@ -1,2 +1,20 @@
-// Prisma schema, migrations, seed and row-level security SQL (task P0-10).
-export {};
+// The database package: the Prisma schema and migrations (in ../prisma) and the client.
+// Only modules in packages/core use it, and each module reads and writes only its own tables
+// (docs/ARCHITECTURE.md section 3).
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from './generated/prisma/client.js';
+
+export { Prisma, PrismaClient } from './generated/prisma/client.js';
+export type {
+  AuditEvent,
+  Brand,
+  Membership,
+  Organization,
+  User,
+} from './generated/prisma/client.js';
+export { ActorType, Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
+
+/** A Prisma client over the node-postgres driver for the given connection string. */
+export function createDbClient(connectionString: string): PrismaClient {
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+}
