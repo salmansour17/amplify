@@ -192,5 +192,56 @@
       "emailFirst": "Enter your email first, then we can send the link.",
       "generic": "Something went wrong on our side. Try again in a moment."
     }
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "reviewer": "Reviewer"
+  },
+  "invite": {
+    "title": "Invitation",
+    "loading": "Opening your invitation",
+    "body": "You are invited to join {{organization}} on Amplify with the role {{role}}.",
+    "roleHelp": {
+      "owner": "Owners can do everything, including managing other owners.",
+      "admin": "Admins manage the organisation and its members, except owners.",
+      "editor": "Editors do the marketing work and can see the team.",
+      "reviewer": "Reviewers see the organisation's work and approve it or comment on it."
+    },
+    "accept": "Accept and join",
+    "joinedTitle": "You joined {{organization}}",
+    "joinedBody": "Your role is {{role}}.",
+    "openApp": "Open Amplify",
+    "errors": {
+      "invitation_not_found": {
+        "title": "This invitation link does not work",
+        "body": "Check that you opened the whole link from the email, or ask for a new invitation."
+      },
+      "invitation_accepted": {
+        "title": "This invitation was already accepted",
+        "body": "If that was you, open Amplify. If not, ask for a new invitation."
+      },
+      "invitation_revoked": {
+        "title": "This invitation was withdrawn",
+        "body": "Ask the person who invited you to send a new one."
+      },
+      "invitation_expired": {
+        "title": "This invitation has expired",
+        "body": "Invitations work for 7 days. Ask for a new one."
+      },
+      "wrong_account": {
+        "title": "This invitation is for another email address",
+        "body": "You are signed in as {{email}}. Sign out, then sign in or create an account with the address the invitation was sent to."
+      },
+      "already_member": {
+        "title": "You are already a member",
+        "body": "You already belong to this organisation. Open Amplify to continue."
+      },
+      "generic": {
+        "title": "Something went wrong",
+        "body": "We could not open this invitation. Try again in a moment."
+      }
+    }
   }
 }

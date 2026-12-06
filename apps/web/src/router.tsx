@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { RequireAuth } from './auth/RequireAuth.tsx';
+import { validateAuthSearch } from './auth/redirect.tsx';
+import { InvitePage } from './invitations/InvitePage.tsx';
 import { SignInPage } from './auth/SignInPage.tsx';
 import { SignUpPage } from './auth/SignUpPage.tsx';
 import { DesignPage } from './design/DesignPage.tsx';
@@ -89,12 +91,29 @@ const analyticsRoute = createRoute({
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/sign-in',
+  validateSearch: validateAuthSearch,
   component: SignInPage,
 });
 const signUpRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/sign-up',
+  validateSearch: validateAuthSearch,
   component: SignUpPage,
+});
+
+/** Accepting an invitation (P0-16): signed in, but outside the shell, since the person may not
+ * belong to any organisation yet. */
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/invite/$token',
+  component: function InviteRoute() {
+    const { token } = inviteRoute.useParams();
+    return (
+      <RequireAuth>
+        <InvitePage token={token} />
+      </RequireAuth>
+    );
+  },
 });
 
 /** The component gallery from task P0-07, outside the shell. */
@@ -116,6 +135,7 @@ export const routeTree = rootRoute.addChildren([
   ]),
   signInRoute,
   signUpRoute,
+  inviteRoute,
   designRoute,
 ]);
 

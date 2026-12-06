@@ -7,6 +7,7 @@
 //
 // The ids are fixed so the seed can run again without duplicating anything, and so tests and
 // links can point at the demo. The demo users cannot sign in until sign-in arrives (P0-14).
+import { createHash } from 'node:crypto';
 import type { PrismaClient } from './generated/prisma/client.js';
 import { Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
 
@@ -69,13 +70,35 @@ export const DEMO = {
       ],
     },
   ],
+  // One open invitation per organisation (P0-16). The tokens are public demo values, so a
+  // developer can open /invite/<token>; real tokens are random and only their hash is stored.
+  invitations: [
+    {
+      id: '019aee00-0000-7000-8000-000000003001',
+      org: 'agency',
+      email: 'invitee@agency.example',
+      role: Role.editor,
+      token: 'demo-agency-invitation',
+    },
+    {
+      id: '019aee00-0000-7000-8000-000000003002',
+      org: 'business',
+      email: 'invitee@business.example',
+      role: Role.editor,
+      token: 'demo-business-invitation',
+    },
+  ],
 } as const;
+
+/** How invitation tokens are stored: the SHA-256 hash, in hex. identity.hashToken does the same. */
+const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 export interface SeedSummary {
   organizations: number;
   brands: number;
   users: number;
   memberships: number;
+  invitations: number;
 }
 
 /**
@@ -86,7 +109,13 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('The demo seed does not run in production.');
   }
-  const summary: SeedSummary = { organizations: 0, brands: 0, users: 0, memberships: 0 };
+  const summary: SeedSummary = {
+    organizations: 0,
+    brands: 0,
+    users: 0,
+    memberships: 0,
+    invitations: 0,
+  };
 
   await db.$transaction(async (tx) => {
     for (const org of [DEMO.agency, DEMO.business]) {
@@ -134,6 +163,33 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
         });
         summary.memberships += 1;
       }
+    }
+
+    // Invitations made since the last run go; the demo ones come back open for 30 days.
+    await tx.invitation.deleteMany({
+      where: {
+        orgId: { in: [DEMO.agency.id, DEMO.business.id] },
+        id: { notIn: DEMO.invitations.map((invitation) => invitation.id) },
+      },
+    });
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    for (const invitation of DEMO.invitations) {
+      const fields = {
+        orgId: DEMO[invitation.org].id,
+        email: invitation.email,
+        role: invitation.role,
+        tokenHash: hashToken(invitation.token),
+        invitedBy: null,
+        expiresAt,
+        acceptedAt: null,
+        revokedAt: null,
+      };
+      await tx.invitation.upsert({
+        where: { id: invitation.id },
+        create: { id: invitation.id, ...fields },
+        update: fields,
+      });
+      summary.invitations += 1;
     }
   });
 

@@ -1,24 +1,26 @@
 import { Button, ErrorState, TextField } from '@amplify/ui';
-import { Link, Navigate } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthLayout, Notice, OrDivider } from './AuthLayout.tsx';
 import { useAuth } from './AuthProvider.tsx';
 import { authErrorKey } from './errors.ts';
+import { GoTo } from './redirect.tsx';
 import { returnUrl } from './supabase.ts';
 
 /** Create an account with email and password (confirmed by email), or with Google (P0-14). */
 export function SignUpPage() {
   const { t } = useTranslation();
   const { status, api } = useAuth();
+  const search = useSearch({ from: '/sign-up' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmSent, setConfirmSent] = useState(false);
 
-  if (status === 'signed-in') return <Navigate to="/" />;
+  if (status === 'signed-in') return <GoTo href={search.redirect ?? '/'} />;
 
   if (!api) {
     return (
@@ -37,7 +39,7 @@ export function SignUpPage() {
     setBusy(true);
     setError(null);
     api
-      .signUp({ email, password, options: { emailRedirectTo: returnUrl() } })
+      .signUp({ email, password, options: { emailRedirectTo: returnUrl(search.redirect) } })
       .then(({ data, error: failure }) => {
         if (failure) setError(t(authErrorKey(failure)));
         // With email confirmation on, there is no session until the link is opened.
@@ -55,7 +57,7 @@ export function SignUpPage() {
     if (!api) return;
     setError(null);
     api
-      .signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl() } })
+      .signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(search.redirect) } })
       .then(({ error: failure }) => {
         if (failure) setError(t(authErrorKey(failure)));
       })
@@ -118,6 +120,7 @@ export function SignUpPage() {
         {t('auth.signUp.haveAccount')}{' '}
         <Link
           to="/sign-in"
+          search={search}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           {t('auth.signIn.link')}

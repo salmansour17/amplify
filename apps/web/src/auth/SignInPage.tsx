@@ -1,11 +1,12 @@
 import { Button, ErrorState, TextField } from '@amplify/ui';
-import { Link, Navigate } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthLayout, Notice, OrDivider } from './AuthLayout.tsx';
 import { useAuth } from './AuthProvider.tsx';
 import { authErrorKey } from './errors.ts';
+import { GoTo } from './redirect.tsx';
 import { returnUrl } from './supabase.ts';
 
 type Sent = 'magic-link' | null;
@@ -14,13 +15,14 @@ type Sent = 'magic-link' | null;
 export function SignInPage() {
   const { t } = useTranslation();
   const { status, api } = useAuth();
+  const search = useSearch({ from: '/sign-in' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<Sent>(null);
 
-  if (status === 'signed-in') return <Navigate to="/" />;
+  if (status === 'signed-in') return <GoTo href={search.redirect ?? '/'} />;
 
   if (!api) {
     return (
@@ -63,7 +65,7 @@ export function SignInPage() {
     void run(() =>
       api.signInWithOtp({
         email,
-        options: { emailRedirectTo: returnUrl(), shouldCreateUser: false },
+        options: { emailRedirectTo: returnUrl(search.redirect), shouldCreateUser: false },
       }),
     ).then((ok) => {
       if (ok) setSent('magic-link');
@@ -73,7 +75,10 @@ export function SignInPage() {
   function signInWithGoogle() {
     if (!api) return;
     void run(() =>
-      api.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl() } }),
+      api.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: returnUrl(search.redirect) },
+      }),
     );
   }
 
@@ -137,6 +142,7 @@ export function SignInPage() {
         {t('auth.signIn.noAccount')}{' '}
         <Link
           to="/sign-up"
+          search={search}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           {t('auth.signUp.link')}
