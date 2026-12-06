@@ -1,0 +1,21 @@
+# Local Postgres for development and tests. Start it with: npm run db:up
+# The same major version as Supabase. The password is for this local container only.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: amplify
+      POSTGRES_PASSWORD: amplify
+      POSTGRES_DB: amplify
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U amplify -d amplify']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true,
     "customConditions": ["@amplify/source"]
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "prisma.config.ts", "vitest.config.ts"]
 }
