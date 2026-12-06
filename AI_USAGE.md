@@ -33,6 +33,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 21 | 2026-12-06 | P0-15 organisations, members and role guards | Approved |
 | 22 | 2026-12-06 | P0-16 invitations by email | Approved |
 | 23 | 2026-12-06 | P0-17 audit log module | Approved |
+| 24 | 2026-12-06 | P0-18 job queue with pg-boss in the API and the worker | Approved |
 
 ---
 
@@ -196,3 +197,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-17"
 - **What the AI did:** On branch `p0-17-audit-log`, added the `audit` module to `packages/core`: a fixed list of actions, `recordAudit`, which writes an event inside the same transaction as the change it records, and a paged reader. The `identity` module now records organisations created and renamed, role changes (with the role before and after), removals, invitations created and revoked, and members joining through an invitation; a refused change records nothing, and no token reaches the log. Sign-ins are recorded by the API's Supabase authenticator the first time it sees a session, once even when two first requests arrive together, with the sign-in method and no organisation. Added `GET /api/orgs/:orgId/audit-events` for admins and owners, which the isolation harness covers. Added 6 tests over a real database. No new tables or packages: `audit_events` was already in place and append-only. All checks passed on Prisma's local Postgres (Docker Desktop still does not start). Sign-ins from the real Supabase project are not tried yet. Updated the architecture and the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-17-audit-log`; sign-ins from the real Supabase project are still to be tried.
+
+## 24. P0-18: job queue with pg-boss in the API and the worker
+
+- **Date:** 2026-12-06
+- **Task given:** "merged, start P0-18"
+- **What the AI did:** Asked before adding the runtime package; the founder chose "Add pg-boss (Recommended)", the queue already chosen in ADR 3. On branch `p0-18-job-queue`, added pg-boss 12 to `packages/db` behind a small `JobQueue` interface with one list of jobs and their payloads, and `sendInTransaction`, which queues a job only if the surrounding database transaction commits. The API now starts the queue as a sender and sends a `system.ping` job each time it starts; the worker now connects to the database, runs the queue's upkeep and takes every job with its handler, and a missing handler fails the type check and a test. Added 3 database tests (a job runs; a job sent in a rolled back transaction never exists while a committed one runs; the application role cannot reach the queue's schema), 1 API test and 2 worker tests, including a job sent by another process running in the worker. Ran the built API and worker as two processes on Prisma's local Postgres: the ping the API sent at start ran in the worker about 1.3 seconds later. All checks passed (Docker Desktop still does not start). `npm audit` reports no new advisory. Updated the architecture and the README.
+- **Decision:** **Approved.** Chose "Add pg-boss (Recommended)", then "Commit, push, open PR". Committed as delivered on branch `p0-18-job-queue`.
