@@ -1,11 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import { Module } from '@nestjs/common';
 import { HealthController } from './health/health.controller.js';
+import { MeController } from './me/me.controller.js';
 import { TenancyModule } from './tenancy/index.js';
 
 @Module({
   imports: [TenancyModule],
-  controllers: [HealthController],
+  controllers: [HealthController, MeController],
 })
 export class AppModule {}
 

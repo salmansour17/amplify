@@ -268,7 +268,11 @@ Tokens are stored encrypted (AES-256-GCM, envelope encryption with a key held ou
 
 ## 9. Security and privacy
 
-- Auth: Supabase Auth (email and password, magic links, Google sign-in), JWT verified in the API. Behind an `identity` interface so SSO for agencies can be added later.
+- Auth: Supabase Auth (email and password, magic links, Google sign-in), JWT verified in the API. Behind an `identity` interface so SSO for agencies can be added later. In place since P0-14:
+  - The web app signs in with `@supabase/supabase-js` (PKCE flow) on `/sign-in` and `/sign-up`. Every page in the shell needs a session, and signing out returns to `/sign-in`.
+  - The API's `SupabaseAuthenticator` (with `jose`) accepts only a bearer token signed with the project's asymmetric signing keys (fetched from its JWKS), issued by the project, for `authenticated` users, unexpired, with a UUID subject and an email. Anything else is 401. The project must use JWT signing keys, not the legacy shared secret.
+  - The first request after sign-up creates the user's row in `users`, keyed by the Supabase user id. `GET /api/me` returns the user and their organisations.
+  - Without `SUPABASE_URL` the API signs nobody in, and without the `VITE_` keys the web app says that sign-in is not set up.
 - Authorisation: role guards on every route (owner, admin, editor, reviewer), plus brand-level access for agencies, plus database row-level security.
 - Client reviewer links: signed, scoped to one cycle, expiring, revocable.
 - Audit log for sign-ins, role changes, channel connections, approvals and publishes.

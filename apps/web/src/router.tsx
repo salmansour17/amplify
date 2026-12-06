@@ -8,6 +8,9 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { RequireAuth } from './auth/RequireAuth.tsx';
+import { SignInPage } from './auth/SignInPage.tsx';
+import { SignUpPage } from './auth/SignUpPage.tsx';
 import { DesignPage } from './design/DesignPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
@@ -31,7 +34,13 @@ const rootRoute = createRootRoute({ component: RootLayout });
 const shellRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'shell',
-  component: AppShell,
+  component: function SignedInShell() {
+    return (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    );
+  },
   notFoundComponent: NotFoundPage,
 });
 
@@ -76,6 +85,18 @@ const analyticsRoute = createRoute({
   component: page('analytics'),
 });
 
+/** Sign-in and sign-up (P0-14), outside the shell. */
+const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/sign-in',
+  component: SignInPage,
+});
+const signUpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/sign-up',
+  component: SignUpPage,
+});
+
 /** The component gallery from task P0-07, outside the shell. */
 const designRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -93,6 +114,8 @@ export const routeTree = rootRoute.addChildren([
     brandRoute,
     analyticsRoute,
   ]),
+  signInRoute,
+  signUpRoute,
   designRoute,
 ]);
 

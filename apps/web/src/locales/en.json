@@ -151,5 +151,46 @@
       "body": "The address may be old or mistyped.",
       "action": "Go to Today"
     }
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "or": "or",
+    "google": "Continue with Google",
+    "signOut": "Sign out",
+    "loading": "Checking your sign-in",
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "link": "Sign in",
+      "noAccount": "New to Amplify?"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "submit": "Create account",
+      "link": "Create an account",
+      "haveAccount": "Already have an account?",
+      "sentTitle": "Check your email",
+      "sentBody": "We sent a link to {{email}}. Open it to confirm your account, then you are in."
+    },
+    "magicLink": {
+      "send": "Email me a sign-in link",
+      "sentTitle": "Check your email",
+      "sentBody": "If {{email}} has an account, a sign-in link is on its way. It works once, in this browser."
+    },
+    "unconfigured": {
+      "title": "Sign-in is not set up yet",
+      "body": "Add the Supabase project URL and publishable key to the .env file (see .env.example), then restart the app."
+    },
+    "errors": {
+      "invalidCredentials": "That email and password do not match. Check them, or use a sign-in link instead.",
+      "emailNotConfirmed": "Confirm your email first: open the link we sent you, then sign in.",
+      "userExists": "An account with this email already exists. Sign in instead.",
+      "weakPassword": "Choose a longer password that is harder to guess.",
+      "rateLimit": "Too many attempts. Wait a minute, then try again.",
+      "invalidEmail": "Enter a full email address, such as name@company.com.",
+      "emailFirst": "Enter your email first, then we can send the link.",
+      "generic": "Something went wrong on our side. Try again in a moment."
+    }
   }
 }

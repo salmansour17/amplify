@@ -2,6 +2,8 @@ import { RouterProvider, createMemoryHistory } from '@tanstack/react-router';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { AuthProvider } from '../auth/AuthProvider.tsx';
+import { fakeAuth, testSession } from '../auth/fakeAuth.ts';
 import i18n from '../i18n.ts';
 import { createAppRouter } from '../router.tsx';
 import { NAV, navItemFor } from './nav.ts';
@@ -31,7 +33,11 @@ async function renderAt(path: string, language: 'ar' | 'en' = 'en') {
   });
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   await act(async () => {
-    render(<RouterProvider router={router} />);
+    render(
+      <AuthProvider api={fakeAuth(testSession()).api}>
+        <RouterProvider router={router} />
+      </AuthProvider>,
+    );
     await router.load();
   });
   return router;

@@ -1,8 +1,21 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Logger, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import type { PrismaClient } from '@amplify/db';
+import type { Authenticator } from './authenticator.js';
 import { AUTHENTICATOR, NoSignInYet } from './authenticator.js';
 import { DB, DbShutdown, dbProvider } from './db.js';
+import { SupabaseAuthenticator, supabaseAuthOptions } from './supabase-authenticator.js';
 import { TenancyGuard } from './tenancy.guard.js';
+
+/** Supabase sign-in when SUPABASE_URL is set; otherwise nobody can sign in (every route but public answers 401). */
+function authenticatorFor(db: PrismaClient): Authenticator {
+  const projectUrl = process.env.SUPABASE_URL;
+  if (!projectUrl) {
+    new Logger('Auth').warn('SUPABASE_URL is not set, so nobody can sign in. See .env.example.');
+    return new NoSignInYet();
+  }
+  return new SupabaseAuthenticator(supabaseAuthOptions(projectUrl, db));
+}
 
 /** The database client, the authenticator and the guard that runs before every route. */
 @Global()
@@ -10,7 +23,7 @@ import { TenancyGuard } from './tenancy.guard.js';
   providers: [
     dbProvider,
     DbShutdown,
-    { provide: AUTHENTICATOR, useClass: NoSignInYet },
+    { provide: AUTHENTICATOR, useFactory: authenticatorFor, inject: [DB] },
     { provide: APP_GUARD, useClass: TenancyGuard },
   ],
   exports: [DB],

@@ -11,6 +11,7 @@ import {
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../auth/AuthProvider.tsx';
 import { BrandSwitcher, brandName } from './BrandSwitcher.tsx';
 import type { BrandId } from './brands.ts';
 import { ChatLine } from './ChatLine.tsx';
@@ -63,6 +64,7 @@ export function AppShell() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [brand, setBrand] = useState<BrandId>('balesh');
   const [menuOpen, setMenuOpen] = useState(false);
+  const { api } = useAuth();
 
   const current = navItemFor(pathname);
   const title = current ? t(`nav.${current.id}`) : t('pages.notFound.title');
@@ -117,6 +119,9 @@ export function AppShell() {
             onClick={() => void i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
           >
             {t('app.switchLanguage')}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => void api?.signOut()}>
+            {t('auth.signOut')}
           </Button>
         </header>
 
