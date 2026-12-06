@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@amplify/db';
+import { audit } from '@amplify/core';
 import type { JWTVerifyGetKey } from 'jose';
 import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
 import type { Authenticator, Caller } from './authenticator.js';
@@ -44,7 +45,7 @@ export class SupabaseAuthenticator implements Authenticator {
     const token = match?.[1];
     if (!token) return null;
 
-    let claims: { sub?: unknown; email?: unknown };
+    let claims: { sub?: unknown; email?: unknown; session_id?: unknown; amr?: unknown };
     try {
       ({ payload: claims } = await jwtVerify(token, this.options.keys, {
         issuer: this.options.issuer,
@@ -69,6 +70,33 @@ export class SupabaseAuthenticator implements Authenticator {
       create: { id: sub, email: normalised },
       update: { email: normalised },
     });
+    await this.recordSignIn(sub, claims);
     return { userId: sub };
   }
+
+  /** Session ids already recorded by this process, so most requests skip the database. */
+  private readonly recordedSessions = new Set<string>();
+
+  /**
+   * Records the sign-in the first time a Supabase session is seen (P0-17). Supabase puts the
+   * session id in `session_id` and how the person signed in (password, otp, oauth) in `amr`.
+   */
+  private async recordSignIn(userId: string, claims: { session_id?: unknown; amr?: unknown }) {
+    const sessionId = claims.session_id;
+    if (typeof sessionId !== 'string' || !UUID.test(sessionId)) return;
+    if (this.recordedSessions.has(sessionId)) return;
+    await audit.recordSignIn(this.options.db, { userId, sessionId, method: methodOf(claims.amr) });
+    if (this.recordedSessions.size >= 10_000) this.recordedSessions.clear();
+    this.recordedSessions.add(sessionId);
+  }
+}
+
+/** The first sign-in method in Supabase's `amr` claim, such as "password" or "oauth". */
+function methodOf(amr: unknown): string | null {
+  if (!Array.isArray(amr)) return null;
+  const first: unknown = amr[0];
+  if (first && typeof first === 'object' && 'method' in first && typeof first.method === 'string') {
+    return first.method.slice(0, 40);
+  }
+  return null;
 }

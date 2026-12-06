@@ -285,7 +285,10 @@ Tokens are stored encrypted (AES-256-GCM, envelope encryption with a key held ou
   - The email is plain text in the organisation's language. No email provider is chosen yet: the API's `Mailer` is `LogMailer`, which writes each email to the log in development and, in production, logs only that it was not sent. A provider needs a decision record, then a `Mailer` that uses it. The invite answer also carries the link, so an admin can pass it on by hand.
   - In Supabase, the Redirect URLs must allow paths on the site (for example `http://localhost:5173/**`), so magic links and Google return to the invitation.
 - Client reviewer links: signed, scoped to one cycle, expiring, revocable.
-- Audit log for sign-ins, role changes, channel connections, approvals and publishes.
+- Audit log for sign-ins, role changes, channel connections, approvals and publishes. In place since P0-17 for sign-ins and organisation membership:
+  - The `audit` module in `packages/core` writes to `audit_events` with `recordAudit`, inside the transaction that makes the change, so a change and its record commit or fail together, and a refused change records nothing. Actions are a fixed list (`AUDIT_ACTIONS`): `auth.signed_in`, `organization.created`, `organization.updated`, `member.joined`, `member.role_changed`, `member.removed`, `invitation.created`, `invitation.revoked`. Each event names the actor, the target and the facts (such as the role before and after), never a token.
+  - A sign-in is the first request of a Supabase session (the token's `session_id`), recorded once with the method from `amr` and no organisation, by the API's authenticator. A lock on the session id stops two first requests from recording it twice, and each API process remembers the sessions it has recorded.
+  - Admins and owners read their organisation's log at `GET /api/orgs/:orgId/audit-events`, newest first, with `limit` (1 to 200) and `before` for the next page. Sign-ins have no organisation, so no one reads them through the API yet.
 - Personal data kept to a minimum; data processing agreement for agencies; data deletion on request. Jordan's Personal Data Protection Law (2023) and Egypt's (151 of 2020) apply, plus GDPR for any EU customers.
 - Secrets in the host's secret store, never in the repo.
 
