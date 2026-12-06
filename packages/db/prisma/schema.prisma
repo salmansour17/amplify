@@ -1,7 +1,8 @@
 // Amplify database schema. Tables, columns and enums use snake_case in Postgres; models use
 // PascalCase and camelCase in TypeScript. See docs/ARCHITECTURE.md section 6.
 //
-// Tenant-owned tables carry org_id. Row-level security policies on them arrive in P0-11.
+// Tenant-owned tables carry org_id. Row-level security is in the migrations (P0-11); a new table
+// needs its own policies there, and a test in packages/db fails without them.
 // Change this file, then run: npm run migrate:dev -w @amplify/db -- --name <what-changed>
 
 generator client {

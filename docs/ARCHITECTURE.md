@@ -223,7 +223,13 @@ erDiagram
   ORGANIZATION ||--o{ USAGE_EVENT : meters
 ```
 
-In place since P0-10 (`packages/db/prisma/schema.prisma`): `users` (the id is the Supabase Auth user id), `organizations` (a business or an agency), `memberships` (one role per user and organisation: owner, admin, editor, reviewer), `brands` and `audit_events`. Conventions: snake_case tables and columns, UUID version 7 ids made by the application, `timestamptz` times. `audit_events` is append-only: a database trigger rejects updates, deletes and truncation, and an organisation with audit events cannot be deleted. Row-level security on the tenant-owned tables arrives in P0-11.
+In place since P0-10 (`packages/db/prisma/schema.prisma`): `users` (the id is the Supabase Auth user id), `organizations` (a business or an agency), `memberships` (one role per user and organisation: owner, admin, editor, reviewer), `brands` and `audit_events`. Conventions: snake_case tables and columns, UUID version 7 ids made by the application, `timestamptz` times. `audit_events` is append-only: a database trigger rejects updates, deletes and truncation, and an organisation with audit events cannot be deleted. Row-level security (P0-11) works like this:
+
+- Every table enables and forces row-level security. The application queries through `withTenant(db, { orgId, userId }, work)` from `@amplify/db`, which opens a transaction, sets `app.org_id` and `app.user_id` for that transaction only, and switches to the role `amplify_app`. That role cannot bypass row-level security, so a query with no tenant set sees no rows and cannot write any.
+- Policies: brands, memberships and audit events belong to the current organisation. A user can also read their own memberships and the organisations they belong to (for the organisation switcher), and the members of the current organisation. `withUser` covers the moment after sign-in, before an organisation is chosen.
+- Creating organisations and users, writing audit events with no organisation, migrations and the seed run on the connection's own role, outside `withTenant`. These system paths must stay few and reviewed.
+- A new table needs `ENABLE` and `FORCE ROW LEVEL SECURITY`, policies for `amplify_app` and grants; a test fails otherwise.
+- On Supabase, check during P0-19 that the connecting role can `SET ROLE amplify_app` and that the role owning the tables bypasses row-level security for the system paths.
 
 Key fields worth fixing early:
 
