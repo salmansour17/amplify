@@ -13,6 +13,8 @@ export type {
   User,
 } from './generated/prisma/client.js';
 export { ActorType, Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
+export { withTenant, withUser } from './tenant.js';
+export type { TenantContext, TenantTx } from './tenant.js';
 
 /** A Prisma client over the node-postgres driver for the given connection string. */
 export function createDbClient(connectionString: string): PrismaClient {

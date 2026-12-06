@@ -1,0 +1,204 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  ActorType,
+  OrganizationKind,
+  Role,
+  createDbClient,
+  withTenant,
+  withUser,
+} from './index.ts';
+
+// Row-level security (P0-11) against a migrated database at DATABASE_URL, as in db.test.ts.
+// The test connection is a superuser, which bypasses row-level security, so it sets up the data;
+// withTenant and withUser switch to the application role, which cannot.
+const url = process.env.DATABASE_URL;
+if (!url && process.env.CI) throw new Error('DATABASE_URL must be set in CI');
+
+describe.skipIf(!url)('row-level security', () => {
+  const db = createDbClient(url ?? '');
+  const id = { orgA: '', orgB: '', brandA: '', brandB: '', userA: '', userB: '', userBoth: '' };
+
+  beforeAll(async () => {
+    const orgA = await db.organization.create({
+      data: { name: 'A', kind: OrganizationKind.agency },
+    });
+    const orgB = await db.organization.create({
+      data: { name: 'B', kind: OrganizationKind.business },
+    });
+    const users = await Promise.all(
+      ['a', 'b', 'both'].map(() => {
+        const userId = randomUUID();
+        return db.user.create({ data: { id: userId, email: `${userId}@example.test` } });
+      }),
+    );
+    const [userA, userB, userBoth] = users.map((user) => user.id);
+    if (!userA || !userB || !userBoth) throw new Error('Users were not created');
+    await db.membership.createMany({
+      data: [
+        { orgId: orgA.id, userId: userA, role: Role.owner },
+        { orgId: orgB.id, userId: userB, role: Role.owner },
+        { orgId: orgA.id, userId: userBoth, role: Role.editor },
+        { orgId: orgB.id, userId: userBoth, role: Role.reviewer },
+      ],
+    });
+    const brandA = await db.brand.create({ data: { orgId: orgA.id, name: 'Brand A' } });
+    const brandB = await db.brand.create({ data: { orgId: orgB.id, name: 'Brand B' } });
+    await db.auditEvent.create({
+      data: { orgId: orgB.id, actorType: ActorType.system, action: 'test.b' },
+    });
+    Object.assign(id, {
+      orgA: orgA.id,
+      orgB: orgB.id,
+      brandA: brandA.id,
+      brandB: brandB.id,
+      userA,
+      userB,
+      userBoth,
+    });
+  });
+
+  afterAll(async () => {
+    await db.$disconnect();
+  });
+
+  const asA = <T>(work: Parameters<typeof withTenant<T>>[2]) =>
+    withTenant(db, { orgId: id.orgA, userId: id.userA }, work);
+
+  it('shows nothing and accepts nothing when no tenant is set', async () => {
+    await db.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe('SET LOCAL ROLE amplify_app');
+      expect(await tx.organization.count()).toBe(0);
+      expect(await tx.user.count()).toBe(0);
+      expect(await tx.membership.count()).toBe(0);
+      expect(await tx.brand.count()).toBe(0);
+      expect(await tx.auditEvent.count()).toBe(0);
+    });
+    await expect(
+      db.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe('SET LOCAL ROLE amplify_app');
+        await tx.brand.create({ data: { orgId: id.orgA, name: 'No tenant' } });
+      }),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("shows a tenant only its own brands, and only its own organisation's rows", async () => {
+    await asA(async (tx) => {
+      const brands = await tx.brand.findMany({ where: { id: { in: [id.brandA, id.brandB] } } });
+      expect(brands.map((brand) => brand.name)).toEqual(['Brand A']);
+      expect(await tx.brand.findUnique({ where: { id: id.brandB } })).toBeNull();
+      expect(await tx.brand.count({ where: { orgId: id.orgB } })).toBe(0);
+    });
+  });
+
+  it("cannot create, change or delete another tenant's rows", async () => {
+    await expect(
+      asA((tx) => tx.brand.create({ data: { orgId: id.orgB, name: 'Planted' } })),
+    ).rejects.toThrow(/row-level security/);
+    await asA(async (tx) => {
+      expect(
+        (await tx.brand.updateMany({ where: { id: id.brandB }, data: { name: 'x' } })).count,
+      ).toBe(0);
+      expect((await tx.brand.deleteMany({ where: { id: id.brandB } })).count).toBe(0);
+      expect(
+        (await tx.organization.updateMany({ where: { id: id.orgB }, data: { name: 'x' } })).count,
+      ).toBe(0);
+    });
+    await expect(
+      asA((tx) => tx.brand.update({ where: { id: id.brandA }, data: { orgId: id.orgB } })),
+    ).rejects.toThrow(/row-level security/);
+    expect((await db.brand.findUniqueOrThrow({ where: { id: id.brandB } })).name).toBe('Brand B');
+  });
+
+  it('writes within its own tenant', async () => {
+    const brand = await asA((tx) => tx.brand.create({ data: { orgId: id.orgA, name: 'New' } }));
+    expect(brand.orgId).toBe(id.orgA);
+    await asA((tx) => tx.brand.update({ where: { id: brand.id }, data: { name: 'Renamed' } }));
+    await asA((tx) => tx.brand.delete({ where: { id: brand.id } }));
+  });
+
+  it("shows the current organisation's members, not other organisations' members", async () => {
+    await asA(async (tx) => {
+      const members = await tx.membership.findMany({
+        where: { orgId: { in: [id.orgA, id.orgB] } },
+      });
+      expect(members.every((member) => member.orgId === id.orgA)).toBe(true);
+      expect(members).toHaveLength(2);
+      const users = await tx.user.findMany({
+        where: { id: { in: [id.userA, id.userB, id.userBoth] } },
+      });
+      expect(users.map((user) => user.id).sort()).toEqual([id.userA, id.userBoth].sort());
+      await expect(
+        tx.membership.create({ data: { orgId: id.orgB, userId: id.userA, role: Role.admin } }),
+      ).rejects.toThrow(/row-level security/);
+    });
+  });
+
+  it('keeps the audit log to its organisation', async () => {
+    await asA(async (tx) => {
+      await tx.auditEvent.create({
+        data: { orgId: id.orgA, actorType: ActorType.user, actorId: id.userA, action: 'test.a' },
+      });
+      expect(await tx.auditEvent.count({ where: { orgId: id.orgB } })).toBe(0);
+      expect(await tx.auditEvent.count({ where: { orgId: null } })).toBe(0);
+    });
+    await expect(
+      asA((tx) =>
+        tx.auditEvent.create({ data: { orgId: id.orgB, actorType: ActorType.user, action: 'x' } }),
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
+    await withUser(db, id.userBoth, async (tx) => {
+      const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
+      expect(orgs.map((org) => org.name).sort()).toEqual(['A', 'B']);
+      expect(await tx.membership.count({ where: { userId: id.userBoth } })).toBe(2);
+      expect(await tx.membership.count({ where: { userId: id.userA } })).toBe(0);
+      expect(await tx.brand.count()).toBe(0);
+    });
+    await withUser(db, id.userA, async (tx) => {
+      expect(await tx.organization.count({ where: { id: id.orgB } })).toBe(0);
+    });
+  });
+
+  it('ends the tenant and the role with the transaction', async () => {
+    await asA((tx) => tx.brand.count());
+    const [row] = await db.$queryRaw<{ role: string; org: string | null }[]>`
+      SELECT current_user AS role, NULLIF(current_setting('app.org_id', true), '') AS org`;
+    expect(row?.role).not.toBe('amplify_app');
+    expect(row?.org).toBeNull();
+  });
+
+  it('refuses an id that is not a UUID', async () => {
+    await expect(
+      withTenant(db, { orgId: "' OR true --", userId: null }, (tx) => tx.brand.count()),
+    ).rejects.toThrow('orgId must be a UUID');
+  });
+
+  it('protects every table: forced row-level security, policies, and an app role without bypass', async () => {
+    const tables = await db.$queryRaw<
+      { table: string; rls: boolean; forced: boolean; policies: number }[]
+    >`
+      SELECT c.relname AS table, c.relrowsecurity AS rls, c.relforcerowsecurity AS forced,
+        (SELECT count(*)::int FROM pg_policy p WHERE p.polrelid = c.oid
+           AND 'amplify_app'::regrole = ANY (p.polroles)) AS policies
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname <> '_prisma_migrations'
+      ORDER BY c.relname`;
+    expect(tables.map((t) => t.table)).toEqual([
+      'audit_events',
+      'brands',
+      'memberships',
+      'organizations',
+      'users',
+    ]);
+    for (const table of tables) {
+      expect(table, table.table).toMatchObject({ rls: true, forced: true });
+      expect(table.policies, table.table).toBeGreaterThan(0);
+    }
+    const [role] = await db.$queryRaw<{ super: boolean; bypass: boolean }[]>`
+      SELECT rolsuper AS super, rolbypassrls AS bypass FROM pg_roles WHERE rolname = 'amplify_app'`;
+    expect(role).toEqual({ super: false, bypass: false });
+  });
+});
