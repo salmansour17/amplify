@@ -8,5 +8,5 @@
     "allowImportingTsExtensions": true,
     "customConditions": ["@amplify/source"]
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "test", "vitest.config.ts"]
 }

@@ -1,0 +1,59 @@
+import type { INestApplication, ModuleMetadata } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import type { PrismaClient } from '@amplify/db';
+import { DEMO, seedDemo } from '@amplify/db';
+import { configureApp } from '../../src/app.module.js';
+import type { Authenticator, Caller } from '../../src/tenancy/index.js';
+import { AUTHENTICATOR, DB } from '../../src/tenancy/index.js';
+import type { IsolationFixture } from './harness.js';
+
+const TEST_PREFIX = 'Bearer test-user:';
+
+/** Signs a request in as the user named in its header. Test only: P0-14 brings real sign-in. */
+class TestAuthenticator implements Authenticator {
+  authenticate(authorization: string | undefined): Promise<Caller | null> {
+    if (!authorization?.startsWith(TEST_PREFIX)) return Promise.resolve(null);
+    return Promise.resolve({ userId: authorization.slice(TEST_PREFIX.length) });
+  }
+}
+
+/** Starts the app on a free port with test sign-in, plus the module discovery the harness uses. */
+export async function startApp(metadata: ModuleMetadata): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({
+    ...metadata,
+    imports: [...(metadata.imports ?? []), DiscoveryModule],
+  })
+    .overrideProvider(AUTHENTICATOR)
+    .useClass(TestAuthenticator)
+    .compile();
+  const app = configureApp(moduleRef.createNestApplication());
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  return app;
+}
+
+/**
+ * The demo data (P0-12) as the two sides: the demo agency is the victim, the demo business the
+ * attacker. Add an entry to `params` for every new path parameter, from the agency's data.
+ */
+export function demoFixture(app: INestApplication): IsolationFixture {
+  const db = app.get<PrismaClient>(DB);
+  const [agencyOwner, , , businessOwner] = DEMO.users;
+  return {
+    victim: {
+      orgId: DEMO.agency.id,
+      memberId: agencyOwner.id,
+      params: { brandId: DEMO.agency.brands[0].id },
+    },
+    attacker: {
+      orgId: DEMO.business.id,
+      memberId: businessOwner.id,
+      params: { brandId: DEMO.business.brands[0].id },
+    },
+    authorization: (userId) => `${TEST_PREFIX}${userId}`,
+    reset: async () => {
+      await seedDemo(db);
+    },
+  };
+}
