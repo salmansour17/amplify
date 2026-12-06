@@ -289,7 +289,8 @@ Environments: local (Docker for Postgres and Supabase), preview per pull request
 ## 11. Quality
 
 - Unit and integration tests with Vitest; API tests with Supertest against a real Postgres.
-- Tenant isolation tests: every endpoint called as a user of another organisation must return 404.
+- Tenant isolation tests: every endpoint called as a user of another organisation must return 404. The harness in `apps/api/test/isolation` (P0-13) finds every route from the controllers' metadata, so a new endpoint is covered without a new test. Each route has one scope: organisation (the default; the path carries `:orgId`), `@UserScoped()` or `@Public()`. For each organisation route it checks that a request without sign-in gets 401, that another organisation's user gets 404 both on the victim's path and with their own `:orgId` and the victim's resource ids, and that a real member does not get 404. A route without `:orgId` and without a scope fails, and so does a path parameter the harness has no fixture for. The harness is itself tested against a deliberately leaky endpoint.
+- In the API, `TenancyGuard` runs before every route: it signs the caller in through the `Authenticator` (until P0-14 nobody can sign in, so every non-public route answers 401) and answers 404 when the caller is not a member of the organisation in the path. Handlers take the tenant with `@Tenant()` and query only through `withTenant`.
 - Module boundary test (section 3).
 - Playwright end to end tests for the cycle, approvals and calendar, in Arabic and English.
 - **Agent evals** in `packages/agents/evals`: golden brand kits and expected properties (no invented numbers, dialect correct, segment isolation, schema valid). Run on every prompt change and before any model change.

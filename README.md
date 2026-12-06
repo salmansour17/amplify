@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09), the first database schema with its migration (task P0-10), row-level security (task P0-11) and demo data (task P0-12) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09), the first database schema with its migration (task P0-10), row-level security (task P0-11), demo data (task P0-12) and the tenant isolation harness (task P0-13) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -35,7 +35,7 @@ npm run brand-assets   # redraw the icons and social preview after a logo change
 | Workspace | What it is |
 |---|---|
 | `apps/web` | React and Vite single-page app, Arabic first, right to left |
-| `apps/api` | NestJS HTTP API under `/api` (health check at `/api/health`) |
+| `apps/api` | NestJS HTTP API under `/api` (health check at `/api/health`); the tenant guard and the isolation harness that calls every endpoint as another organisation |
 | `apps/worker` | NestJS standalone worker for jobs and schedules |
 | `packages/shared` | Types and schemas shared by every app |
 | `packages/core` | Domain modules (ARCHITECTURE section 3) |

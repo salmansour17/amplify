@@ -28,6 +28,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 16 | 2026-12-06 | P0-10 Prisma schema and first migration | Approved |
 | 17 | 2026-12-06 | P0-11 row-level security and tenant transactions | Approved |
 | 18 | 2026-12-06 | P0-12 demo seed and npm run setup | Approved |
+| 19 | 2026-12-06 | P0-13 tenant isolation test harness | Approved |
 
 ---
 
@@ -156,3 +157,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-12"
 - **What the AI did:** On branch `p0-12-seed`, added `packages/db/src/seed.ts`: one agency ("Demo agency") with three brands, Balesh first, then "Example café" and "Example clinic", and one business ("Demo business") with "Example shop", plus four demo users (agency owner, editor and client reviewer, and the business owner) with `.example` addresses. Only Balesh is real, from the prototype; its website is not recorded there, so it is left empty rather than invented, and every other name says it is an example or a demo. Fixed ids make the seed safe to run again, and it refuses to run in production. Added `npm run db:seed` and `npm run setup` (local Postgres in Docker, migrations, seed) and a CI step that seeds the clean database. Added 5 tests: the naming rule, the shape of the demo, running twice without duplicates, and that each owner sees only their own brands through row-level security. Running the database test files in parallel on Prisma's local Postgres exposed that its connections share one session, so the database tests now run one file at a time. Checked on Prisma's local Postgres (Docker Desktop still does not start): migrate, seed twice and all tests passed; `npm run setup` itself was not run because it starts Docker. Updated the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-12-seed`.
+
+## 19. P0-13: tenant isolation test harness
+
+- **Date:** 2026-12-06
+- **Task given:** "merged, start P0-13"
+- **What the AI did:** On branch `p0-13-tenant-isolation-harness`, added tenancy to the API (`apps/api/src/tenancy`): every route has one scope, organisation by default (its path carries `:orgId`), `@UserScoped()` or `@Public()`; a global `TenancyGuard` signs the caller in through an `Authenticator` and answers 404 when they are not a member of the organisation in the path; `@Tenant()` hands handlers the tenant for `withTenant`. Until sign-in arrives in P0-14 the authenticator signs nobody in, so every non-public route answers 401. Marked the health check `@Public()`. Built the harness in `apps/api/test/isolation`: it reads every route from the controllers, and for each organisation route checks 401 without sign-in, 404 for another organisation's user on the victim's path and with their own `:orgId` plus the victim's ids, and not 404 for a real member, restoring the demo data before each route. A route without `:orgId` or a scope fails, and so does a path parameter with no fixture. Proved the harness on test controllers: it passes a correct endpoint and catches a leaky one, an unscoped one and an unknown parameter. The real API has only the public health check today, so the harness runs on it with nothing to report; every endpoint added from now on is checked automatically. Used Node's built-in `fetch` instead of adding Supertest. Checked on Prisma's local Postgres (Docker Desktop still does not start) and smoke-tested the built API. Updated the architecture and the README.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-13-tenant-isolation-harness`.
