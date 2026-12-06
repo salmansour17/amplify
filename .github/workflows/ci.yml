@@ -54,6 +54,9 @@ jobs:
       - name: Schema matches the migrations
         run: npm run migrate:check -w @amplify/db
 
+      - name: Seed the demo data
+        run: npm run db:seed
+
       - name: Format
         run: npm run format:check
 

@@ -27,6 +27,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 15 | 2026-12-06 | P0-09 logo assets | Approved |
 | 16 | 2026-12-06 | P0-10 Prisma schema and first migration | Approved |
 | 17 | 2026-12-06 | P0-11 row-level security and tenant transactions | Approved |
+| 18 | 2026-12-06 | P0-12 demo seed and npm run setup | Approved |
 
 ---
 
@@ -148,3 +149,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-11"
 - **What the AI did:** On branch `p0-11-row-level-security`, added a migration that creates the application role `amplify_app` (no superuser, cannot bypass row-level security), enables and forces row-level security on all five tables, and adds policies: brands, memberships and audit events are limited to the current organisation; a user can also read their own memberships, the organisations they belong to and the members of the current organisation; audit events can be read and appended but never changed. Added `withTenant` and `withUser` to `@amplify/db`, which run work in one transaction with the tenant set and the role switched, both ending with the transaction, and refuse ids that are not UUIDs. Added 10 isolation tests: with no tenant every table shows nothing and accepts nothing; a tenant cannot read, create, change, move or delete another tenant's brands, memberships or audit events; a user sees only their own organisations before choosing one; the tenant does not leak to the next query on the connection; and every table has forced row-level security with policies, so a new table without them fails the test. Checked on Prisma's local Postgres (Docker Desktop still does not start): the migration applied cleanly, Prisma found no difference from the schema, and all tests passed. Wiring `withTenant` into each API request waits for sign-in (P0-14) and the isolation harness (P0-13). Updated the architecture and the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-11-row-level-security`.
+
+## 18. P0-12: demo seed and `npm run setup`
+
+- **Date:** 2026-12-06
+- **Task given:** "merged, start P0-12"
+- **What the AI did:** On branch `p0-12-seed`, added `packages/db/src/seed.ts`: one agency ("Demo agency") with three brands, Balesh first, then "Example café" and "Example clinic", and one business ("Demo business") with "Example shop", plus four demo users (agency owner, editor and client reviewer, and the business owner) with `.example` addresses. Only Balesh is real, from the prototype; its website is not recorded there, so it is left empty rather than invented, and every other name says it is an example or a demo. Fixed ids make the seed safe to run again, and it refuses to run in production. Added `npm run db:seed` and `npm run setup` (local Postgres in Docker, migrations, seed) and a CI step that seeds the clean database. Added 5 tests: the naming rule, the shape of the demo, running twice without duplicates, and that each owner sees only their own brands through row-level security. Running the database test files in parallel on Prisma's local Postgres exposed that its connections share one session, so the database tests now run one file at a time. Checked on Prisma's local Postgres (Docker Desktop still does not start): migrate, seed twice and all tests passed; `npm run setup` itself was not run because it starts Docker. Updated the README.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-12-seed`.

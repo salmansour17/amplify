@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09), the first database schema with its migration (task P0-10) and row-level security (task P0-11) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09), the first database schema with its migration (task P0-10), row-level security (task P0-11) and demo data (task P0-12) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -20,6 +20,7 @@ Needs Node 22 (see `.nvmrc`).
 
 ```
 npm install
+npm run setup       # local Postgres in Docker, the migrations and the demo data
 npm run typecheck
 npm run lint        # ESLint, then a check that no file contains an em or en dash
 npm test
@@ -27,6 +28,7 @@ npm run build
 npm run dev -w @amplify/web   # the app at http://localhost:5173, the components at /design
 npm run db:up         # local Postgres in Docker (docker-compose.yml)
 npm run db:migrate    # apply the migrations; database tests run when DATABASE_URL is set
+npm run db:seed       # the demo data again (safe to repeat)
 npm run brand-assets   # redraw the icons and social preview after a logo change (needs Chrome or Edge)
 ```
 
@@ -46,3 +48,5 @@ npm run brand-assets   # redraw the icons and social preview after a logo change
 Work happens on one branch per roadmap task, named after its ID (for example `p1-14-facts-ledger-expiry`), and reaches `main` through a pull request that uses the template in `.github/pull_request_template.md`. CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and every push to `main`: format, lint, typecheck, test and build, against a clean Postgres that every migration must apply to.
 
 Packages are written in TypeScript and compiled to `dist` by `npm run build`. During tests, type checks and the web build, apps read sibling packages straight from `src`, so nothing has to be built first. `npm install` also generates the Prisma client into `packages/db/src/generated` (not committed). To change the schema, edit `packages/db/prisma/schema.prisma` and run `npm run migrate:dev -w @amplify/db -- --name what-changed`; CI fails if the schema and the migrations disagree.
+
+The demo data (`packages/db/src/seed.ts`) is one agency, "Demo agency", with three brands (Balesh from the prototype, "Example café" and "Example clinic"), and one business, "Demo business", with "Example shop". It has four demo users: the agency's owner, editor and client reviewer, and the business owner. Everything except Balesh is a labelled placeholder, and the ids are fixed, so running the seed again restores the demo without duplicates. It refuses to run when `NODE_ENV` is `production`. The demo users can sign in once sign-in arrives (P0-14).
