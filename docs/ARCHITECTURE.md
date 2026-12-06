@@ -47,6 +47,13 @@ flowchart LR
 
 **Why two processes from one codebase.** The API must answer in milliseconds. A cycle runs for minutes (web research, several model calls, image rendering) and publishing must fire at exact times. Those run in the worker, which pulls jobs from a queue stored in the same Postgres database. Both processes import the same modules, so there is one place where each rule lives.
 
+**The job queue, in place since P0-18.** pg-boss (ADR 3) in its own `pgboss` schema, wrapped by `createJobQueue` in `packages/db`, so the rest of the code names jobs, not pg-boss:
+
+- Every job and its payload are listed in `JobPayloads` (`packages/db/src/queue.ts`). Payloads are plain JSON with ids, never secrets, since they stay in the database until deleted (a week after they finish).
+- The API builds the queue as a sender, starts it with the app and sends jobs (it sends one `system.ping` each time it starts). `sendInTransaction` queues a job inside a Prisma transaction, so a state change and its next job commit together.
+- The worker builds it as a worker: it also runs the queue's upkeep, and it takes every job with its handler from `apps/worker/src/jobs/handlers.ts`. A missing handler is a type error, and a test compares the handlers with the job list. A handler that throws is retried up to 5 times, with growing delays.
+- The queue runs on the connection's own role, outside row-level security, and the application role cannot read the `pgboss` schema. A handler that needs tenant data opens `withTenant` itself.
+
 ## 2. Repository layout
 
 ```

@@ -18,6 +18,15 @@ export { withTenant, withUser } from './tenant.js';
 export { DEMO, seedDemo } from './seed.js';
 export type { SeedSummary } from './seed.js';
 export { LOCAL_DATABASE_URL, databaseUrl } from './local-database.js';
+export { JOB_NAMES, createJobQueue } from './queue.js';
+export type {
+  JobHandler,
+  JobName,
+  JobPayloads,
+  JobQueue,
+  JobQueueOptions,
+  SendOptions,
+} from './queue.js';
 export type { TenantContext, TenantTx } from './tenant.js';
 
 /** A Prisma client over the node-postgres driver for the given connection string. */

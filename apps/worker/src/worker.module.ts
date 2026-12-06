@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { JobRunner } from './jobs/job-runner.js';
+import { JOB_QUEUE, JobQueueShutdown, jobQueueProvider } from './jobs/queue.js';
 
-/** Job handlers and schedulers register here once the queue exists (task P0-18). */
-@Module({})
+/** The worker: takes jobs from the queue (P0-18). Schedulers join it later. */
+@Module({
+  providers: [jobQueueProvider, JobQueueShutdown, JobRunner],
+  exports: [JOB_QUEUE],
+})
 export class WorkerModule {}

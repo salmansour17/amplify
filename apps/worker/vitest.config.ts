@@ -6,5 +6,6 @@ import { workspaceAlias } from '../../vitest.shared.ts';
 export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
   resolve: { alias: workspaceAlias },
-  test: { environment: 'node' },
+  // Database tests one file at a time, as in packages/db (Prisma's local Postgres shares a session).
+  test: { environment: 'node', fileParallelism: false },
 });
