@@ -18,6 +18,9 @@ describe('demo data', () => {
       expect(user.name).toMatch(/\(demo\)$/);
       expect(user.email).toMatch(/\.example$/);
     }
+    for (const invitation of DEMO.invitations) {
+      expect(invitation.email).toMatch(/\.example$/);
+    }
   });
 });
 
@@ -29,7 +32,13 @@ describe.skipIf(!url)('demo seed', () => {
 
   it('gives an agency with three brands, Balesh first, and a business with one', async () => {
     const summary = await seedDemo(db);
-    expect(summary).toEqual({ organizations: 2, brands: 4, users: 4, memberships: 4 });
+    expect(summary).toEqual({
+      organizations: 2,
+      brands: 4,
+      users: 4,
+      memberships: 4,
+      invitations: 2,
+    });
 
     const agencyBrands = await db.brand.findMany({
       where: { orgId: DEMO.agency.id },
@@ -52,6 +61,7 @@ describe.skipIf(!url)('demo seed', () => {
     expect(await db.organization.count({ where: { id: { in: ids } } })).toBe(2);
     expect(await db.brand.count({ where: { orgId: { in: ids } } })).toBe(4);
     expect(await db.membership.count({ where: { orgId: { in: ids } } })).toBe(4);
+    expect(await db.invitation.count({ where: { orgId: { in: ids }, acceptedAt: null } })).toBe(2);
     expect(
       (await db.brand.findUniqueOrThrow({ where: { id: DEMO.agency.brands[0].id } })).name,
     ).toBe('Balesh');

@@ -27,7 +27,7 @@ enum OrganizationKind {
   @@map("organization_kind")
 }
 
-/// The roles from docs/ARCHITECTURE.md section 9. Guards arrive in P0-15.
+/// The roles from docs/ARCHITECTURE.md section 9, guarded since P0-15.
 enum Role {
   owner
   admin
@@ -54,6 +54,7 @@ model User {
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
+  invitations Invitation[]
 
   @@map("users")
 }
@@ -69,6 +70,7 @@ model Organization {
   memberships Membership[]
   brands      Brand[]
   auditEvents AuditEvent[]
+  invitations Invitation[]
 
   @@map("organizations")
 }
@@ -87,6 +89,28 @@ model Membership {
   @@unique([orgId, userId])
   @@index([userId])
   @@map("memberships")
+}
+
+/// An invitation by email to join an organisation with a role (P0-16). Only the SHA-256 hash of
+/// the token is stored; the token itself is in the link sent to the invitee. Open until it is
+/// accepted, revoked or expired. Inviting the same address again revokes the earlier invitation.
+model Invitation {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  orgId      String       @map("org_id") @db.Uuid
+  /// Lower case, so the match with the account's email ignores case.
+  email      String
+  role       Role
+  tokenHash  String       @unique @map("token_hash")
+  invitedBy  String?      @map("invited_by") @db.Uuid
+  expiresAt  DateTime     @map("expires_at") @db.Timestamptz(3)
+  acceptedAt DateTime?    @map("accepted_at") @db.Timestamptz(3)
+  revokedAt  DateTime?    @map("revoked_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  inviter    User?        @relation(fields: [invitedBy], references: [id], onDelete: SetNull)
+
+  @@index([orgId, email])
+  @@map("invitations")
 }
 
 // ---------------------------------------------------------------------------

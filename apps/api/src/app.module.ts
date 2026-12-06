@@ -3,13 +3,15 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { DomainErrorFilter } from './http/domain-error.filter.js';
 import { HealthController } from './health/health.controller.js';
+import { MailModule } from './mail/index.js';
 import { MeController } from './me/me.controller.js';
+import { InvitationsController } from './orgs/invitations.controller.js';
 import { OrgsController } from './orgs/orgs.controller.js';
 import { TenancyModule } from './tenancy/index.js';
 
 @Module({
-  imports: [TenancyModule],
-  controllers: [HealthController, MeController, OrgsController],
+  imports: [TenancyModule, MailModule],
+  controllers: [HealthController, MeController, OrgsController, InvitationsController],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
 })
 export class AppModule {}

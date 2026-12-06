@@ -149,6 +149,55 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/row-level security/);
   });
 
+  it('keeps invitations to their organisation and never deletes them', async () => {
+    const expiresAt = new Date(Date.now() + 60_000);
+    const theirs = await db.invitation.create({
+      data: {
+        orgId: id.orgB,
+        email: 'b@example.test',
+        role: Role.editor,
+        tokenHash: randomUUID(),
+        expiresAt,
+      },
+    });
+    await asA(async (tx) => {
+      await tx.invitation.create({
+        data: {
+          orgId: id.orgA,
+          email: 'a@example.test',
+          role: Role.editor,
+          tokenHash: randomUUID(),
+          expiresAt,
+        },
+      });
+      expect(await tx.invitation.findUnique({ where: { id: theirs.id } })).toBeNull();
+      expect(
+        (
+          await tx.invitation.updateMany({
+            where: { id: theirs.id },
+            data: { revokedAt: new Date() },
+          })
+        ).count,
+      ).toBe(0);
+    });
+    await expect(
+      asA((tx) =>
+        tx.invitation.create({
+          data: {
+            orgId: id.orgB,
+            email: 'x@example.test',
+            role: Role.owner,
+            tokenHash: randomUUID(),
+            expiresAt,
+          },
+        }),
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asA((tx) => tx.invitation.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -189,6 +238,7 @@ describe.skipIf(!url)('row-level security', () => {
     expect(tables.map((t) => t.table)).toEqual([
       'audit_events',
       'brands',
+      'invitations',
       'memberships',
       'organizations',
       'users',

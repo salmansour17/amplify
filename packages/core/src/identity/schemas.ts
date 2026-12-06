@@ -23,3 +23,10 @@ export type UpdateOrganizationInput = z.infer<typeof UpdateOrganizationInput>;
 /** A member's new role. */
 export const ChangeRoleInput = z.strictObject({ role: z.enum(ROLES) });
 export type ChangeRoleInput = z.infer<typeof ChangeRoleInput>;
+
+/** An invitation: the address to send it to and the role the invitee will have. */
+export const InviteInput = z.strictObject({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  role: z.enum(ROLES),
+});
+export type InviteInput = z.infer<typeof InviteInput>;

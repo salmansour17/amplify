@@ -8,7 +8,8 @@ try {
   const summary = await seedDemo(db);
   process.stdout.write(
     `Demo data ready: ${String(summary.organizations)} organisations, ${String(summary.brands)} brands, ` +
-      `${String(summary.users)} users, ${String(summary.memberships)} memberships.\n`,
+      `${String(summary.users)} users, ${String(summary.memberships)} memberships, ` +
+      `${String(summary.invitations)} invitations.\n`,
   );
 } finally {
   await db.$disconnect();

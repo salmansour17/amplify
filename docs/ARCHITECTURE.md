@@ -223,7 +223,7 @@ erDiagram
   ORGANIZATION ||--o{ USAGE_EVENT : meters
 ```
 
-In place since P0-10 (`packages/db/prisma/schema.prisma`): `users` (the id is the Supabase Auth user id), `organizations` (a business or an agency), `memberships` (one role per user and organisation: owner, admin, editor, reviewer), `brands` and `audit_events`. Conventions: snake_case tables and columns, UUID version 7 ids made by the application, `timestamptz` times. `audit_events` is append-only: a database trigger rejects updates, deletes and truncation, and an organisation with audit events cannot be deleted. Row-level security (P0-11) works like this:
+In place since P0-10 (`packages/db/prisma/schema.prisma`): `users` (the id is the Supabase Auth user id), `organizations` (a business or an agency), `memberships` (one role per user and organisation: owner, admin, editor, reviewer), `invitations` (P0-16), `brands` and `audit_events`. Conventions: snake_case tables and columns, UUID version 7 ids made by the application, `timestamptz` times. `audit_events` is append-only: a database trigger rejects updates, deletes and truncation, and an organisation with audit events cannot be deleted. Row-level security (P0-11) works like this:
 
 - Every table enables and forces row-level security. The application queries through `withTenant(db, { orgId, userId }, work)` from `@amplify/db`, which opens a transaction, sets `app.org_id` and `app.user_id` for that transaction only, and switches to the role `amplify_app`. That role cannot bypass row-level security, so a query with no tenant set sees no rows and cannot write any.
 - Policies: brands, memberships and audit events belong to the current organisation. A user can also read their own memberships and the organisations they belong to (for the organisation switcher), and the members of the current organisation. `withUser` covers the moment after sign-in, before an organisation is chosen.
@@ -257,7 +257,7 @@ Each platform is an adapter behind one interface (`publish`, `refreshToken`, `fe
 | LinkedIn | Posts API, organization pages | LinkedIn Community Management API access request |
 | TikTok | Content Posting API | TikTok app audit |
 | WhatsApp | WhatsApp Business Platform (Cloud API), templates and webhooks | Meta business verification, a dedicated phone number, template approval; charged per template message |
-| Email | A transactional and bulk email provider (for example Amazon SES or Resend) | Domain authentication (SPF, DKIM, DMARC) per sending brand |
+| Email | A transactional and bulk email provider (for example Amazon SES or Resend), not chosen yet; until then invitation emails go to the API's log (P0-16) | Domain authentication (SPF, DKIM, DMARC) per sending brand |
 | Ads (P2) | Meta Marketing API, then Google Ads and TikTok Ads | Each platform's developer access review |
 
 These reviews take weeks and need a working app and a privacy policy, so they start in phase 0. Until each is granted, that platform uses assisted publishing.
@@ -278,6 +278,12 @@ Tokens are stored encrypted (AES-256-GCM, envelope encryption with a key held ou
   - Admins manage members; only an owner may make, change or remove an owner. An organisation always keeps at least one owner: the check locks the owner rows, so two owners cannot remove each other at once (409 `last_owner`).
   - Anyone signed in may create an organisation (`POST /api/orgs`) and becomes its owner. Members with their emails are for editors and up, not client reviewers.
   - Core throws `DomainError` (not found, forbidden, conflict, invalid); the API maps it to 404, 403, 409 or 400 with a `code`. Request bodies are checked with zod schemas from `packages/core`.
+- Invitations by email, in place since P0-16:
+  - An admin invites an address with a role (`POST /api/orgs/:orgId/invitations`), under the same rule as role changes: only an owner invites an owner. A current member cannot be invited (409 `already_member`), and inviting an address again revokes its earlier invitation. Admins list and revoke open invitations.
+  - The link is `<APP_URL>/invite/<token>`, with 32 random bytes as the token. Only its SHA-256 hash is stored. It works for 7 days, once.
+  - The invitee opens the link, signs in or signs up (the sign-in pages bring them back to it, and only to a path on this site), sees the organisation and the role, and accepts. Only the account whose email is the invited address can accept (403 `wrong_account`). Previewing and accepting are user scoped and are system paths: they find the invitation by the token's hash, outside row-level security, and accepting creates the membership in the same transaction that claims the invitation.
+  - The email is plain text in the organisation's language. No email provider is chosen yet: the API's `Mailer` is `LogMailer`, which writes each email to the log in development and, in production, logs only that it was not sent. A provider needs a decision record, then a `Mailer` that uses it. The invite answer also carries the link, so an admin can pass it on by hand.
+  - In Supabase, the Redirect URLs must allow paths on the site (for example `http://localhost:5173/**`), so magic links and Google return to the invitation.
 - Client reviewer links: signed, scoped to one cycle, expiring, revocable.
 - Audit log for sign-ins, role changes, channel connections, approvals and publishes.
 - Personal data kept to a minimum; data processing agreement for agencies; data deletion on request. Jordan's Personal Data Protection Law (2023) and Egypt's (151 of 2020) apply, plus GDPR for any EU customers.

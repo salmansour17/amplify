@@ -32,7 +32,10 @@ export function createAuthApi(): AuthApi | null {
   }).auth;
 }
 
-/** Where Supabase sends people back after a magic link, an email confirmation or Google. */
-export function returnUrl(): string {
-  return `${window.location.origin}/`;
+/**
+ * Where Supabase sends people back after a magic link, an email confirmation or Google: the page
+ * they were on their way to (a path on this site), or the home page.
+ */
+export function returnUrl(path = '/'): string {
+  return `${window.location.origin}${path}`;
 }

@@ -28,7 +28,12 @@ describe.skipIf(!url)('tenant isolation of the API', () => {
     );
   });
 
-  it('answers 404 to another organisation on every organisation route', async () => {
-    expect(await checkIsolation(app, demoFixture(app))).toEqual([]);
-  });
+  // Restores the demo data twice per route, so it takes longer as routes are added.
+  it(
+    'answers 404 to another organisation on every organisation route',
+    { timeout: 60_000 },
+    async () => {
+      expect(await checkIsolation(app, demoFixture(app))).toEqual([]);
+    },
+  );
 });

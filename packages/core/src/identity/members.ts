@@ -40,7 +40,7 @@ async function findMember(tx: TenantTx, orgId: string, memberId: string) {
 }
 
 /** Only an owner may make, change or remove an owner. Admins manage everyone else. */
-function checkMayManage(actor: Actor, targetRole: Role, newRole?: Role) {
+export function checkMayManage(actor: Actor, targetRole: Role, newRole?: Role) {
   const touchesOwner = targetRole === 'owner' || newRole === 'owner';
   if (!roleAtLeast(actor.role, 'admin') || (touchesOwner && actor.role !== 'owner')) {
     throw new DomainError('forbidden', 'owner_only', 'Only an owner can change an owner');

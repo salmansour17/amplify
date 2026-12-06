@@ -14,10 +14,11 @@ import type { PrismaClient, Role, TenantContext } from '@amplify/db';
 import { withTenant } from '@amplify/db';
 import { identity } from '@amplify/core';
 import { parseBody } from '../http/parse.js';
+import { actor } from './actor.js';
 import type { TenancyRequest } from '../tenancy/index.js';
 import { DB, MemberRole, RequireRole, Tenant, UserScoped } from '../tenancy/index.js';
 
-/** Organisations and their members (P0-15). Invitations arrive in P0-16. */
+/** Organisations and their members (P0-15). Invitations are in invitations.controller.ts. */
 @Controller('orgs')
 export class OrgsController {
   constructor(@Inject(DB) private readonly db: PrismaClient) {}
@@ -77,8 +78,4 @@ export class OrgsController {
       identity.removeMember(tx, tenant.orgId, actor(tenant, role), memberId),
     );
   }
-}
-
-function actor(tenant: TenantContext, role: Role): identity.Actor {
-  return { userId: tenant.userId ?? '', role };
 }
