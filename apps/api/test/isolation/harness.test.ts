@@ -3,7 +3,14 @@ import { Controller, Get, Inject, NotFoundException, Param } from '@nestjs/commo
 import type { PrismaClient, TenantContext } from '@amplify/db';
 import { withTenant } from '@amplify/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DB, Public, Tenant, TenancyModule, UserScoped } from '../../src/tenancy/index.js';
+import {
+  DB,
+  Public,
+  RequireRole,
+  Tenant,
+  TenancyModule,
+  UserScoped,
+} from '../../src/tenancy/index.js';
 import { checkIsolation, listRoutes } from './harness.js';
 import { demoFixture, startApp } from './setup.js';
 
@@ -16,6 +23,7 @@ if (!url && process.env.CI) throw new Error('DATABASE_URL must be set in CI');
 class SafeBrandsController {
   constructor(@Inject(DB) private readonly db: PrismaClient) {}
 
+  @RequireRole('reviewer')
   @Get(':brandId')
   async get(@Tenant() tenant: TenantContext, @Param('brandId') brandId: string) {
     const brand = await withTenant(this.db, tenant, (tx) =>
@@ -31,6 +39,7 @@ class SafeBrandsController {
 class LeakyBrandsController {
   constructor(@Inject(DB) private readonly db: PrismaClient) {}
 
+  @RequireRole('reviewer')
   @Get(':brandId')
   async get(@Param('brandId') brandId: string) {
     const brand = await this.db.brand.findUnique({ where: { id: brandId } });
@@ -51,7 +60,17 @@ class UnscopedController {
 /** Uses a path parameter the fixture does not know. */
 @Controller('orgs/:orgId/widgets')
 class UnknownParamController {
+  @RequireRole('reviewer')
   @Get(':widgetId')
+  get() {
+    return {};
+  }
+}
+
+/** Scoped to an organisation but forgot its role. */
+@Controller('orgs/:orgId/settings')
+class NoRoleController {
+  @Get()
   get() {
     return {};
   }
@@ -84,6 +103,7 @@ describe.skipIf(!url)('isolation harness', () => {
         LeakyBrandsController,
         UnscopedController,
         UnknownParamController,
+        NoRoleController,
         MeController,
       ],
     });
@@ -93,25 +113,31 @@ describe.skipIf(!url)('isolation harness', () => {
     await app.close();
   });
 
-  it('finds every route with its scope', () => {
-    expect(listRoutes(app).map((route) => `${route.method} ${route.path} ${route.scope}`)).toEqual([
-      'GET /api/everything org',
-      'GET /api/me/orgs user',
-      'GET /api/me/ping public',
-      'GET /api/orgs/:orgId/leaky-brands/:brandId org',
-      'GET /api/orgs/:orgId/safe-brands/:brandId org',
-      'GET /api/orgs/:orgId/widgets/:widgetId org',
+  it('finds every route with its scope and role', () => {
+    expect(
+      listRoutes(app).map(
+        (route) => `${route.method} ${route.path} ${route.scope} ${route.role ?? '-'}`,
+      ),
+    ).toEqual([
+      'GET /api/everything org -',
+      'GET /api/me/orgs user -',
+      'GET /api/me/ping public -',
+      'GET /api/orgs/:orgId/leaky-brands/:brandId org reviewer',
+      'GET /api/orgs/:orgId/safe-brands/:brandId org reviewer',
+      'GET /api/orgs/:orgId/settings org -',
+      'GET /api/orgs/:orgId/widgets/:widgetId org reviewer',
     ]);
   });
 
   it('passes the correct endpoint and reports each mistake', async () => {
     const problems = await checkIsolation(app, demoFixture(app));
-    expect(problems).toHaveLength(3);
+    expect(problems).toHaveLength(4);
     expect(problems[0]).toMatch(/^GET \/api\/everything .*without :orgId/);
     expect(problems[1]).toMatch(
       /^GET \/api\/orgs\/:orgId\/leaky-brands\/:brandId .*own :orgId and the victim's ids.* got 200/,
     );
-    expect(problems[2]).toMatch(
+    expect(problems[2]).toMatch(/^GET \/api\/orgs\/:orgId\/settings .*declares no role/);
+    expect(problems[3]).toMatch(
       /^GET \/api\/orgs\/:orgId\/widgets\/:widgetId .*no fixture for :widgetId/,
     );
     expect(problems.join('\n')).not.toContain('safe-brands');
