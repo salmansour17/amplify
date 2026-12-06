@@ -1,5 +1,6 @@
 import type { Role, TenantTx } from '@amplify/db';
 import { DomainError } from '@amplify/shared';
+import { recordAudit } from '../audit/index.js';
 import { roleAtLeast } from './roles.js';
 import { ChangeRoleInput } from './schemas.js';
 
@@ -83,6 +84,15 @@ export async function changeRole(
   checkMayManage(actor, member.role, role);
   if (member.role === 'owner' && role !== 'owner') await checkNotLastOwner(tx, orgId);
   await tx.membership.update({ where: { id: member.id }, data: { role } });
+  if (role !== member.role) {
+    await recordAudit(tx, {
+      orgId,
+      actor: { type: 'user', id: actor.userId },
+      action: 'member.role_changed',
+      target: { type: 'membership', id: member.id },
+      metadata: { userId: member.userId, from: member.role, to: role },
+    });
+  }
   const updated = (await listMembers(tx, orgId)).find((m) => m.id === member.id);
   if (!updated) throw new DomainError('not_found', 'member_not_found', 'No such member');
   return updated;
@@ -99,4 +109,11 @@ export async function removeMember(
   checkMayManage(actor, member.role);
   if (member.role === 'owner') await checkNotLastOwner(tx, orgId);
   await tx.membership.delete({ where: { id: member.id } });
+  await recordAudit(tx, {
+    orgId,
+    actor: { type: 'user', id: actor.userId },
+    action: 'member.removed',
+    target: { type: 'membership', id: member.id },
+    metadata: { userId: member.userId, role: member.role },
+  });
 }

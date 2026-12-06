@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Locale, PrismaClient, Role, TenantTx } from '@amplify/db';
 import { DomainError } from '@amplify/shared';
+import { recordAudit } from '../audit/index.js';
 import type { Actor } from './members.js';
 import { checkMayManage } from './members.js';
 import { InviteInput } from './schemas.js';
@@ -112,6 +113,13 @@ export async function inviteMember(
       expiresAt: new Date(now.getTime() + INVITATION_DAYS * DAY_MS),
     },
   });
+  await recordAudit(tx, {
+    orgId,
+    actor: { type: 'user', id: actor.userId },
+    action: 'invitation.created',
+    target: { type: 'invitation', id: invitation.id },
+    metadata: { email, role },
+  });
   return {
     invitation: view(invitation),
     token,
@@ -147,6 +155,13 @@ export async function revokeInvitation(
     throw new DomainError('conflict', 'invitation_closed', 'This invitation is no longer open');
   }
   await tx.invitation.update({ where: { id: invitation.id }, data: { revokedAt: now } });
+  await recordAudit(tx, {
+    orgId,
+    actor: { type: 'user', id: actor.userId },
+    action: 'invitation.revoked',
+    target: { type: 'invitation', id: invitation.id },
+    metadata: { email: invitation.email, role: invitation.role },
+  });
 }
 
 /**
@@ -220,8 +235,15 @@ export async function acceptInvitation(
     if (count === 0) {
       throw new DomainError('conflict', 'invitation_accepted', 'This invitation is no longer open');
     }
-    await tx.membership.create({
+    const membership = await tx.membership.create({
       data: { orgId: invitation.orgId, userId, role: invitation.role },
+    });
+    await recordAudit(tx, {
+      orgId: invitation.orgId,
+      actor: { type: 'user', id: userId },
+      action: 'member.joined',
+      target: { type: 'membership', id: membership.id },
+      metadata: { userId, role: invitation.role, invitationId: invitation.id },
     });
     return {
       organization: { id: invitation.org.id, name: invitation.org.name },

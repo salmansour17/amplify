@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
+import { AuditController } from './audit/audit.controller.js';
 import { DomainErrorFilter } from './http/domain-error.filter.js';
 import { HealthController } from './health/health.controller.js';
 import { MailModule } from './mail/index.js';
@@ -11,7 +12,13 @@ import { TenancyModule } from './tenancy/index.js';
 
 @Module({
   imports: [TenancyModule, MailModule],
-  controllers: [HealthController, MeController, OrgsController, InvitationsController],
+  controllers: [
+    HealthController,
+    MeController,
+    OrgsController,
+    InvitationsController,
+    AuditController,
+  ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
 })
 export class AppModule {}

@@ -42,7 +42,7 @@ export class OrgsController {
   update(@Tenant() tenant: TenantContext, @Body() body: unknown) {
     const input = parseBody(identity.UpdateOrganizationInput, body);
     return withTenant(this.db, tenant, (tx) =>
-      identity.updateOrganization(tx, tenant.orgId, input),
+      identity.updateOrganization(tx, tenant.orgId, tenant.userId ?? '', input),
     );
   }
 

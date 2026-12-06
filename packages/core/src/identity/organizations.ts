@@ -1,6 +1,7 @@
 import type { Organization, PrismaClient, TenantTx } from '@amplify/db';
 import { Locale } from '@amplify/db';
 import { DomainError } from '@amplify/shared';
+import { recordAudit } from '../audit/index.js';
 import type { CreateOrganizationInput, UpdateOrganizationInput } from './schemas.js';
 
 export type OrganizationView = Pick<Organization, 'id' | 'name' | 'kind' | 'locale'>;
@@ -26,7 +27,16 @@ export async function createOrganization(
     const org = await tx.organization.create({
       data: { name: input.name, kind: input.kind, locale: input.locale ?? Locale.ar },
     });
-    await tx.membership.create({ data: { orgId: org.id, userId, role: 'owner' } });
+    const membership = await tx.membership.create({
+      data: { orgId: org.id, userId, role: 'owner' },
+    });
+    await recordAudit(tx, {
+      orgId: org.id,
+      actor: { type: 'user', id: userId },
+      action: 'organization.created',
+      target: { type: 'organization', id: org.id },
+      metadata: { kind: org.kind, ownerMembershipId: membership.id },
+    });
     return view(org);
   });
 }
@@ -42,6 +52,7 @@ export async function getOrganization(tx: TenantTx, orgId: string): Promise<Orga
 export async function updateOrganization(
   tx: TenantTx,
   orgId: string,
+  actorUserId: string,
   input: UpdateOrganizationInput,
 ): Promise<OrganizationView> {
   const { count } = await tx.organization.updateMany({
@@ -53,5 +64,12 @@ export async function updateOrganization(
   });
   if (count === 0)
     throw new DomainError('not_found', 'organization_not_found', 'No such organisation');
+  await recordAudit(tx, {
+    orgId,
+    actor: { type: 'user', id: actorUserId },
+    action: 'organization.updated',
+    target: { type: 'organization', id: orgId },
+    metadata: { changed: Object.keys(input).sort() },
+  });
   return getOrganization(tx, orgId);
 }
