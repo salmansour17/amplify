@@ -1,10 +1,9 @@
 import { defineConfig } from 'prisma/config';
-
-// The local database from docker-compose.yml. Set DATABASE_URL to use another one.
-const LOCAL_DATABASE_URL = 'postgresql://amplify:amplify@localhost:5432/amplify';
+import { databaseUrl } from './src/local-database.ts';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
-  migrations: { path: 'prisma/migrations' },
-  datasource: { url: process.env.DATABASE_URL ?? LOCAL_DATABASE_URL },
+  // prisma migrate reset reapplies the migrations, then runs the demo seed (needs a build first).
+  migrations: { path: 'prisma/migrations', seed: 'node dist/seed-cli.js' },
+  datasource: { url: databaseUrl() },
 });

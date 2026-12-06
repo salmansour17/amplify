@@ -14,6 +14,9 @@ export type {
 } from './generated/prisma/client.js';
 export { ActorType, Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
 export { withTenant, withUser } from './tenant.js';
+export { DEMO, seedDemo } from './seed.js';
+export type { SeedSummary } from './seed.js';
+export { LOCAL_DATABASE_URL, databaseUrl } from './local-database.js';
 export type { TenantContext, TenantTx } from './tenant.js';
 
 /** A Prisma client over the node-postgres driver for the given connection string. */

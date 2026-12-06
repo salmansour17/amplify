@@ -27,7 +27,9 @@
     "brand-assets": "node scripts/generate-brand-assets.mjs",
     "postinstall": "npm run generate -w @amplify/db",
     "db:up": "docker compose up -d --wait db",
-    "db:migrate": "npm run migrate:deploy -w @amplify/db"
+    "db:migrate": "npm run migrate:deploy -w @amplify/db",
+    "db:seed": "tsc -b packages/db/tsconfig.build.json && node packages/db/dist/seed-cli.js",
+    "setup": "npm run db:up && npm run db:migrate && npm run db:seed"
   },
   "engines": {
     "node": ">=22"
