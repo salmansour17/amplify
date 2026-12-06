@@ -19,7 +19,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@amplify/db": "0.0.0",
     "@amplify/shared": "0.0.0",
-    "@amplify/db": "0.0.0"
+    "zod": "^4.6.7"
   }
 }

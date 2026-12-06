@@ -37,28 +37,36 @@ export const DEMO = {
       email: 'owner@agency.example',
       name: 'Agency owner (demo)',
       locale: Locale.ar,
-      memberships: [{ org: 'agency', role: Role.owner }],
+      memberships: [
+        { id: '019aee00-0000-7000-8000-000000002001', org: 'agency', role: Role.owner },
+      ],
     },
     {
       id: '019aee00-0000-7000-8000-000000001002',
       email: 'editor@agency.example',
       name: 'Agency editor (demo)',
       locale: Locale.en,
-      memberships: [{ org: 'agency', role: Role.editor }],
+      memberships: [
+        { id: '019aee00-0000-7000-8000-000000002002', org: 'agency', role: Role.editor },
+      ],
     },
     {
       id: '019aee00-0000-7000-8000-000000001003',
       email: 'reviewer@client.example',
       name: 'Client reviewer (demo)',
       locale: Locale.ar,
-      memberships: [{ org: 'agency', role: Role.reviewer }],
+      memberships: [
+        { id: '019aee00-0000-7000-8000-000000002003', org: 'agency', role: Role.reviewer },
+      ],
     },
     {
       id: '019aee00-0000-7000-8000-000000001004',
       email: 'owner@business.example',
       name: 'Business owner (demo)',
       locale: Locale.ar,
-      memberships: [{ org: 'business', role: Role.owner }],
+      memberships: [
+        { id: '019aee00-0000-7000-8000-000000002004', org: 'business', role: Role.owner },
+      ],
     },
   ],
 } as const;
@@ -115,10 +123,14 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
       summary.users += 1;
       for (const membership of user.memberships) {
         const orgId = DEMO[membership.org].id;
+        // A membership changed or removed since the last run comes back as it was, by its id.
+        await tx.membership.deleteMany({
+          where: { orgId, userId: user.id, NOT: { id: membership.id } },
+        });
         await tx.membership.upsert({
-          where: { orgId_userId: { orgId, userId: user.id } },
-          create: { orgId, userId: user.id, role: membership.role },
-          update: { role: membership.role },
+          where: { id: membership.id },
+          create: { id: membership.id, orgId, userId: user.id, role: membership.role },
+          update: { orgId, userId: user.id, role: membership.role },
         });
         summary.memberships += 1;
       }

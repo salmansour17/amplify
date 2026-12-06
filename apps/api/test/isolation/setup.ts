@@ -50,12 +50,13 @@ export function demoFixture(app: INestApplication): IsolationFixture {
     victim: {
       orgId: DEMO.agency.id,
       memberId: agencyOwner.id,
-      params: { brandId: DEMO.agency.brands[0].id },
+      // The agency's editor: a member any admin may change or remove.
+      params: { brandId: DEMO.agency.brands[0].id, memberId: DEMO.users[1].memberships[0].id },
     },
     attacker: {
       orgId: DEMO.business.id,
       memberId: businessOwner.id,
-      params: { brandId: DEMO.business.brands[0].id },
+      params: { brandId: DEMO.business.brands[0].id, memberId: DEMO.users[3].memberships[0].id },
     },
     authorization: (userId) => `${TEST_PREFIX}${userId}`,
     reset: async () => {

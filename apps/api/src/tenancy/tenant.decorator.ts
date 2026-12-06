@@ -12,3 +12,10 @@ export const Tenant = createParamDecorator((_data: unknown, context: ExecutionCo
   if (!tenant) throw new Error('@Tenant() used on a route that is not organisation scoped');
   return tenant satisfies TenantContext;
 });
+
+/** The caller's role in the current organisation, set by TenancyGuard. */
+export const MemberRole = createParamDecorator((_data: unknown, context: ExecutionContext) => {
+  const role = context.switchToHttp().getRequest<TenancyRequest>().role;
+  if (!role) throw new Error('@MemberRole() used on a route that is not organisation scoped');
+  return role;
+});

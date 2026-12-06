@@ -3,19 +3,26 @@
 // they use the other organisation's id in the path or their own id with the other organisation's
 // resource ids. A route that is not declared public or user scoped must carry :orgId.
 //
+// Every organisation route must also declare the lowest role that may use it (P0-15). The harness
+// sends an empty body, so a route must look up the ids in its path before it checks the body:
+// otherwise every attack stops at 400 and a leak behind the check would go unseen.
+//
 // A new endpoint is covered without anyone writing a test for it. If it uses a path parameter
 // the harness does not know, the harness fails and asks for a fixture.
 import type { INestApplication } from '@nestjs/common';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
+import type { Role } from '@amplify/db';
 import type { RouteScope } from '../../src/tenancy/index.js';
-import { SCOPE_KEY } from '../../src/tenancy/index.js';
+import { ROLE_KEY, SCOPE_KEY } from '../../src/tenancy/index.js';
 
 export interface Route {
   method: string;
   path: string;
   scope: RouteScope;
+  /** The lowest role allowed, for organisation routes. */
+  role: Role | undefined;
   handler: string;
 }
 
@@ -68,12 +75,14 @@ export function listRoutes(app: INestApplication): Route[] {
       const scope =
         reflector.getAllAndOverride<RouteScope | undefined>(SCOPE_KEY, [handler, controller]) ??
         'org';
+      const role = reflector.getAllAndOverride<Role | undefined>(ROLE_KEY, [handler, controller]);
       for (const basePath of [base].flat()) {
         for (const routePath of [path].flat()) {
           routes.push({
             method: RequestMethod[method],
             path: joinPath(PREFIX, basePath, routePath),
             scope,
+            role,
             handler: `${controller.name}.${name}`,
           });
         }
@@ -130,6 +139,12 @@ export async function checkIsolation(
     if (!params.includes('orgId')) {
       problems.push(
         `${label}: organisation route without :orgId; add it, or mark the route @UserScoped() or @Public()`,
+      );
+      continue;
+    }
+    if (!route.role) {
+      problems.push(
+        `${label}: declares no role; add @RequireRole() with the lowest role that may use it`,
       );
       continue;
     }
