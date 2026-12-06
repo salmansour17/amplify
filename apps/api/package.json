@@ -5,7 +5,7 @@
   "description": "NestJS HTTP API.",
   "type": "module",
   "scripts": {
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -16,6 +16,7 @@
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
+    "jose": "^6.3.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },

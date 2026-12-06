@@ -6,6 +6,8 @@ import { workspaceAlias } from '../../vitest.shared.ts';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: workspaceAlias },
+  // One .env at the repository root for every app; only VITE_ variables reach the browser.
+  envDir: '../..',
   server: {
     port: 5173,
     proxy: { '/api': 'http://localhost:3000' },

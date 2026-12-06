@@ -2,7 +2,7 @@
 
 **Your marketing co-founder.** Amplify knows your business, sets the marketing plan, does the work (strategy, content, publishing, and later leads, email and ads), checks in every day on WhatsApp, and never publishes without your yes. Built for small businesses and the agencies that serve them, in Arabic and English.
 
-**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09), the first database schema with its migration (task P0-10), row-level security (task P0-11), demo data (task P0-12) and the tenant isolation harness (task P0-13) are in place; no product features yet.
+**Status:** Phase 0 (foundations). The monorepo skeleton (task P0-01), CI (task P0-02), the module boundary test (task P0-03), the pull request template (task P0-04), design tokens (task P0-05), fonts with right-to-left support (task P0-06), the core components (task P0-07), the app shell (task P0-08), the logo assets (task P0-09), the first database schema with its migration (task P0-10), row-level security (task P0-11), demo data (task P0-12), the tenant isolation harness (task P0-13) and sign-in with Supabase Auth (task P0-14) are in place; no product features yet.
 
 | Document | What it covers |
 |---|---|
@@ -20,6 +20,7 @@ Needs Node 22 (see `.nvmrc`).
 
 ```
 npm install
+cp .env.example .env   # then fill in the Supabase values (see "Sign-in" below)
 npm run setup       # local Postgres in Docker, the migrations and the demo data
 npm run typecheck
 npm run lint        # ESLint, then a check that no file contains an em or en dash
@@ -49,4 +50,19 @@ Work happens on one branch per roadmap task, named after its ID (for example `p1
 
 Packages are written in TypeScript and compiled to `dist` by `npm run build`. During tests, type checks and the web build, apps read sibling packages straight from `src`, so nothing has to be built first. `npm install` also generates the Prisma client into `packages/db/src/generated` (not committed). To change the schema, edit `packages/db/prisma/schema.prisma` and run `npm run migrate:dev -w @amplify/db -- --name what-changed`; CI fails if the schema and the migrations disagree.
 
-The demo data (`packages/db/src/seed.ts`) is one agency, "Demo agency", with three brands (Balesh from the prototype, "Example café" and "Example clinic"), and one business, "Demo business", with "Example shop". It has four demo users: the agency's owner, editor and client reviewer, and the business owner. Everything except Balesh is a labelled placeholder, and the ids are fixed, so running the seed again restores the demo without duplicates. It refuses to run when `NODE_ENV` is `production`. The demo users can sign in once sign-in arrives (P0-14).
+The demo data (`packages/db/src/seed.ts`) is one agency, "Demo agency", with three brands (Balesh from the prototype, "Example café" and "Example clinic"), and one business, "Demo business", with "Example shop". It has four demo users: the agency's owner, editor and client reviewer, and the business owner. Everything except Balesh is a labelled placeholder, and the ids are fixed, so running the seed again restores the demo without duplicates. It refuses to run when `NODE_ENV` is `production`. The demo users have no Supabase accounts, so they cannot sign in; sign up with your own email instead.
+
+### Sign-in
+
+Sign-in uses a Supabase project. Put its values in `.env` at the repository root (never in a commit):
+
+- `SUPABASE_URL` and `VITE_SUPABASE_URL`: the project URL.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: the publishable (anon) key. Never the secret key.
+
+In the Supabase dashboard:
+
+1. Under JWT Keys, use JWT signing keys (asymmetric), not the legacy secret. The API refuses tokens signed with a shared secret.
+2. Under Authentication, URL Configuration, set the Site URL to `http://localhost:5173` and add `http://localhost:5173/**` to the Redirect URLs, so magic links, email confirmation and Google come back to the app.
+3. For Google, enable the Google provider with a client id and secret from Google Cloud, and add the callback URL Supabase shows there to the Google client.
+
+Then run the API (`npm run build`, then `npm run start -w @amplify/api`) and the web app (`npm run dev -w @amplify/web`).

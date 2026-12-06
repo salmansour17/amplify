@@ -18,14 +18,20 @@ class TestAuthenticator implements Authenticator {
   }
 }
 
-/** Starts the app on a free port with test sign-in, plus the module discovery the harness uses. */
-export async function startApp(metadata: ModuleMetadata): Promise<INestApplication> {
+/**
+ * Starts the app on a free port, plus the module discovery the harness uses. Sign-in is the test
+ * authenticator unless another one is given (built from the app's database client).
+ */
+export async function startApp(
+  metadata: ModuleMetadata,
+  authenticator: (db: PrismaClient) => Authenticator = () => new TestAuthenticator(),
+): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({
     ...metadata,
     imports: [...(metadata.imports ?? []), DiscoveryModule],
   })
     .overrideProvider(AUTHENTICATOR)
-    .useClass(TestAuthenticator)
+    .useFactory({ factory: authenticator, inject: [DB] })
     .compile();
   const app = configureApp(moduleRef.createNestApplication());
   app.useLogger(false);
