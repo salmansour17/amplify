@@ -12,10 +12,13 @@ import {
   DialogTrigger,
   EmptyState,
   ErrorState,
+  Logo,
+  LogoMark,
   Popover,
   PopoverContent,
   PopoverTrigger,
   Select,
+  SheetContent,
   Tabs,
   TabsContent,
   TabsList,
@@ -342,5 +345,50 @@ describe('Badge, Avatar and states', () => {
     renderUi(<EmptyState title="No posts yet" action={<Button>Start a cycle</Button>} />);
     expect(screen.getByRole('heading', { name: 'No posts yet' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Start a cycle' })).toBeDefined();
+  });
+});
+
+describe('SheetContent', () => {
+  it('opens from the keyboard, is named, and closes with Escape', async () => {
+    const user = userEvent.setup();
+    renderUi(
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Menu</Button>
+        </DialogTrigger>
+        <SheetContent title="Navigation" closeLabel="Close menu">
+          <a href="/today">Today</a>
+        </SheetContent>
+      </Dialog>,
+    );
+    await user.tab();
+    await user.keyboard('{Enter}');
+    const sheet = await screen.findByRole('dialog', { name: 'Navigation' });
+    expect(sheet.className).toContain('start-0');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('Logo', () => {
+  it('is hidden from screen readers next to the wordmark, and named when alone', () => {
+    renderUi(
+      <>
+        <Logo name="amplify" />
+        <LogoMark label="Amplify" />
+      </>,
+    );
+    expect(screen.getByText('amplify').querySelector('svg')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('img', { name: 'Amplify' })).toBeDefined();
+  });
+});
+
+describe('Select with a hidden label', () => {
+  it('keeps the name for screen readers', () => {
+    renderUi(<Select label="Brand" hideLabel options={[{ value: 'a', label: 'A' }]} />);
+    expect(screen.getByRole('combobox', { name: 'Brand' })).toBeDefined();
+    expect(screen.getByText('Brand').className).toBe('sr-only');
   });
 });

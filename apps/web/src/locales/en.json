@@ -119,5 +119,37 @@
       "body": "Check your connection, then try again. Nothing you approved was lost.",
       "action": "Try again"
     }
+  },
+  "nav": {
+    "today": "Today",
+    "strategy": "Strategy",
+    "cycles": "Cycles",
+    "calendar": "Calendar",
+    "approvals": "Approvals",
+    "brand": "Brand brain",
+    "analytics": "Analytics"
+  },
+  "shell": {
+    "nav": "Main navigation",
+    "brand": "Brand",
+    "exampleBrand": "Example brand",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skip": "Skip to content",
+    "chat": {
+      "label": "Message your co-founder",
+      "placeholder": "Ask your co-founder anything about {{brand}}",
+      "send": "Send",
+      "soonTitle": "The co-founder chat is on its way",
+      "soonBody": "Answers arrive in phase 4. Nothing was sent."
+    }
+  },
+  "pages": {
+    "soon": "This page arrives in phase {{phase}} of the roadmap.",
+    "notFound": {
+      "title": "Page not found",
+      "body": "The address may be old or mistyped.",
+      "action": "Go to Today"
+    }
   }
 }

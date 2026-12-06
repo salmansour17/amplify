@@ -75,6 +75,23 @@ export function CheckCircleIcon(props: IconProps) {
   );
 }
 
+export function MenuIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 6h13M3.5 10h13M3.5 14h13" />
+    </Icon>
+  );
+}
+
+/** Points along the reading direction: flip it with `rtl:-scale-x-100` where direction matters. */
+export function SendIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 10h11M11 5.5L15.5 10 11 14.5" />
+    </Icon>
+  );
+}
+
 export function InboxIcon(props: IconProps) {
   return (
     <Icon {...props}>

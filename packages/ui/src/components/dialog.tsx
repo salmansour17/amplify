@@ -64,6 +64,53 @@ export function DialogContent({
   );
 }
 
+export interface SheetContentProps extends Omit<
+  ComponentProps<typeof RadixDialog.Content>,
+  'title'
+> {
+  /** Names the panel for screen readers. */
+  title: string;
+  closeLabel: string;
+}
+
+/**
+ * A panel that slides in from the start of the line (the left in English, the right in Arabic),
+ * used for the navigation on small screens. Built on Dialog, so focus and Escape behave the same.
+ */
+export function SheetContent({
+  title,
+  closeLabel,
+  children,
+  className,
+  ...props
+}: SheetContentProps) {
+  return (
+    <RadixDialog.Portal>
+      <RadixDialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
+      <RadixDialog.Content
+        aria-describedby={undefined}
+        className={cx(
+          'fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-e border-line bg-ground p-4 text-ink shadow-raised outline-none',
+          className,
+        )}
+        {...props}
+      >
+        <RadixDialog.Title className="sr-only">{title}</RadixDialog.Title>
+        <RadixDialog.Close
+          aria-label={closeLabel}
+          className={cx(
+            'absolute top-4 end-4 rounded-sm p-1 text-muted hover:bg-surface hover:text-ink',
+            focusRing,
+          )}
+        >
+          <XIcon className="size-5" />
+        </RadixDialog.Close>
+        {children}
+      </RadixDialog.Content>
+    </RadixDialog.Portal>
+  );
+}
+
 /** Actions at the end of a dialog, aligned to the end of the line in both directions. */
 export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cx('mt-6 flex flex-wrap justify-end gap-3', className)} {...props} />;

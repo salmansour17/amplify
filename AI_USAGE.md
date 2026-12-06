@@ -23,6 +23,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 11 | 2026-12-05 | P0-05 design tokens and Tailwind theme | Approved |
 | 12 | 2026-12-05 | P0-06 fonts and right-to-left support | Approved |
 | 13 | 2026-12-05 | P0-07 core components and demo page | Approved |
+| 14 | 2026-12-05 | P0-08 app shell | Approved |
 
 ---
 
@@ -116,3 +117,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-07"
 - **What the AI did:** On branch `p0-07-core-components`, built the 12 components in `packages/ui` on Radix (`radix-ui`, covered by decision 2) in the Soft studio style: Button (primary, approve, secondary, ghost), Input and TextField, Select, Dialog, Popover, Tabs, Toast, Badge, Avatar, Tooltip, EmptyState and ErrorState, plus a `UiProvider` that sets the reading direction, tooltips and toasts. Wrote its own small icons and class helper instead of adding more packages, so Radix is the only new runtime dependency. Errors use an ink outline, an icon and a sentence, never red alone; all text, including screen reader labels, comes in as props so it goes through i18n. Added a `scrim` token for the dialog backdrop. 18 component tests cover keyboard use (Tab, Enter, Space, arrow keys reversed in right to left, Escape and focus return) and screen reader wiring. Built a demo page at `/design` with every component in Arabic and English and a light or dark switch, with a test that the two languages have the same strings. Checked the dropdown, dialog, toast, dark mode and right to left in the browser. Updated `BRAND.md` and the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-07-core-components`.
+
+## 14. P0-08: app shell
+
+- **Date:** 2026-12-05
+- **Task given:** "merged, start P0-08"
+- **What the AI did:** On branch `p0-08-app-shell`, added TanStack Router (decision 2) with code-based routes for the seven sections from the brand sheet (Today, Strategy, Cycles, Calendar, Approvals, Brand brain, Analytics), each a placeholder that says which roadmap phase builds it, plus a not-found page and `/design`. Built the shell: a white sidebar with the Partners logo, a brand switcher (Balesh and one example brand until brands come from the API in P1-01) and the sections, the active one in blush and pomegranate; a top bar with the page title and language switch; and the co-founder chat line, which says plainly that the chat arrives in phase 4 instead of pretending to answer. Below 1024px the sidebar becomes a drawer from the start of the line. Added `LogoMark` and `Logo` (drawn with the colour tokens, so dark mode works), `SheetContent`, a hidden-label option for Select and two icons to `packages/ui`. Added a skip link and page titles. 9 shell tests cover navigation by keyboard, the drawer, the brand switcher, the chat line, the not-found page, Arabic and a route for every section. Checked in the browser at 1280px, 768px and 375px, in Arabic and English, with no sideways scrolling. Updated the architecture and the README.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-08-app-shell`.

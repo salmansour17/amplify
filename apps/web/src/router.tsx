@@ -1,0 +1,111 @@
+import { DEFAULT_LOCALE, directionOf, isLocale } from '@amplify/shared';
+import { UiProvider } from '@amplify/ui';
+import {
+  Outlet,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  type RouterHistory,
+} from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { DesignPage } from './design/DesignPage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+import { AppShell } from './shell/AppShell.tsx';
+
+function RootLayout() {
+  const { t, i18n } = useTranslation();
+  const locale = isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE;
+  return (
+    <UiProvider
+      dir={directionOf(locale)}
+      labels={{ notifications: t('ui.notifications'), dismiss: t('ui.dismiss') }}
+    >
+      <Outlet />
+    </UiProvider>
+  );
+}
+
+const rootRoute = createRootRoute({ component: RootLayout });
+
+const shellRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'shell',
+  component: AppShell,
+  notFoundComponent: NotFoundPage,
+});
+
+const page = (id: Parameters<typeof PlaceholderPage>[0]['id']) =>
+  function Page() {
+    return <PlaceholderPage id={id} />;
+  };
+
+const todayRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/',
+  component: page('today'),
+});
+const strategyRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/strategy',
+  component: page('strategy'),
+});
+const cyclesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/cycles',
+  component: page('cycles'),
+});
+const calendarRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/calendar',
+  component: page('calendar'),
+});
+const approvalsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/approvals',
+  component: page('approvals'),
+});
+const brandRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/brand',
+  component: page('brand'),
+});
+const analyticsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/analytics',
+  component: page('analytics'),
+});
+
+/** The component gallery from task P0-07, outside the shell. */
+const designRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/design',
+  component: DesignPage,
+});
+
+export const routeTree = rootRoute.addChildren([
+  shellRoute.addChildren([
+    todayRoute,
+    strategyRoute,
+    cyclesRoute,
+    calendarRoute,
+    approvalsRoute,
+    brandRoute,
+    analyticsRoute,
+  ]),
+  designRoute,
+]);
+
+export function createAppRouter(history?: RouterHistory) {
+  return createRouter({
+    routeTree,
+    defaultNotFoundComponent: NotFoundPage,
+    ...(history ? { history } : {}),
+  });
+}
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>;
+  }
+}

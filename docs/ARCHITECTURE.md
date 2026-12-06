@@ -237,6 +237,8 @@ React, Vite, TypeScript, TanStack Router (typed routes) and TanStack Query, Tail
 
 Main screens: Calendar, Cycles (the workspace view of a run), Studio (draft editor with live slide previews), Approvals inbox, Brand kit, Channels, Analytics, Settings and billing. Client reviewers get a minimal approval page with no navigation.
 
+The app shell (`apps/web/src/shell`) frames every signed-in page: a sidebar with the logo, the brand switcher and the sections (Today, Strategy, Cycles, Calendar, Approvals, Brand brain, Analytics), a top bar with the page title, the page, and the co-founder chat line at the bottom. From 1024px the sidebar is fixed; below that it opens as a drawer from the start of the line. Routes are code-based TanStack Router routes in `apps/web/src/router.tsx`; sections not built yet show which phase builds them.
+
 ## 8. Integrations
 
 Each platform is an adapter behind one interface (`publish`, `refreshToken`, `fetchInsights`, `limits`), so adding TikTok or X is a new file, not a change to scheduling.

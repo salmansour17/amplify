@@ -23,6 +23,8 @@ export interface SelectProps {
   hint?: string;
   /** A sentence that says how to fix the choice. */
   error?: string;
+  /** Keep the label for screen readers only, when the context already makes it clear. */
+  hideLabel?: boolean;
   className?: string;
 }
 
@@ -33,6 +35,7 @@ export function Select({
   placeholder,
   hint,
   error,
+  hideLabel = false,
   className,
   ...rootProps
 }: SelectProps) {
@@ -42,7 +45,7 @@ export function Select({
 
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
-      <span id={labelId} className="text-sm font-medium text-ink">
+      <span id={labelId} className={hideLabel ? 'sr-only' : 'text-sm font-medium text-ink'}>
         {label}
       </span>
       <RadixSelect.Root {...rootProps}>

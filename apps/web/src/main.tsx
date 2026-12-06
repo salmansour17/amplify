@@ -1,14 +1,17 @@
+import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Root } from './Root.tsx';
 import './i18n.ts';
 import './index.css';
+import { createAppRouter } from './router.tsx';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
+const router = createAppRouter();
+
 createRoot(root).render(
   <StrictMode>
-    <Root />
+    <RouterProvider router={router} />
   </StrictMode>,
 );
