@@ -24,6 +24,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 12 | 2026-12-05 | P0-06 fonts and right-to-left support | Approved |
 | 13 | 2026-12-05 | P0-07 core components and demo page | Approved |
 | 14 | 2026-12-05 | P0-08 app shell | Approved |
+| 15 | 2026-12-06 | P0-09 logo assets | Approved |
 
 ---
 
@@ -124,3 +125,10 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "merged, start P0-08"
 - **What the AI did:** On branch `p0-08-app-shell`, added TanStack Router (decision 2) with code-based routes for the seven sections from the brand sheet (Today, Strategy, Cycles, Calendar, Approvals, Brand brain, Analytics), each a placeholder that says which roadmap phase builds it, plus a not-found page and `/design`. Built the shell: a white sidebar with the Partners logo, a brand switcher (Balesh and one example brand until brands come from the API in P1-01) and the sections, the active one in blush and pomegranate; a top bar with the page title and language switch; and the co-founder chat line, which says plainly that the chat arrives in phase 4 instead of pretending to answer. Below 1024px the sidebar becomes a drawer from the start of the line. Added `LogoMark` and `Logo` (drawn with the colour tokens, so dark mode works), `SheetContent`, a hidden-label option for Select and two icons to `packages/ui`. Added a skip link and page titles. 9 shell tests cover navigation by keyboard, the drawer, the brand switcher, the chat line, the not-found page, Arabic and a route for every section. Checked in the browser at 1280px, 768px and 375px, in Arabic and English, with no sideways scrolling. Updated the architecture and the README.
 - **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-08-app-shell`.
+
+## 15. P0-09: logo assets
+
+- **Date:** 2026-12-06
+- **Task given:** "merged, start P0-09"
+- **What the AI did:** On branch `p0-09-logo-assets`, wrote `scripts/generate-brand-assets.mjs` (run with `npm run brand-assets`), which renders the logo sources in `docs/brand/logo` into `apps/web/public` with a locally installed Chrome or Edge, so the brand fonts load from the Fontsource packages and no new dependency is needed. It makes `favicon.svg` (the app icon), `favicon.ico` (16, 32 and 48 pixels), `icon-192.png` and `icon-512.png`, a maskable `icon-maskable-512.png` and a 180 pixel `apple-touch-icon.png` (white full bleed with the mark inside the safe zone), and a 1200 by 630 `social-preview.png` with the mark, the wordmark in Alexandria 600 and the tagline in English and Arabic. Added `manifest.webmanifest` and, in `index.html`, the icon links, light and dark theme colours, and Open Graph and Twitter tags; the image address stays relative until the domain is set in P5-04. Added `tests/brand-assets.test.ts`, which checks the image sizes, the icon file, that the manifest and `index.html` point at files that exist, and that the favicon matches the brand source. Checked in the browser that every file is served with the right type and size. Updated `BRAND.md` and the README.
+- **Decision:** **Approved.** "Commit, push, open PR". Committed as delivered on branch `p0-09-logo-assets`.

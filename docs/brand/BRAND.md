@@ -22,6 +22,8 @@ Rules: half a circle's width of clear space; 16px minimum, no wordmark below 24p
 
 Wordmark: "amplify" in lowercase, Alexandria 600, letter spacing minus 2%. Arabic: "أمبليفاي".
 
+The web app's favicons, app icons and social preview in `apps/web/public` are generated from these files with `npm run brand-assets`. Change the sources here, then run it; a test checks the generated files.
+
 ## Colour roles
 
 Light colours carry the product. Pomegranate and teal are accents.
