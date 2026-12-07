@@ -42,6 +42,14 @@ async function renderAt(path: string, language: 'ar' | 'en' = 'en') {
   return router;
 }
 
+/** Opens the brand brain on its Facts tab. */
+async function openFacts(language: 'ar' | 'en' = 'en') {
+  await renderAt('/brand', language);
+  await userEvent
+    .setup()
+    .click(await screen.findByRole('tab', { name: language === 'en' ? 'Facts' : 'الحقائق' }));
+}
+
 const brand = BRANDS[0]?.id ?? '';
 const base = `/api/orgs/${AGENCY.id}/brands/${brand}`;
 const hours = {
@@ -79,7 +87,7 @@ describe('facts ledger on the brand brain page (P1-02)', () => {
         return { status: 200, body: { ...price, status: 'verified' } };
       },
     });
-    await renderAt('/brand');
+    await openFacts();
     const question = (
       await screen.findByText(/Is this still right\? Price of a flat white:/)
     ).closest('li');
@@ -101,7 +109,7 @@ describe('facts ledger on the brand brain page (P1-02)', () => {
       [`GET ${base}/questions`]: { status: 200, body: [] },
       [`POST ${base}/facts`]: { status: 201, body: hours },
     });
-    await renderAt('/brand');
+    await openFacts();
     await user.click(await screen.findByRole('button', { name: 'Add fact' }));
     expect(screen.getAllByText('This is needed.').length).toBe(2);
     await user.type(screen.getByRole('textbox', { name: /What it is/ }), 'Branches');
@@ -125,7 +133,7 @@ describe('facts ledger on the brand brain page (P1-02)', () => {
       },
       'reviewer',
     );
-    await renderAt('/brand');
+    await openFacts();
     expect(await screen.findByText('Facts waiting for an answer from an editor: 1')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Still true' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add fact' })).toBeNull();
@@ -136,7 +144,7 @@ describe('facts ledger on the brand brain page (P1-02)', () => {
       [`GET ${base}/facts`]: { status: 200, body: [hours] },
       [`GET ${base}/questions`]: { status: 200, body: [] },
     });
-    await renderAt('/brand', 'ar');
+    await openFacts('ar');
     expect(document.documentElement.dir).toBe('rtl');
     expect(await screen.findByRole('heading', { level: 2, name: 'الحقائق' })).toBeDefined();
     expect(await screen.findByText('مؤكدة')).toBeDefined();

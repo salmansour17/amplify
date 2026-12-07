@@ -29,6 +29,7 @@ export const AUDIT_ACTIONS = [
   'audience.archived',
   'audience.restored',
   'brand_kit.updated',
+  'brain.section_confirmed',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

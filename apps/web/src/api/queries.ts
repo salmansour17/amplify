@@ -268,3 +268,35 @@ export function useBrandContext(orgId: string, brandId: string) {
     queryFn: () => api<{ text: string }>(`/orgs/${orgId}/brands/${brandId}/context`),
   });
 }
+
+export type BrainSection =
+  'basics' | 'facts' | 'audiences' | 'voice' | 'guardrails' | 'visual' | 'competitors';
+
+export interface BrainReview {
+  score: number;
+  sections: {
+    section: BrainSection;
+    filled: boolean;
+    status: 'empty' | 'unconfirmed' | 'confirmed' | 'changed';
+    openQuestions?: number;
+    confirmedAt: string | null;
+  }[];
+}
+
+/** The brand brain review (P1-08): the score, each section's state, and confirming one. */
+export function useBrainReview(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const key = ['orgs', orgId, 'brands', brandId, 'review'] as const;
+  const base = `/orgs/${orgId}/brands/${brandId}/review`;
+  return {
+    review: useQuery({ queryKey: key, queryFn: () => api<BrainReview>(base) }),
+    confirm: useMutation({
+      mutationFn: (section: BrainSection) =>
+        api<BrainReview>(`${base}/${section}/confirm`, { method: 'POST' }),
+      onSuccess: (review) => {
+        client.setQueryData(key, review);
+      },
+    }),
+  };
+}

@@ -47,15 +47,16 @@ enum Locale {
 /// A person who can sign in. The id is the Supabase Auth user id, so it is never generated here.
 /// Not tenant-owned: one person can belong to several organisations through memberships.
 model User {
-  id          String       @id @db.Uuid
-  email       String       @unique
+  id          String        @id @db.Uuid
+  email       String        @unique
   name        String?
-  locale      Locale       @default(ar)
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  locale      Locale        @default(ar)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
   invitations Invitation[]
   facts       Fact[]
+  reviews     BrainReview[]
 
   @@map("users")
 }
@@ -77,6 +78,7 @@ model Organization {
   facts       Fact[]
   audiences   Audience[]
   brandKits   BrandKit[]
+  reviews     BrainReview[]
 
   @@map("organizations")
 }
@@ -126,18 +128,19 @@ model Invitation {
 /// A brand the organisation markets. A business has one; an agency has one per client.
 /// The brand brain (facts, audiences, voice) hangs off this table from P1-02 onward.
 model Brand {
-  id         String       @id @default(uuid(7)) @db.Uuid
-  orgId      String       @map("org_id") @db.Uuid
+  id         String        @id @default(uuid(7)) @db.Uuid
+  orgId      String        @map("org_id") @db.Uuid
   name       String
-  locale     Locale       @default(ar)
+  locale     Locale        @default(ar)
   website    String?
-  archivedAt DateTime?    @map("archived_at") @db.Timestamptz(3)
-  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  archivedAt DateTime?     @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org        Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
   facts      Fact[]
   audiences  Audience[]
   kit        BrandKit?
+  reviews    BrainReview[]
 
   @@unique([id, orgId])
   @@index([orgId])
@@ -265,6 +268,37 @@ model BrandKit {
   @@unique([brandId, orgId])
   @@index([orgId])
   @@map("brand_kits")
+}
+
+/// The sections of the brand brain a person reviews (P1-08).
+enum BrainSection {
+  basics
+  facts
+  audiences
+  voice
+  guardrails
+  visual
+  competitors
+}
+
+/// A person's confirmation of one section of a brand's brain (P1-08), with a fingerprint of the
+/// section as it was. When the section changes, the fingerprint no longer matches and the
+/// section asks to be confirmed again.
+model BrainReview {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  orgId       String       @map("org_id") @db.Uuid
+  brandId     String       @map("brand_id") @db.Uuid
+  section     BrainSection
+  /// SHA-256 of the section's content when it was confirmed.
+  fingerprint String
+  confirmedBy String?      @map("confirmed_by") @db.Uuid
+  confirmedAt DateTime     @map("confirmed_at") @db.Timestamptz(3)
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  brand       Brand        @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+  confirmer   User?        @relation(fields: [confirmedBy], references: [id], onDelete: SetNull)
+
+  @@unique([orgId, brandId, section])
+  @@map("brain_reviews")
 }
 
 enum ActorType {

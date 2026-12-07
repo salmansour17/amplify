@@ -340,6 +340,7 @@
   },
   "brain": {
     "tabs": {
+      "review": "Review",
       "facts": "Facts",
       "audiences": "Audiences",
       "kit": "Voice and rules",
@@ -447,6 +448,56 @@
     "agentViewIntro": "This is the exact text every agent reads about the brand: the kit, the active audiences and only the facts that are checked and current.",
     "loadFailed": {
       "title": "This did not load",
+      "body": "Check your connection and reload the page."
+    }
+  },
+  "review": {
+    "title": "How complete the brand brain is",
+    "intro": "Agents write better with every section filled and confirmed. Confirm a section when it is right as it is; any change after that asks for it again.",
+    "score": "Completeness",
+    "percent": "{{score}}%",
+    "edit": "Edit",
+    "confirm": "Confirm",
+    "openQuestions": "Fact questions to answer first: {{count}}",
+    "failed": "That did not save. Try again in a moment.",
+    "status": {
+      "empty": "Empty",
+      "unconfirmed": "Not confirmed",
+      "confirmed": "Confirmed",
+      "changed": "Changed since confirmed"
+    },
+    "sections": {
+      "basics": {
+        "title": "Basics",
+        "hint": "Name, language and website"
+      },
+      "facts": {
+        "title": "Facts",
+        "hint": "Checked facts agents may use"
+      },
+      "audiences": {
+        "title": "Audiences",
+        "hint": "Who you speak to, in which dialect"
+      },
+      "voice": {
+        "title": "Voice",
+        "hint": "How the brand sounds"
+      },
+      "guardrails": {
+        "title": "Guardrails",
+        "hint": "Banned words and rules for every draft"
+      },
+      "visual": {
+        "title": "Visual identity",
+        "hint": "Colours, fonts and image style"
+      },
+      "competitors": {
+        "title": "Competitors",
+        "hint": "Who you are compared with"
+      }
+    },
+    "loadFailed": {
+      "title": "The review did not load",
       "body": "Check your connection and reload the page."
     }
   }

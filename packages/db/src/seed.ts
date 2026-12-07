@@ -335,6 +335,11 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
       update: kitFields,
     });
 
+    // The demo brains start unreviewed (P1-08).
+    await tx.brainReview.deleteMany({
+      where: { orgId: { in: [DEMO.agency.id, DEMO.business.id] } },
+    });
+
     // The demo organisations start at level 1 for everything and unpaused (P0-22).
     const demoOrgs = { orgId: { in: [DEMO.agency.id, DEMO.business.id] } };
     await tx.autonomySetting.deleteMany({ where: demoOrgs });

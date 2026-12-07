@@ -18,6 +18,7 @@ import { roleAtLeast, useFactMutations, useFacts } from '../api/queries.ts';
 import { useWorkspace } from '../workspace/Workspace.tsx';
 import { AudiencesSection } from './AudiencesSection.tsx';
 import { AgentViewSection, BrandKitSection } from './BrandKitSection.tsx';
+import { ReviewSection } from './ReviewSection.tsx';
 
 const TONES: Record<FactStatus, BadgeTone> = {
   verified: 'success',
@@ -294,12 +295,13 @@ function FactsSection({
 }
 
 /**
- * The brand brain: the facts ledger (P1-02), the audiences (P1-03), the brand kit and what the
- * agents see (P1-04), one tab each.
+ * The brand brain: the review with its completeness score (P1-08), the facts ledger (P1-02), the
+ * audiences (P1-03), the brand kit and what the agents see (P1-04), one tab each.
  */
 export function BrandBrainPage() {
   const { t } = useTranslation();
   const { status, organization, brand } = useWorkspace();
+  const [tab, setTab] = useState('review');
 
   if (status === 'error') {
     return (
@@ -329,13 +331,22 @@ export function BrandBrainPage() {
   const canEdit = roleAtLeast(organization.role, 'editor');
 
   return (
-    <Tabs defaultValue="facts" className="mx-auto max-w-3xl">
-      <TabsList>
+    <Tabs value={tab} onValueChange={setTab} className="mx-auto max-w-3xl">
+      <TabsList className="flex-wrap">
+        <TabsTrigger value="review">{t('brain.tabs.review')}</TabsTrigger>
         <TabsTrigger value="facts">{t('brain.tabs.facts')}</TabsTrigger>
         <TabsTrigger value="audiences">{t('brain.tabs.audiences')}</TabsTrigger>
         <TabsTrigger value="kit">{t('brain.tabs.kit')}</TabsTrigger>
         <TabsTrigger value="agents">{t('brain.tabs.agents')}</TabsTrigger>
       </TabsList>
+      <TabsContent value="review">
+        <ReviewSection
+          orgId={organization.id}
+          brandId={brand.id}
+          canConfirm={roleAtLeast(organization.role, 'admin')}
+          onEdit={setTab}
+        />
+      </TabsContent>
       <TabsContent value="facts">
         <FactsSection orgId={organization.id} brandId={brand.id} canEdit={canEdit} />
       </TabsContent>

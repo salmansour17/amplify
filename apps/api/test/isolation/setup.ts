@@ -58,6 +58,7 @@ export function demoFixture(app: INestApplication): IsolationFixture {
         invitationId: DEMO.invitations[0].id,
         factId: DEMO.facts[0].id,
         audienceId: DEMO.audiences[0].id,
+        section: 'voice',
       },
     },
     attacker: {
@@ -67,6 +68,7 @@ export function demoFixture(app: INestApplication): IsolationFixture {
         brandId: DEMO.business.brands[0].id,
         memberId: DEMO.users[3].memberships[0].id,
         invitationId: DEMO.invitations[1].id,
+        section: 'voice',
       },
     },
     authorization: (userId) => `${TEST_PREFIX}${userId}`,
