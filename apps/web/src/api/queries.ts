@@ -1,4 +1,4 @@
-import type { AudienceLanguage, Dialect, Platform, Register } from '@amplify/shared';
+import type { AudienceLanguage, BrandKit, Dialect, Platform, Register } from '@amplify/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { apiRequest } from './client.ts';
@@ -239,4 +239,32 @@ export function useAudienceMutations(orgId: string, brandId: string) {
       onSuccess: refresh,
     }),
   };
+}
+
+const kitKey = (orgId: string, brandId: string) =>
+  ['orgs', orgId, 'brands', brandId, 'kit'] as const;
+
+/** A brand's kit (P1-04) and the text every agent reads about the brand. */
+export function useBrandKit(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const base = `/orgs/${orgId}/brands/${brandId}`;
+  return {
+    kit: useQuery({
+      queryKey: [...kitKey(orgId, brandId), 'kit'],
+      queryFn: () => api<BrandKit>(`${base}/kit`),
+    }),
+    save: useMutation({
+      mutationFn: (kit: BrandKit) => api<BrandKit>(`${base}/kit`, { method: 'PUT', body: kit }),
+      onSuccess: () => client.invalidateQueries({ queryKey: kitKey(orgId, brandId) }),
+    }),
+  };
+}
+
+export function useBrandContext(orgId: string, brandId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...kitKey(orgId, brandId), 'context'],
+    queryFn: () => api<{ text: string }>(`/orgs/${orgId}/brands/${brandId}/context`),
+  });
 }

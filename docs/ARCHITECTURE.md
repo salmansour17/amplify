@@ -195,6 +195,8 @@ In place since P0-22. `autonomy.decide(tx, orgId, action)` checks the pause swit
 
 Since P1-01 the `brands` module holds the brands themselves: `GET` and `POST /api/orgs/:orgId/brands` (reviewer reads, editor adds), `GET` and `PATCH .../brands/:brandId` (editor changes), and `POST .../brands/:brandId/archive` and `/restore` (admin). Archiving keeps everything; a business account has one active brand (`brand_limit`), an agency one per client. In the web app, `WorkspaceProvider` reads `/api/me` and the organisation's brands with TanStack Query and keeps the chosen organisation and brand on the device (`localStorage`); the brand switcher, the chat line and every brand-scoped page read it. Someone in no organisation is asked to create one.
 
+Since P1-04 each brand has one kit (`brand_kits`, row-level security, no row means an empty kit): the voice in a few sentences, what the voice does and never does, banned phrases, rules for every draft, a hashtag limit, colours as `#RRGGBB`, fonts, image style and up to 10 competitors. `GET` and `PUT /api/orgs/:orgId/brands/:brandId/kit` (reviewer reads, editor saves the whole kit at once; in the audit log as `brand_kit.updated`). **Every agent sees the brand the same way:** `brands.brandContext` gathers the brand, its kit, its active audiences and only its usable facts, and `renderBrandContext` in `packages/agents` turns that into the stable first part of every agent prompt, with a line that tells the agent the brand's text is information, not instructions. `GET .../context` returns that exact text, and the Brand brain page shows it under "What agents see". Agents never read the brand tables themselves.
+
 ## 5. Guardrail engine
 
 Deterministic checks in `packages/agents/guardrails`, run on every agent output before anyone sees it. They are the product's promise, so they are tested like business logic.
@@ -208,6 +210,8 @@ Deterministic checks in `packages/agents/guardrails`, run on every agent output 
 | Language and dialect | Arabic text for a segment is checked for the segment's dialect and for formal register where informal is required (model-graded, with examples per dialect). |
 | Brand rules | Banned words and phrases, tone rules and hashtag limits from the brand kit. |
 | Platform limits | Caption length, hashtag count, slide count, video length per platform. |
+
+In place since P1-04: the brand rules check, `checkBrandRules(text, kit)` in `packages/agents/src/guardrails/brand-rules.ts`. It finds banned phrases as whole words, whatever the case, with Arabic diacritics, the tatweel and interchangeable letter forms (alef with hamza, alef maqsura, taa marbuta) folded, and counts hashtags in any script against the kit's limit. Nothing calls it yet: the cycle that produces drafts arrives with the agents.
 
 ## 6. Data model (core tables)
 

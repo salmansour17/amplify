@@ -139,6 +139,17 @@ export const DEMO = {
       platforms: [Platform.facebook, Platform.instagram],
     },
   ],
+  // An example kit for the example café (P1-04), so the agents' view has something to show.
+  // Placeholder text for a made-up brand.
+  brandKit: {
+    brand: '019aee00-0000-7000-8000-000000000102',
+    voice: 'Example voice: warm, brief and local, like a neighbour behind the counter.',
+    voiceDo: ['Short sentences', 'Mention the neighbourhood'],
+    voiceDont: ['Capital letters for emphasis'],
+    bannedPhrases: ['cheap', 'best in town'],
+    rules: ['Never compare prices with other cafés'],
+    hashtagLimit: 3,
+  },
 } as const;
 
 /** How invitation tokens are stored: the SHA-256 hash, in hex. identity.hashToken does the same. */
@@ -300,6 +311,29 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
         update: fields,
       });
     }
+
+    // Kits on other demo brands go; the café's example kit comes back as it was.
+    const kit = DEMO.brandKit;
+    await tx.brandKit.deleteMany({
+      where: { orgId: { in: [DEMO.agency.id, DEMO.business.id] }, brandId: { not: kit.brand } },
+    });
+    const kitFields = {
+      voice: kit.voice,
+      voiceDo: [...kit.voiceDo],
+      voiceDont: [...kit.voiceDont],
+      bannedPhrases: [...kit.bannedPhrases],
+      rules: [...kit.rules],
+      hashtagLimit: kit.hashtagLimit,
+      colors: [],
+      fonts: [],
+      imageStyle: null,
+      competitors: [],
+    };
+    await tx.brandKit.upsert({
+      where: { brandId_orgId: { brandId: kit.brand, orgId: DEMO.agency.id } },
+      create: { orgId: DEMO.agency.id, brandId: kit.brand, ...kitFields },
+      update: kitFields,
+    });
 
     // The demo organisations start at level 1 for everything and unpaused (P0-22).
     const demoOrgs = { orgId: { in: [DEMO.agency.id, DEMO.business.id] } };

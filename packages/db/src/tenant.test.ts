@@ -310,6 +310,26 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it('keeps brand kits to their organisation, one per brand', async () => {
+    const theirs = await db.brandKit.create({ data: { orgId: id.orgB, brandId: id.brandB } });
+    await asA(async (tx) => {
+      await tx.brandKit.create({ data: { orgId: id.orgA, brandId: id.brandA, voice: 'Warm' } });
+      expect(await tx.brandKit.findUnique({ where: { id: theirs.id } })).toBeNull();
+      expect(
+        (await tx.brandKit.updateMany({ where: { id: theirs.id }, data: { voice: 'x' } })).count,
+      ).toBe(0);
+    });
+    await expect(
+      db.brandKit.create({ data: { orgId: id.orgA, brandId: id.brandA } }),
+    ).rejects.toThrow(/Unique constraint|brand_kits_brand_id_org_id_key/);
+    await expect(
+      db.brandKit.create({ data: { orgId: id.orgA, brandId: id.brandB } }),
+    ).rejects.toThrow(/brand_kits_brand_id_org_id_fkey|Foreign key/);
+    await expect(
+      asA((tx) => tx.brandKit.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -352,6 +372,7 @@ describe.skipIf(!url)('row-level security', () => {
       'audit_events',
       'autonomy_pauses',
       'autonomy_settings',
+      'brand_kits',
       'brands',
       'facts',
       'invitations',
