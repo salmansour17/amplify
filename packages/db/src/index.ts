@@ -10,6 +10,7 @@ export type {
   AuditEvent,
   AutonomyPause,
   AutonomySetting,
+  BrainReview,
   Brand,
   BrandKit,
   Fact,
@@ -21,6 +22,7 @@ export type {
 export {
   ActorType,
   AutonomyFeature,
+  BrainSection,
   FactSource,
   Locale,
   OrganizationKind,

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ActorType,
   AutonomyFeature,
+  BrainSection,
   FactSource,
   Locale,
   OrganizationKind,
@@ -330,6 +331,30 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it('keeps brain reviews to their organisation', async () => {
+    const review = (orgId: string, brandId: string) => ({
+      orgId,
+      brandId,
+      section: BrainSection.voice,
+      fingerprint: 'abc',
+      confirmedAt: new Date(),
+    });
+    const theirs = await db.brainReview.create({ data: review(id.orgB, id.brandB) });
+    await asA(async (tx) => {
+      await tx.brainReview.create({ data: review(id.orgA, id.brandA) });
+      expect(await tx.brainReview.findUnique({ where: { id: theirs.id } })).toBeNull();
+    });
+    await expect(
+      asA((tx) => tx.brainReview.create({ data: review(id.orgB, id.brandB) })),
+    ).rejects.toThrow(/row-level security|Unique constraint/);
+    await expect(db.brainReview.create({ data: review(id.orgA, id.brandB) })).rejects.toThrow(
+      /brain_reviews_brand_id_org_id_fkey|Foreign key/,
+    );
+    await expect(
+      asA((tx) => tx.brainReview.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -372,6 +397,7 @@ describe.skipIf(!url)('row-level security', () => {
       'audit_events',
       'autonomy_pauses',
       'autonomy_settings',
+      'brain_reviews',
       'brand_kits',
       'brands',
       'facts',

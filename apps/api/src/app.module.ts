@@ -9,6 +9,7 @@ import { BrandsController } from './brands/brands.controller.js';
 import { AudiencesController } from './brands/audiences.controller.js';
 import { FactsController } from './brands/facts.controller.js';
 import { BrandKitController } from './brands/kit.controller.js';
+import { BrainReviewController } from './brands/review.controller.js';
 import { ErrorFilter } from './http/error.filter.js';
 import { HealthController } from './health/health.controller.js';
 import { JobsModule } from './jobs/jobs.module.js';
@@ -31,6 +32,7 @@ import { TenancyModule } from './tenancy/index.js';
     FactsController,
     AudiencesController,
     BrandKitController,
+    BrainReviewController,
   ],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
 })
