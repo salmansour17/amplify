@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { RequireAuth } from './auth/RequireAuth.tsx';
 import { validateAuthSearch } from './auth/redirect.tsx';
+import { BrandBrainPage } from './brands/BrandBrainPage.tsx';
 import { BrandsPage } from './brands/BrandsPage.tsx';
 import { InvitePage } from './invitations/InvitePage.tsx';
 import { SignInPage } from './auth/SignInPage.tsx';
@@ -89,7 +90,7 @@ const approvalsRoute = createRoute({
 const brandRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/brand',
-  component: page('brand'),
+  component: BrandBrainPage,
 });
 /** The organisation's brands (P1-01), reached from the brand switcher. */
 const brandsRoute = createRoute({

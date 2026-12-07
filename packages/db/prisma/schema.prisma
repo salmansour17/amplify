@@ -55,6 +55,7 @@ model User {
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
   invitations Invitation[]
+  facts       Fact[]
 
   @@map("users")
 }
@@ -73,6 +74,7 @@ model Organization {
   invitations Invitation[]
   autonomy    AutonomySetting[]
   pauses      AutonomyPause[]
+  facts       Fact[]
 
   @@map("organizations")
 }
@@ -131,9 +133,57 @@ model Brand {
   createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  facts      Fact[]
 
+  @@unique([id, orgId])
   @@index([orgId])
   @@map("brands")
+}
+
+/// Where a fact came from (P1-02).
+enum FactSource {
+  /// The owner or a team member said so.
+  team
+  /// The brand's own website or social profiles (onboarding crawl, P1-06).
+  website
+  /// A document the brand shared.
+  document
+  /// Public research with a link (research module).
+  research
+}
+
+/// One entry in a brand's facts ledger (P1-02): a claim the agents may use, with where it came
+/// from, who verified it and when it must be checked again. Agents use only verified, unexpired
+/// facts; anything else becomes a question to the owner (ARCHITECTURE section 6).
+model Fact {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  orgId        String       @map("org_id") @db.Uuid
+  brandId      String       @map("brand_id") @db.Uuid
+  /// What the fact is about, for example "Branches in Amman".
+  claim        String
+  /// The value, as written by its source, for example "3".
+  value        String
+  /// The unit, if any, for example "JOD" or "%".
+  unit         String?
+  source       FactSource
+  /// A link or a short note on where the value came from.
+  sourceDetail String?      @map("source_detail")
+  verifiedBy   String?      @map("verified_by") @db.Uuid
+  verifiedAt   DateTime?    @map("verified_at") @db.Timestamptz(3)
+  /// After this time the fact must be confirmed again before an agent uses it. Empty: it does
+  /// not go stale, such as the year the business was founded.
+  expiresAt    DateTime?    @map("expires_at") @db.Timestamptz(3)
+  /// Set when the fact stopped being true. Kept, so past drafts can still be explained.
+  retiredAt    DateTime?    @map("retired_at") @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  /// Through the organisation as well, so a fact cannot point at another organisation's brand.
+  brand        Brand        @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+  verifier     User?        @relation(fields: [verifiedBy], references: [id], onDelete: SetNull)
+
+  @@index([orgId, brandId])
+  @@map("facts")
 }
 
 // ---------------------------------------------------------------------------

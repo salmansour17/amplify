@@ -9,7 +9,7 @@
 // links can point at the demo. The demo users cannot sign in until sign-in arrives (P0-14).
 import { createHash } from 'node:crypto';
 import type { PrismaClient } from './generated/prisma/client.js';
-import { Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
+import { FactSource, Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
 
 export const DEMO = {
   agency: {
@@ -86,6 +86,28 @@ export const DEMO = {
       email: 'invitee@business.example',
       role: Role.editor,
       token: 'demo-business-invitation',
+    },
+  ],
+  // Example facts for the example café (P1-02): one checked recently, one past its check date,
+  // which shows as a question. Example values for a made-up brand, not real data.
+  facts: [
+    {
+      id: '019aee00-0000-7000-8000-000000004001',
+      brand: '019aee00-0000-7000-8000-000000000102',
+      claim: 'Opening hours',
+      value: '8:00 to 22:00',
+      unit: null,
+      source: FactSource.team,
+      checkedDaysAgo: 5,
+    },
+    {
+      id: '019aee00-0000-7000-8000-000000004002',
+      brand: '019aee00-0000-7000-8000-000000000102',
+      claim: 'Price of a flat white',
+      value: '2.5',
+      unit: 'JOD',
+      source: FactSource.website,
+      checkedDaysAgo: 100,
     },
   ],
 } as const;
@@ -190,6 +212,37 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
         update: fields,
       });
       summary.invitations += 1;
+    }
+
+    // Facts added since the last run go; the demo ones come back, checked by the agency owner
+    // and good for 90 days from that check.
+    await tx.fact.deleteMany({
+      where: {
+        orgId: { in: [DEMO.agency.id, DEMO.business.id] },
+        id: { notIn: DEMO.facts.map((fact) => fact.id) },
+      },
+    });
+    const day = 24 * 60 * 60 * 1000;
+    for (const fact of DEMO.facts) {
+      const verifiedAt = new Date(Date.now() - fact.checkedDaysAgo * day);
+      const fields = {
+        orgId: DEMO.agency.id,
+        brandId: fact.brand,
+        claim: fact.claim,
+        value: fact.value,
+        unit: fact.unit,
+        source: fact.source,
+        sourceDetail: null,
+        verifiedBy: DEMO.users[0].id,
+        verifiedAt,
+        expiresAt: new Date(verifiedAt.getTime() + 90 * day),
+        retiredAt: null,
+      };
+      await tx.fact.upsert({
+        where: { id: fact.id },
+        create: { id: fact.id, ...fields },
+        update: fields,
+      });
     }
 
     // The demo organisations start at level 1 for everything and unpaused (P0-22).
