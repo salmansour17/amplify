@@ -39,14 +39,13 @@ export class CyclesController {
         cycles.getCycle(tx, tenant.orgId, brandId, ready.existing?.id ?? ''),
       );
     }
-    const ideas = await this.agents.ideas(ready.context, ready.plan.plan);
-    const reviews = await this.agents.critique(ready.context, ideas);
+    const { ideas, reviews, source } = await this.agents.propose(ready.context, ready.plan.plan);
     return withTenant(this.db, tenant, (tx) =>
       cycles.startCycle(tx, tenant.orgId, tenant.userId ?? '', {
         brandId,
         planId: ready.plan.id,
         weekStart: ready.weekStart,
-        source: this.agents.source,
+        source,
         ideas,
         reviews,
       }),
@@ -79,8 +78,7 @@ export class CyclesController {
         context: await brands.brandContext(tx, tenant.orgId, brandId),
       };
     });
-    const ideas = await this.agents.ideas(ready.context, ready.start.plan.plan);
-    const reviews = await this.agents.critique(ready.context, ideas);
+    const { ideas, reviews } = await this.agents.propose(ready.context, ready.start.plan.plan);
     return withTenant(this.db, tenant, (tx) =>
       cycles.replaceIdeas(tx, tenant.orgId, tenant.userId ?? '', brandId, cycleId, ideas, reviews),
     );

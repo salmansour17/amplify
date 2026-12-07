@@ -9,9 +9,9 @@ import type { AgentCall } from './client.js';
 // a Claude call and a prepared demo writer that builds its output by code (ADR 18). Every output
 // goes through the guardrails before a person sees it.
 
-export const IDEATION_PROMPT_VERSION = 'ideation@1';
-export const CRITIC_PROMPT_VERSION = 'critic@1';
-export const PRODUCTION_PROMPT_VERSION = 'production@1';
+export const IDEATION_PROMPT_VERSION = 'ideation@2';
+export const CRITIC_PROMPT_VERSION = 'critic@2';
+export const PRODUCTION_PROMPT_VERSION = 'production@2';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
@@ -54,7 +54,7 @@ const planText = (plan: StrategyPlan) =>
     `Channels:\n${plan.channels.map((c) => `- ${c.platform}, ${String(c.postsPerWeek)} a week: ${c.role}`).join('\n')}`,
   ].join('\n');
 
-const RULES = `Never invent numbers, names, quotes or testimonials; use only the facts given. When a post needs a fact that is not there, add a data request instead of guessing. Write each idea or draft in its audience's language and dialect.`;
+const RULES = `Never invent numbers, names, quotes or testimonials; use only the facts given. Write a number exactly as the facts give it: a time given as 22:00 stays 22:00, never 10 at night. Do not number slides or steps. When a post needs a fact that is not there, add a data request instead of guessing. Write each idea or draft in its audience's language and dialect.`;
 
 export function ideationCall(
   context: BrandContext,

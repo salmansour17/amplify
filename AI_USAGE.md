@@ -49,6 +49,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 37 | 2026-12-07 | P1-09 and P1-10 strategist and strategy screen (demo scope) | Approved |
 | 38 | 2026-12-07 | Weekly cycle with two gates, calendar and Today (demo scope) | Approved |
 | 39 | 2026-12-07 | Merging the demo batch, recording entries 36 to 38, planning the next batch | Pending |
+| 40 | 2026-12-07 | Live Claude for tonight's demo, with a fallback and a check run | Pending |
 
 ---
 
@@ -324,3 +325,11 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "Yes, merge all three", then "Approve entries 36, 37 and 38 prepare the next batch of work and lmk what is needed from me for it to work"
 - **What the AI did:** Merged pull requests 31, 32 and 33 into main in order. Merging 31 deleted its branch, which closed 32; the AI restored the branch, reopened 32 and pointed it at main, then brought 32 and 33 up to date with main and merged each once CI passed. On branch `ai-usage-decisions-36-38`, recorded the founder's approval of entries 36, 37 and 38 and marked ADR 17 (demo sign-in) and ADR 18 (prepared demo output) as Accepted, since the founder approved the entries that proposed them. Proposed the next batch (a real Claude run behind an eval suite, onboarding from a website, research with sources, assisted publishing, a data requests inbox and a recap preview on Today) and listed what it needs from the founder.
 - **Decision:** **Pending**
+
+## 40. Live Claude for tonight's demo, with a fallback and a check run
+
+- **Date:** 2026-12-07
+- **Task given:** "i wanna use 15 dollars max i wanna practice once the demo and then do the actual demo today @6:30", then the founder chose "Real Claude, safe fallback", then "Key is in .env"
+- **What the AI did:** Proposed no new features before the 18:30 demo and asked whether the demo should run on real Claude or the free prepared output; the founder chose real Claude with a fallback. On branch `demo-live-claude`: live calls now fall back to the prepared output when a call fails, is refused, gives output that does not fit, skips an idea or passes a 150 second deadline, labelled as demo output; each call logs its tokens, cost and time (ADR 18 addendum). Added 5 API tests for the fallback. Checked the key with a free model lookup without printing it. Docker Desktop did not start, so the AI ran the demo database on a Prisma dev server (`amplify-demo`) and pointed the preview launcher at it. Ran the whole loop once on the demo café: the plan, ideas and critic were good, but every draft had guardrail findings, since Claude wrote "10 at night" where the checked fact says 22:00 and numbered carousel slides. Changed the prompt, not the guardrail (`ideation@2`, `critic@2`, `production@2`), and ran the loop again: no findings. The two runs cost about $0.50 in all (each step 20 to 40 seconds). Wrote a rehearsal script in `docs/DEMO.md`. Not done: no eval suite run, since none exists yet (P2-07).
+- **Decision:** **Pending**
+
