@@ -63,7 +63,7 @@ describe.skipIf(!url)('monthly plans', () => {
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-    return { status: response.status, body: (await response.json()) };
+    return { status: response.status, body: await response.json() };
   }
 
   it('starts with no plan, and the strategist writes a draft that passes the guardrails', async () => {
