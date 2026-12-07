@@ -169,7 +169,7 @@ Consequences: Terraform covers Supabase and Cloudflare; Fly.io is set up by comm
 
 ## 15. Logs, errors and traces: JSON lines, Sentry, and Sentry's OpenTelemetry
 
-Date: 2026-12-07 · Status: Proposed by the AI during the founder's overnight run (Sentry and OpenTelemetry were pre-approved as packages); the founder to confirm
+Date: 2026-12-07 · Status: Accepted by the founder on 2026-12-07; proposed by the AI during the founder's overnight run (Sentry and OpenTelemetry were pre-approved as packages)
 
 Context: P0-21 asks for logs, Sentry and OpenTelemetry, done when errors carry the request id. The architecture (section 12) names pino for logs. Staging runs on free plans (ADR 14), and there is no trace store yet.
 
@@ -181,7 +181,7 @@ Consequences: one id finds a failed call in the answer, the logs and Sentry. A S
 
 ## 16. One Claude client: streaming, server-side fallback, cached prefix, a usage record per call
 
-Date: 2026-12-07 · Status: Proposed by the AI during the founder's overnight run (`@anthropic-ai/sdk` was pre-approved); the founder to confirm
+Date: 2026-12-07 · Status: Accepted by the founder on 2026-12-07; proposed by the AI during the founder's overnight run (`@anthropic-ai/sdk` was pre-approved)
 
 Context: P1-05 asks for a Claude client wrapper in `packages/agents` with model config per step, streaming, retries, refusal fallback, prompt caching and a cost record, done when every call returns output plus a usage record. CLAUDE.md keeps model ids in one file.
 
