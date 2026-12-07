@@ -166,3 +166,15 @@ Decision: **Supabase** (free plan, Frankfurt) for Postgres and sign-in, and **Cl
 Rejected: **Azure Container Apps**, fully Terraform but not free: the always-on worker uses more than the monthly free grant. **Vercel** for the web app, whose free plan is for non-commercial use. **Fly.io through Terraform**, because Fly.io's Terraform provider is archived; its own config files and `flyctl` are the supported way.
 
 Consequences: Terraform covers Supabase and Cloudflare; Fly.io is set up by commands in the runbook, so "from nothing" is Terraform plus those commands until P0-20 automates the deploy. Fly.io's free allowance is $5 of usage a month with a card on file, and the bill starts if it is exceeded. A free Supabase project pauses after a week without activity. The Terraform state holds the database password and stays out of the repo, on the machine that applies it, until a remote backend is chosen. Production hosting is a separate decision.
+
+## 15. Logs, errors and traces: JSON lines, Sentry, and Sentry's OpenTelemetry
+
+Date: 2026-12-07 · Status: Proposed by the AI during the founder's overnight run (Sentry and OpenTelemetry were pre-approved as packages); the founder to confirm
+
+Context: P0-21 asks for logs, Sentry and OpenTelemetry, done when errors carry the request id. The architecture (section 12) names pino for logs. Staging runs on free plans (ADR 14), and there is no trace store yet.
+
+Decision: **Logs** are one JSON object per line on stdout from a small logger in `@amplify/shared/server`, which Nest uses in production, with the request id or the job id on every line. No pino: Nest's logger interface plus a few lines covers it, without a package that was not approved. **Errors** go to **Sentry** through `@sentry/node`, only when `SENTRY_DSN` is set, without IP addresses, cookies or sign-in headers. **Traces** use the OpenTelemetry tracing that Sentry's Node SDK is built on, loaded before the app with `node --import`, and off unless `SENTRY_TRACES_SAMPLE_RATE` is set. Every request gets an id (the caller's safe `X-Request-Id`, or a new one) that goes back in the response header and the error answer, the log line and the Sentry event's `request_id` tag.
+
+Rejected: **pino**, not on the approved list and not needed yet. **A separate OpenTelemetry SDK with an OTLP exporter**, which would compete with Sentry's own OpenTelemetry setup and needs a trace store that does not exist; it can be added when one is chosen.
+
+Consequences: one id finds a failed call in the answer, the logs and Sentry. A Sentry account and its DSN are the founder's to create; until then errors are only in the logs. If a trace store is chosen later, Sentry's OpenTelemetry setup can send to it, or be replaced. Error events have invitation tokens removed from their addresses; before traces are turned on, span addresses need the same treatment.

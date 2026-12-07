@@ -31,7 +31,9 @@ const preview = {
 };
 
 /** Answers API calls by method and path; records each call with its headers. */
-function fakeApi(answers: Record<string, { status: number; body?: unknown }>) {
+function fakeApi(
+  answers: Record<string, { status: number; body?: unknown; headers?: Record<string, string> }>,
+) {
   const calls: { method: string; path: string; authorization: string | null }[] = [];
   vi.stubGlobal('fetch', (input: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
@@ -41,6 +43,7 @@ function fakeApi(answers: Record<string, { status: number; body?: unknown }>) {
     return Promise.resolve(
       new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
         status: answer.status,
+        headers: answer.headers ?? {},
       }),
     );
   });
@@ -133,6 +136,20 @@ describe('accepting an invitation', () => {
     cleanup();
     await renderAt('/invite/old', fakeAuth(testSession()).api);
     await screen.findByText('This invitation has expired');
+  });
+
+  it('gives the request id of an unexplained failure, for support (P0-21)', async () => {
+    fakeApi({
+      'GET /api/invitations/abc': {
+        status: 500,
+        body: { statusCode: 500, message: 'Internal server error' },
+        headers: { 'x-request-id': 'req-0001-abcd' },
+      },
+    });
+    await renderAt('/invite/abc', fakeAuth(testSession()).api);
+    await screen.findByText(
+      'We could not open this invitation. Try again in a moment. Reference: req-0001-abcd',
+    );
   });
 
   it('works in Arabic, right to left', async () => {

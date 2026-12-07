@@ -23,8 +23,8 @@ COPY --from=build /app/apps/worker ./apps/worker
 USER node
 
 FROM runtime AS worker
-CMD ["node", "apps/worker/dist/main.js"]
+CMD ["node", "--import", "./apps/worker/dist/instrument.js", "apps/worker/dist/main.js"]
 
 FROM runtime AS api
 EXPOSE 3000
-CMD ["node", "apps/api/dist/main.js"]
+CMD ["node", "--import", "./apps/api/dist/instrument.js", "apps/api/dist/main.js"]

@@ -138,9 +138,23 @@ npx wrangler pages deploy apps/web/dist --project-name amplify-staging --branch 
 
 1. Open the web address (`terraform -chdir=infra/terraform/staging output -raw web_url`), create an account, confirm the email and sign in. The first page after sign-in calls the API, which creates your user.
 2. `fly logs --app amplify-staging-worker` shows `Ran system.ping`: the API sent it when it started, so a job from the API ran in the worker.
-3. `fly logs --app amplify-staging-api` shows no errors.
+3. `fly logs --app amplify-staging-api` shows no errors. Log lines are JSON; each request's lines share a `requestId`, which is also in the `x-request-id` header of every answer.
 
 Invitation emails are not sent on staging yet: no email provider is chosen, and outside development the API does not write them to its log. The answer to an invitation request carries the link, so it can be passed on by hand.
+
+Errors to Sentry (optional, P0-21): create a free Sentry project for Node, then add its DSN to both apps. Without it, errors are only in the logs.
+
+```powershell
+$dsn = Read-Host "Sentry DSN" -MaskInput
+```
+
+```powershell
+fly secrets set --app amplify-staging-api "SENTRY_DSN=$dsn"
+```
+
+```powershell
+fly secrets set --app amplify-staging-worker "SENTRY_DSN=$dsn"
+```
 
 ## 7. Deploy from CI (P0-20)
 

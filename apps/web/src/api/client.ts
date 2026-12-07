@@ -1,10 +1,14 @@
 import type { Session } from '@supabase/supabase-js';
 
-/** A failed API call: the HTTP status and the API's error code, when it sent one. */
+/**
+ * A failed API call: the HTTP status, the API's error code when it sent one, and the request id
+ * (P0-21) that finds the call in the API's logs and in Sentry.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string | undefined,
+    readonly requestId?: string,
   ) {
     super(code ?? `HTTP ${String(status)}`);
     this.name = 'ApiError';
@@ -35,7 +39,7 @@ export async function apiRequest<T>(
       data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
         ? data.code
         : undefined;
-    throw new ApiError(response.status, code);
+    throw new ApiError(response.status, code, response.headers.get('x-request-id') ?? undefined);
   }
   return data as T;
 }

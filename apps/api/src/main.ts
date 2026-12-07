@@ -2,10 +2,13 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { JobQueue } from '@amplify/db';
+import { JsonLogger, jsonLogs } from '@amplify/shared/server';
 import { AppModule, configureApp } from './app.module.js';
 import { JOB_QUEUE } from './jobs/jobs.module.js';
 
 async function bootstrap(): Promise<void> {
+  // JSON lines in production (P0-21), set before Nest writes its first line.
+  if (jsonLogs()) Logger.overrideLogger(new JsonLogger());
   const app = configureApp(await NestFactory.create(AppModule));
   app.enableShutdownHooks();
   await app.listen(Number(process.env['PORT'] ?? 3000));

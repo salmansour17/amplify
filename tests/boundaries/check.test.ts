@@ -170,4 +170,14 @@ describe('checkWorkspaces', () => {
       'relative import leaves the workspace; import the package by name',
     ]);
   });
+
+  it('allows only the listed subpaths, and only to the listed workspaces', () => {
+    const results = checkWorkspaces([
+      workspace('@amplify/api', ['@amplify/shared'], "import { x } from '@amplify/shared/server';"),
+      workspace('@amplify/web', ['@amplify/shared'], "import { x } from '@amplify/shared/server';"),
+    ]).map((violation) => `${violation.file}: ${violation.reason}`);
+    expect(results).toEqual([
+      expect.stringMatching(/^@amplify\/web: .*import @amplify\/shared from its entry point/),
+    ]);
+  });
 });
