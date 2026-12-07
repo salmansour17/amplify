@@ -1,33 +1,46 @@
-import { Select } from '@amplify/ui';
+import { Select, cx, focusRing } from '@amplify/ui';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { BRANDS } from './brands.ts';
-import type { BrandId } from './brands.ts';
+import { useWorkspace } from '../workspace/Workspace.tsx';
 
-interface BrandSwitcherProps {
-  value: BrandId;
-  onChange: (brand: BrandId) => void;
-}
-
-export function BrandSwitcher({ value, onChange }: BrandSwitcherProps) {
+/**
+ * Which organisation and brand the work is for (P1-01). The organisation picker appears only for
+ * someone in more than one; an agency moves between its clients' brands here.
+ */
+export function BrandSwitcher({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const { t } = useTranslation();
-  return (
-    <Select
-      label={t('shell.brand')}
-      hideLabel
-      value={value}
-      onValueChange={(next) => {
-        const brand = BRANDS.find((item) => item.id === next);
-        if (brand) onChange(brand.id);
-      }}
-      options={BRANDS.map((brand) => ({
-        value: brand.id,
-        label: 'name' in brand ? brand.name : t(brand.nameKey),
-      }))}
-    />
-  );
-}
+  const { me, organization, brands, brand, selectOrganization, selectBrand } = useWorkspace();
+  const organizations = me?.organizations ?? [];
 
-export function brandName(id: BrandId, t: (key: string) => string): string {
-  const brand = BRANDS.find((item) => item.id === id) ?? BRANDS[0];
-  return 'name' in brand ? brand.name : t(brand.nameKey);
+  return (
+    <div className="flex flex-col gap-2">
+      {organizations.length > 1 && organization ? (
+        <Select
+          label={t('workspace.organization')}
+          hideLabel
+          value={organization.id}
+          onValueChange={selectOrganization}
+          options={organizations.map((org) => ({ value: org.id, label: org.name }))}
+        />
+      ) : null}
+      {brand ? (
+        <Select
+          label={t('shell.brand')}
+          hideLabel
+          value={brand.id}
+          onValueChange={selectBrand}
+          options={brands.map((item) => ({ value: item.id, label: item.name }))}
+        />
+      ) : null}
+      {organization ? (
+        <Link
+          to="/brands"
+          onClick={onNavigate}
+          className={cx('px-3 text-xs text-muted hover:text-primary', focusRing)}
+        >
+          {brand ? t('brands.manage') : t('brands.addFirst')}
+        </Link>
+      ) : null}
+    </div>
+  );
 }

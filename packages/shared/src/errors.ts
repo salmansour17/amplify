@@ -21,3 +21,10 @@ export class DomainError extends Error {
     this.name = 'DomainError';
   }
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True for a UUID. Ids from a URL are checked first, so a malformed one is "not found". */
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}

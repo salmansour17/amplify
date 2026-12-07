@@ -1,5 +1,5 @@
 import type { Role, TenantTx } from '@amplify/db';
-import { DomainError } from '@amplify/shared';
+import { DomainError, isUuid } from '@amplify/shared';
 import { recordAudit } from '../audit/index.js';
 import { roleAtLeast } from './roles.js';
 import { ChangeRoleInput } from './schemas.js';
@@ -36,11 +36,13 @@ export async function listMembers(tx: TenantTx, orgId: string): Promise<MemberVi
 
 /** True when the user is a member of the current organisation, in any role. */
 export async function isMember(tx: TenantTx, orgId: string, userId: string): Promise<boolean> {
-  return (await tx.membership.count({ where: { orgId, userId } })) > 0;
+  return isUuid(userId) && (await tx.membership.count({ where: { orgId, userId } })) > 0;
 }
 
 async function findMember(tx: TenantTx, orgId: string, memberId: string) {
-  const member = await tx.membership.findFirst({ where: { id: memberId, orgId } });
+  const member = isUuid(memberId)
+    ? await tx.membership.findFirst({ where: { id: memberId, orgId } })
+    : null;
   if (!member) throw new DomainError('not_found', 'member_not_found', 'No such member');
   return member;
 }

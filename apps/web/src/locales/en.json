@@ -132,7 +132,6 @@
   "shell": {
     "nav": "Main navigation",
     "brand": "Brand",
-    "exampleBrand": "Example brand",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "skip": "Skip to content",
@@ -142,7 +141,8 @@
       "send": "Send",
       "soonTitle": "The co-founder chat is on its way",
       "soonBody": "Answers arrive in phase 4. Nothing was sent."
-    }
+    },
+    "yourBusiness": "your business"
   },
   "pages": {
     "soon": "This page arrives in phase {{phase}} of the roadmap.",
@@ -246,5 +246,51 @@
   },
   "errors": {
     "reference": "Reference: {{id}}"
+  },
+  "workspace": {
+    "organization": "Organisation",
+    "create": {
+      "title": "Set up your account",
+      "body": "Name the business you market, or your agency if you market clients. You will be its owner.",
+      "name": "Name",
+      "nameRequired": "Write a name.",
+      "kind": "This account is for",
+      "business": "One business",
+      "agency": "An agency with clients",
+      "submit": "Create",
+      "failed": "The account was not created. Try again in a moment."
+    }
+  },
+  "brands": {
+    "title": "Brands",
+    "manage": "Manage brands",
+    "addFirst": "Add your first brand",
+    "add": "Add a brand",
+    "addSubmit": "Add brand",
+    "name": "Brand name",
+    "nameRequired": "Write the brand name.",
+    "website": "Website",
+    "websiteHint": "Optional. For example https://example.com",
+    "current": "Current",
+    "archived": "Archived",
+    "switchTo": "Work on this brand",
+    "rename": "Rename",
+    "save": "Save",
+    "cancel": "Cancel",
+    "archive": "Archive",
+    "restore": "Restore",
+    "empty": {
+      "title": "No brands yet",
+      "body": "Add the brand you market. An agency adds one per client."
+    },
+    "loadFailed": {
+      "title": "Brands did not load",
+      "body": "Check your connection and reload the page."
+    },
+    "errors": {
+      "brand_limit": "A business account has one brand. An agency account holds one per client.",
+      "invalid_input": "Check the name and the website. A website starts with https:// or http://.",
+      "generic": "That did not work. Try again in a moment."
+    }
   }
 }

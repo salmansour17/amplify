@@ -16,6 +16,10 @@ export const AUDIT_ACTIONS = [
   'autonomy.level_changed',
   'organization.paused',
   'organization.resumed',
+  'brand.created',
+  'brand.updated',
+  'brand.archived',
+  'brand.restored',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

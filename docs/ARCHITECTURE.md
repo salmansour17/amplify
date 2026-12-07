@@ -191,6 +191,10 @@ Every action that publishes, sends or spends asks the `autonomy` module first. L
 
 In place since P0-22. `autonomy.decide(tx, orgId, action)` checks the pause switch (`autonomy_pauses`), then the level for the action's feature (`autonomy_settings`; no row means level 1). Level 1 refuses everything; level 2 allows an item that a current member of the organisation approved. An allowed action gets an `OutgoingPermit` (type in `@amplify/shared`), and `requirePermit` turns a refusal into a 403 with the code `autonomy_paused`, `autonomy_suggest_only` or `autonomy_needs_approval`. Every adapter in `packages/integrations` that publishes, sends or spends takes a permit as an argument, so no outgoing action can skip the check, and `tests/permits.test.ts` fails if anything outside the autonomy module makes one. The routes: `GET /api/orgs/:orgId/autonomy` (reviewer), `PATCH` the same (owner; level 3 answers `level_not_available` until P2), `POST /api/orgs/:orgId/pause` (editor: stopping is easy) and `POST /api/orgs/:orgId/resume` (admin). Level changes, pauses and resumes are in the audit log.
 
+### Brands and the workspace
+
+Since P1-01 the `brands` module holds the brands themselves: `GET` and `POST /api/orgs/:orgId/brands` (reviewer reads, editor adds), `GET` and `PATCH .../brands/:brandId` (editor changes), and `POST .../brands/:brandId/archive` and `/restore` (admin). Archiving keeps everything; a business account has one active brand (`brand_limit`), an agency one per client. In the web app, `WorkspaceProvider` reads `/api/me` and the organisation's brands with TanStack Query and keeps the chosen organisation and brand on the device (`localStorage`); the brand switcher, the chat line and every brand-scoped page read it. Someone in no organisation is asked to create one.
+
 ## 5. Guardrail engine
 
 Deterministic checks in `packages/agents/guardrails`, run on every agent output before anyone sees it. They are the product's promise, so they are tested like business logic.
