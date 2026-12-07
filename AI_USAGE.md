@@ -46,6 +46,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 34 | 2026-12-07 | P1-08 brand brain review and completeness score | Approved |
 | 35 | 2026-12-07 | Recording the decisions on entries 26 to 34 | Approved |
 | 36 | 2026-12-07 | Demo sign-in for local demos | Pending |
+| 37 | 2026-12-07 | P1-09 and P1-10 strategist and strategy screen (demo scope) | Pending |
 
 ---
 
@@ -299,5 +300,12 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "start the next batch auronomouslky but remember this is for a demo not a full ship so build accordingly"
 - **What the AI did:** Chose the batch for a demo of the core loop: demo sign-in, the monthly plan, a thin weekly cycle with both approval gates, then a thin calendar and Today screen. On branch `demo-sign-in`, since no Supabase project is set up and the demo users could not sign in, added a demo sign-in (ADR 17, Proposed): with `DEMO_SIGN_IN` and `VITE_DEMO_SIGN_IN` set to true and Supabase left empty, the sign-in page offers one button per seeded demo user, and the API accepts only seeded `.example` users that already exist. It is off in production and whenever Supabase is configured, and changes no role or tenant check. Added 3 API tests and 4 web tests. Updated `.env.example` and the README. Not checked: the app was not opened in a browser yet; that is planned once the batch has screens to show.
+- **Decision:** **Pending**
+
+## 37. P1-09 and P1-10: the strategist and the strategy screen (demo scope)
+
+- **Date:** 2026-12-07
+- **Task given:** "start the next batch auronomouslky but remember this is for a demo not a full ship so build accordingly"
+- **What the AI did:** On branch `p1-09-strategist` (on top of `demo-sign-in`), added the monthly plan: goals with a KPI and a target, content pillars per audience, the channel mix with posts a week, key dates with a source, and data requests. The strategist prompt (`strategist@1`) asks Claude for the plan against a schema; since no key is set, a prepared demo plan is built by code from the brand brain instead (ADR 18, Proposed): pillars follow the audiences, channels follow their platforms, targets stay empty and become questions, and key dates come from a short fixed list with Wikipedia sources. Added plan guardrails: a key date needs a source and must fall in the month, a number in a goal needs a checked fact behind it, and a pillar may only name the brand's audiences. Added the `strategy_plans` table (row-level security, one plan per brand and month) and the `strategy` module, with API routes: everyone reads, editors have it written and edit it, the owner and admins approve or reopen it (each in the audit log). The Strategy page in Arabic and English shows next month's plan, its guardrail findings, a demo label, and lets people write, edit the summary and goals, approve and reopen. Added 7 agents tests, 4 API tests over a real database, a database isolation test and 4 web tests; the isolation harness covers the new routes. The AI's choices, open to change: admins approve, posts a week in the demo plan (3 on the main channel, 2 elsewhere), and the key date list. Not checked: no Claude call was made, and no eval run was possible (no suite yet); the page was not opened in a browser yet.
 - **Decision:** **Pending**
 

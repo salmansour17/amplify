@@ -17,6 +17,7 @@ export type {
   Invitation,
   Membership,
   Organization,
+  StrategyPlan,
   User,
 } from './generated/prisma/client.js';
 export {
@@ -26,6 +27,8 @@ export {
   FactSource,
   Locale,
   OrganizationKind,
+  PlanSource,
+  PlanStatus,
   Platform,
   Register,
   Role,

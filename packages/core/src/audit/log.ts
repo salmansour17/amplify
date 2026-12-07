@@ -30,6 +30,10 @@ export const AUDIT_ACTIONS = [
   'audience.restored',
   'brand_kit.updated',
   'brain.section_confirmed',
+  'strategy_plan.written',
+  'strategy_plan.edited',
+  'strategy_plan.approved',
+  'strategy_plan.reopened',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

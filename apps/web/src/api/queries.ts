@@ -1,4 +1,14 @@
-import type { AudienceLanguage, BrandKit, Dialect, Platform, Register } from '@amplify/shared';
+import type {
+  AudienceLanguage,
+  BrandKit,
+  Dialect,
+  PlanFinding,
+  PlanSource,
+  PlanStatus,
+  Platform,
+  Register,
+  StrategyPlan,
+} from '@amplify/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { apiRequest } from './client.ts';
@@ -297,6 +307,55 @@ export function useBrainReview(orgId: string, brandId: string) {
       onSuccess: (review) => {
         client.setQueryData(key, review);
       },
+    }),
+  };
+}
+
+// Monthly plans (P1-09, P1-10).
+
+export interface PlanView {
+  id: string;
+  month: string;
+  status: PlanStatus;
+  source: PlanSource;
+  plan: StrategyPlan;
+  findings: PlanFinding[];
+  approvedAt: string | null;
+  updatedAt: string;
+}
+
+/** The plan for the month the strategy screen shows (the next one), and what can be done to it. */
+export function usePlan(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const key = ['orgs', orgId, 'brands', brandId, 'plan'] as const;
+  const base = `/orgs/${orgId}/brands/${brandId}/plans`;
+  const query = useQuery({
+    queryKey: key,
+    queryFn: () => api<{ month: string; plan: PlanView | null }>(base),
+  });
+  const month = query.data?.month ?? '';
+  const save = (plan: PlanView) => {
+    client.setQueryData(key, { month: plan.month, plan });
+  };
+  return {
+    query,
+    write: useMutation({
+      mutationFn: () => api<PlanView>(`${base}/${month}/write`, { method: 'POST' }),
+      onSuccess: save,
+    }),
+    edit: useMutation({
+      mutationFn: (plan: StrategyPlan) =>
+        api<PlanView>(`${base}/${month}`, { method: 'PATCH', body: plan }),
+      onSuccess: save,
+    }),
+    approve: useMutation({
+      mutationFn: () => api<PlanView>(`${base}/${month}/approve`, { method: 'POST' }),
+      onSuccess: save,
+    }),
+    reopen: useMutation({
+      mutationFn: () => api<PlanView>(`${base}/${month}/reopen`, { method: 'POST' }),
+      onSuccess: save,
     }),
   };
 }

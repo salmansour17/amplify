@@ -23,3 +23,11 @@ export type {
   RunStatus,
   UsageRecord,
 } from './client.js';
+// Since P1-09: the strategist, its prepared demo plan (ADR 18) and the plan guardrails.
+export {
+  STRATEGIST_PROMPT_VERSION,
+  StrategyPlanSchema,
+  demoPlan,
+  strategistCall,
+} from './strategist.js';
+export { checkPlan } from './guardrails/plan.js';

@@ -20,6 +20,7 @@ import { DesignPage } from './design/DesignPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 import { AppShell } from './shell/AppShell.tsx';
+import { StrategyPage } from './strategy/StrategyPage.tsx';
 
 interface RouterContext {
   /** API data for the signed-in pages (P1-01): one cache per router. */
@@ -70,7 +71,7 @@ const todayRoute = createRoute({
 const strategyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/strategy',
-  component: page('strategy'),
+  component: StrategyPage,
 });
 const cyclesRoute = createRoute({
   getParentRoute: () => shellRoute,

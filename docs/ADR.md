@@ -203,3 +203,15 @@ Rejected: **a demo Supabase project**, which needs keys and an account for every
 
 Consequences: anyone who can reach an API started with `DEMO_SIGN_IN=true` can act as the seeded users, so it must never be set on staging or production; both conditions in code (not production, no Supabase) stop it there even if it is set by mistake. Only `.example` users exist in the seed, so real accounts cannot be reached this way.
 
+## 18. Prepared demo output when no Claude key is set
+
+Date: 2026-12-07 · Status: Proposed by the AI for the founder to confirm (the founder asked for the next batch to be built "for a demo not a full ship")
+
+Context: the agents call Claude through `ClaudeClient` (ADR 16), but no Claude key is set yet, and a demo has to run on any laptop without a key, without cost and without waiting on a model. The rule stands that agents never invent numbers, names, quotes or testimonials.
+
+Decision: each agent step has two writers behind one interface: the Claude call, and a **prepared demo writer** that builds its output by code from the brand context alone. The API picks Claude when `ANTHROPIC_API_KEY` is set, and the demo writer otherwise, and logs which. The demo output takes nothing from outside the brand brain except a short fixed list of key dates, each with a public source. Both outputs go through the same schema and guardrail checks, are stored with their `source` (`claude` or `demo`), and the screens label demo output as such. The first is the strategist (P1-09).
+
+Rejected: **recorded Claude answers replayed from files**, which would show text about other brands; **calling Claude in the demo only**, which needs a key and money for every run.
+
+Consequences: the demo works offline and costs nothing, and the same screens show real output once a key is set. Demo output is plainer than Claude's and is labelled. The strategist prompt (`strategist@1`) has had no eval run, since no eval suite exists yet (P2-07); it must have one before it is used for a customer.
+

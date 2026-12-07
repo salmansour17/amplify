@@ -509,5 +509,57 @@
       "title": "The review did not load",
       "body": "Check your connection and reload the page."
     }
+  },
+  "strategy": {
+    "title": "Plan for {{month}}",
+    "intro": "Next month's marketing plan for {{brand}}. The strategist writes it from the brand brain; you edit and approve it, and the weekly cycles work from the approved plan.",
+    "status": {
+      "draft": "Draft",
+      "approved": "Approved"
+    },
+    "demoSource": "Demo plan",
+    "empty": {
+      "title": "No plan for this month yet",
+      "body": "The strategist reads the brand brain and writes goals, pillars, channels and key dates. Nothing is published."
+    },
+    "write": "Write the plan",
+    "rewrite": "Write it again",
+    "writing": "The strategist is writing the plan. This can take a minute.",
+    "failed": "That did not work. Try again in a moment.",
+    "approve": "Approve the plan",
+    "approvedNote": "Approved. The weekly cycles work from this plan.",
+    "reopen": "Reopen to change it",
+    "edit": "Edit",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "summary": "Summary",
+    "goalNumber": "Goal {{number}}",
+    "goal": "Goal",
+    "kpi": "Measured by",
+    "target": "Target",
+    "targetHint": "Leave empty until there is a figure to start from.",
+    "goals": "Goals",
+    "measuredBy": "Measured by:",
+    "waitingForFigure": "Target waits for a figure",
+    "pillars": "Content pillars",
+    "channels": "Channels",
+    "perWeek": "Posts a week: {{count}}",
+    "keyDates": "Key dates",
+    "noKeyDates": "No key dates with a source this month.",
+    "source": "Source",
+    "dataRequests": "Questions for you",
+    "dataRequestsIntro": "The plan needs these facts before it can set figures. Agents never guess them.",
+    "passed": "The plan passed every guardrail check.",
+    "findings": {
+      "title": "Check these before approving",
+      "unsourced_date": "A key date has no source:",
+      "date_outside_month": "A key date is outside the month:",
+      "unbacked_number": "A number no checked fact supports:",
+      "unknown_audience": "A pillar names an audience the brand does not have:"
+    },
+    "loadFailed": {
+      "title": "The plan did not load",
+      "body": "Check your connection, then reload the page."
+    }
   }
 }

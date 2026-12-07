@@ -340,6 +340,11 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
       where: { orgId: { in: [DEMO.agency.id, DEMO.business.id] } },
     });
 
+    // The demo brands start without monthly plans, so the demo shows the strategist write one.
+    await tx.strategyPlan.deleteMany({
+      where: { orgId: { in: [DEMO.agency.id, DEMO.business.id] } },
+    });
+
     // The demo organisations start at level 1 for everything and unpaused (P0-22).
     const demoOrgs = { orgId: { in: [DEMO.agency.id, DEMO.business.id] } };
     await tx.autonomySetting.deleteMany({ where: demoOrgs });
