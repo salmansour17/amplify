@@ -299,7 +299,7 @@ Tokens are stored encrypted (AES-256-GCM, envelope encryption with a key held ou
 - Personal data kept to a minimum; data processing agreement for agencies; data deletion on request. Jordan's Personal Data Protection Law (2023) and Egypt's (151 of 2020) apply, plus GDPR for any EU customers.
 - Secrets in the host's secret store, never in the repo.
 
-## 10. Hosting (proposed)
+## 10. Hosting (staging decided in ADR 14; production proposed)
 
 | Part | Where | Why |
 |---|---|---|
@@ -309,6 +309,8 @@ Tokens are stored encrypted (AES-256-GCM, envelope encryption with a key held ou
 | Infra as code | Terraform | As in Rahmeh |
 
 Environments: local (Docker for Postgres and Supabase), preview per pull request, staging, production.
+
+Staging, in place since P0-19 (ADR 14, runbook in `docs/STAGING.md`): a free Supabase project in Frankfurt and a Cloudflare Pages project, both from Terraform in `infra/terraform/staging`, and the API and worker on Fly.io in Frankfurt from the root `Dockerfile` and `infra/fly/*.toml`. The web app calls the API on its own domain (`VITE_API_URL`), and the API allows browser calls only from `APP_URL`. `npm run db:check` confirms that the database's connecting role can bypass row-level security for the system paths, switch to `amplify_app` and create the queue's schema; CI runs it, and so does the runbook before the first deploy.
 
 ## 11. Quality
 
