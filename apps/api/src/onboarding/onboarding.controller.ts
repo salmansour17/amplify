@@ -46,14 +46,11 @@ export class OnboardingController {
     @Param('brandId') brandId: string,
     @Body() body: unknown,
   ) {
-    return withTenant(this.db, tenant, (tx) =>
-      brands.acceptOnboarding(
-        tx,
-        tenant.orgId,
-        tenant.userId ?? '',
-        brandId,
-        parseBody(brands.OnboardingAcceptInput, body),
-      ),
-    );
+    return withTenant(this.db, tenant, async (tx) => {
+      // The brand is checked before the body, so another organisation learns nothing.
+      await brands.getBrand(tx, tenant.orgId, brandId);
+      const input = parseBody(brands.OnboardingAcceptInput, body);
+      return brands.acceptOnboarding(tx, tenant.orgId, tenant.userId ?? '', brandId, input);
+    });
   }
 }
