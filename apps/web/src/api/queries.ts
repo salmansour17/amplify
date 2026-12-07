@@ -534,3 +534,29 @@ export function useApprovals(orgId: string) {
     enabled: Boolean(orgId),
   });
 }
+
+export type ChatPage = 'today' | 'strategy' | 'cycles' | 'calendar' | 'approvals' | 'brand';
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatReply {
+  answer: string;
+  links: ChatPage[];
+  source: 'claude' | 'demo';
+  findings: { rule: string; detail: string }[];
+}
+
+/** The co-founder chat (P4-02): one answer to the last question of the conversation. */
+export function useChat(orgId: string, brandId: string) {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (messages: ChatTurn[]) =>
+      api<ChatReply>(`/orgs/${orgId}/brands/${brandId}/chat`, {
+        method: 'POST',
+        body: { messages },
+      }),
+  });
+}

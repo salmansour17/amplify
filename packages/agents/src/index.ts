@@ -48,3 +48,21 @@ export {
   productionCall,
 } from './cycle.js';
 export { checkDraft } from './guardrails/draft.js';
+// The co-founder chat (P4-02, demo scope).
+export {
+  CHAT_PAGES,
+  COFOUNDER_PROMPT_VERSION,
+  ChatAnswerSchema,
+  ChatInput,
+  checkAnswer,
+  cofounderCall,
+  demoAnswer,
+  renderKnowledge,
+} from './cofounder.js';
+export type {
+  AnswerFinding,
+  ChatAnswer,
+  ChatMessage,
+  ChatPage,
+  CofounderKnowledge,
+} from './cofounder.js';

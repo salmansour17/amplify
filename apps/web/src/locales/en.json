@@ -139,8 +139,22 @@
       "label": "Message your co-founder",
       "placeholder": "Ask your co-founder anything about {{brand}}",
       "send": "Send",
-      "soonTitle": "The co-founder chat is on its way",
-      "soonBody": "Answers arrive in phase 4. Nothing was sent."
+      "thinking": "Your co-founder is thinking.",
+      "failed": "No answer came back. Try again in a moment.",
+      "demo": "Prepared demo answer",
+      "flagged": "Check this answer: it has something the guardrails flagged ({{detail}}).",
+      "close": "Close the chat",
+      "you": "You",
+      "cofounder": "Co-founder",
+      "pages": {
+        "today": "Today",
+        "strategy": "Strategy",
+        "cycles": "Cycles",
+        "calendar": "Calendar",
+        "approvals": "Approvals",
+        "brand": "Brand brain"
+      },
+      "noBrand": "Add a brand first, so your co-founder knows which business to talk about."
     },
     "yourBusiness": "your business"
   },
