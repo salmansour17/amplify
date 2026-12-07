@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ActorType,
+  AutonomyFeature,
   OrganizationKind,
   Role,
   createDbClient,
@@ -198,6 +199,56 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it('keeps autonomy settings to their organisation, within levels 1 to 3, never deleted', async () => {
+    const theirs = await db.autonomySetting.create({
+      data: { orgId: id.orgB, feature: AutonomyFeature.emails, level: 2 },
+    });
+    await asA(async (tx) => {
+      await tx.autonomySetting.create({
+        data: { orgId: id.orgA, feature: AutonomyFeature.emails, level: 2 },
+      });
+      expect(await tx.autonomySetting.findUnique({ where: { id: theirs.id } })).toBeNull();
+      expect(
+        (await tx.autonomySetting.updateMany({ where: { id: theirs.id }, data: { level: 1 } }))
+          .count,
+      ).toBe(0);
+    });
+    await expect(
+      asA((tx) =>
+        tx.autonomySetting.create({
+          data: { orgId: id.orgB, feature: AutonomyFeature.ads, level: 2 },
+        }),
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asA((tx) =>
+        tx.autonomySetting.create({
+          data: { orgId: id.orgA, feature: AutonomyFeature.ads, level: 4 },
+        }),
+      ),
+    ).rejects.toThrow(/autonomy_settings_level_check/);
+    await expect(
+      asA((tx) => tx.autonomySetting.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
+  it('keeps the pause switch to its organisation', async () => {
+    const theirs = await db.autonomyPause.create({
+      data: { orgId: id.orgB, pausedAt: new Date() },
+    });
+    await asA(async (tx) => {
+      await tx.autonomyPause.create({ data: { orgId: id.orgA, pausedAt: new Date() } });
+      expect(await tx.autonomyPause.findUnique({ where: { id: theirs.id } })).toBeNull();
+      expect(
+        (await tx.autonomyPause.updateMany({ where: { id: theirs.id }, data: { pausedAt: null } }))
+          .count,
+      ).toBe(0);
+    });
+    await expect(
+      asA((tx) => tx.autonomyPause.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -237,6 +288,8 @@ describe.skipIf(!url)('row-level security', () => {
       ORDER BY c.relname`;
     expect(tables.map((t) => t.table)).toEqual([
       'audit_events',
+      'autonomy_pauses',
+      'autonomy_settings',
       'brands',
       'invitations',
       'memberships',

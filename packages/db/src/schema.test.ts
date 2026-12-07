@@ -20,7 +20,7 @@ const models = [...schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)].map(([, na
 }));
 
 describe('schema', () => {
-  it('has the identity, invitation, brands and audit tables', () => {
+  it('has the identity, invitation, brands, audit and autonomy tables', () => {
     expect(models.map((model) => model.name)).toEqual([
       'User',
       'Organization',
@@ -28,6 +28,8 @@ describe('schema', () => {
       'Invitation',
       'Brand',
       'AuditEvent',
+      'AutonomySetting',
+      'AutonomyPause',
     ]);
   });
 

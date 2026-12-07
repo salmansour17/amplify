@@ -189,6 +189,8 @@ The strategist runs once a month (and on demand). Its plan sets the pillars, aud
 
 Every action that publishes, sends or spends asks the `autonomy` module first. Level 1 (suggest) and level 2 (act with approval) exist from P0; level 3 (act within rules) is built with ads in P2. A single pause switch per organisation stops all outgoing actions.
 
+In place since P0-22. `autonomy.decide(tx, orgId, action)` checks the pause switch (`autonomy_pauses`), then the level for the action's feature (`autonomy_settings`; no row means level 1). Level 1 refuses everything; level 2 allows an item that a current member of the organisation approved. An allowed action gets an `OutgoingPermit` (type in `@amplify/shared`), and `requirePermit` turns a refusal into a 403 with the code `autonomy_paused`, `autonomy_suggest_only` or `autonomy_needs_approval`. Every adapter in `packages/integrations` that publishes, sends or spends takes a permit as an argument, so no outgoing action can skip the check, and `tests/permits.test.ts` fails if anything outside the autonomy module makes one. The routes: `GET /api/orgs/:orgId/autonomy` (reviewer), `PATCH` the same (owner; level 3 answers `level_not_available` until P2), `POST /api/orgs/:orgId/pause` (editor: stopping is easy) and `POST /api/orgs/:orgId/resume` (admin). Level changes, pauses and resumes are in the audit log.
+
 ## 5. Guardrail engine
 
 Deterministic checks in `packages/agents/guardrails`, run on every agent output before anyone sees it. They are the product's promise, so they are tested like business logic.

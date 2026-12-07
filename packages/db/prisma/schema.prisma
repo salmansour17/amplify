@@ -61,16 +61,18 @@ model User {
 
 /// A customer account: one business, or one agency with many client brands. The tenant.
 model Organization {
-  id          String           @id @default(uuid(7)) @db.Uuid
+  id          String            @id @default(uuid(7)) @db.Uuid
   name        String
   kind        OrganizationKind
-  locale      Locale           @default(ar)
-  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  locale      Locale            @default(ar)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
   brands      Brand[]
   auditEvents AuditEvent[]
   invitations Invitation[]
+  autonomy    AutonomySetting[]
+  pauses      AutonomyPause[]
 
   @@map("organizations")
 }
@@ -166,4 +168,43 @@ model AuditEvent {
   @@index([orgId, createdAt])
   @@index([actorType, actorId, createdAt])
   @@map("audit_events")
+}
+
+/// The kinds of outgoing action, each with its own autonomy level (P0-22, PRD section 5).
+enum AutonomyFeature {
+  social_posts
+  emails
+  whatsapp
+  comment_replies
+  ads
+}
+
+/// An organisation's autonomy level for one kind of action. No row means level 1 (suggest).
+/// Level 1: draft and recommend only. Level 2: act after an explicit yes per item. Level 3 (act
+/// within rules) is not available until P2.
+model AutonomySetting {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  orgId     String          @map("org_id") @db.Uuid
+  feature   AutonomyFeature
+  level     Int
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org       Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, feature])
+  @@map("autonomy_settings")
+}
+
+/// An organisation's pause switch (P0-22). While the row has pausedAt, no outgoing action gets a
+/// permit. One row per organisation, made the first time the switch is used.
+model AutonomyPause {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  orgId     String       @map("org_id") @db.Uuid
+  pausedAt  DateTime?    @map("paused_at") @db.Timestamptz(3)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId])
+  @@map("autonomy_pauses")
 }

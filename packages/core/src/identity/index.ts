@@ -9,7 +9,7 @@ export {
 } from './schemas.js';
 export { createOrganization, getOrganization, updateOrganization } from './organizations.js';
 export type { OrganizationView } from './organizations.js';
-export { changeRole, listMembers, removeMember } from './members.js';
+export { changeRole, isMember, listMembers, removeMember } from './members.js';
 export type { Actor, MemberView } from './members.js';
 export {
   INVITATION_DAYS,

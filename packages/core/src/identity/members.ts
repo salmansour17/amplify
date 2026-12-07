@@ -34,6 +34,11 @@ export async function listMembers(tx: TenantTx, orgId: string): Promise<MemberVi
   }));
 }
 
+/** True when the user is a member of the current organisation, in any role. */
+export async function isMember(tx: TenantTx, orgId: string, userId: string): Promise<boolean> {
+  return (await tx.membership.count({ where: { orgId, userId } })) > 0;
+}
+
 async function findMember(tx: TenantTx, orgId: string, memberId: string) {
   const member = await tx.membership.findFirst({ where: { id: memberId, orgId } });
   if (!member) throw new DomainError('not_found', 'member_not_found', 'No such member');
