@@ -82,6 +82,7 @@ describe.skipIf(!url)('monthly plans', () => {
     expect(plan.plan.keyDates.every((day) => day.source?.startsWith('https://'))).toBe(true);
     const event = await db.auditEvent.findFirst({
       where: { orgId: org, action: 'strategy_plan.written' },
+      orderBy: { createdAt: 'desc' },
     });
     expect(event?.actorId).toBe(editor.id);
   });

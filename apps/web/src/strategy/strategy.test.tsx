@@ -80,7 +80,7 @@ describe('strategy screen (P1-10)', () => {
     });
     await renderAt('/strategy');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Plan for December 2026' }),
+      await screen.findByRole('heading', { level: 2, name: 'Plan for December 2026' }),
     ).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'Write the plan' }));
     expect(await screen.findByText('A steady month.')).toBeDefined();

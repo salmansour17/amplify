@@ -14,5 +14,9 @@ export type NavId = NavItem['id'];
 
 export function navItemFor(pathname: string): NavItem | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return NAV.find((item) => item.path === path);
+  // A page inside a section, such as one cycle under /cycles, belongs to that section.
+  return (
+    NAV.find((item) => item.path === path) ??
+    NAV.find((item) => item.path !== '/' && path.startsWith(`${item.path}/`))
+  );
 }

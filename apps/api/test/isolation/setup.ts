@@ -10,6 +10,13 @@ import type { IsolationFixture } from './harness.js';
 
 const TEST_PREFIX = 'Bearer test-user:';
 
+/** Fixed ids for the rows the fixture adds to the agency's demo data. */
+const FIXTURE = {
+  cycleId: '019aee00-0000-7000-8000-00000000c001',
+  ideaId: '019aee00-0000-7000-8000-00000000c101',
+  contentId: '019aee00-0000-7000-8000-00000000c201',
+};
+
 /** Signs a request in as the user named in its header. Test only: P0-14 brings real sign-in. */
 class TestAuthenticator implements Authenticator {
   authenticate(authorization: string | undefined): Promise<Caller | null> {
@@ -60,6 +67,8 @@ export function demoFixture(app: INestApplication): IsolationFixture {
         audienceId: DEMO.audiences[0].id,
         section: 'voice',
         month: '2026-12',
+        cycleId: FIXTURE.cycleId,
+        contentId: FIXTURE.contentId,
       },
     },
     attacker: {
@@ -76,11 +85,14 @@ export function demoFixture(app: INestApplication): IsolationFixture {
     authorization: (userId) => `${TEST_PREFIX}${userId}`,
     reset: async () => {
       await seedDemo(db);
-      // A plan for the agency's month, so the plan routes have something to act on.
-      await db.strategyPlan.create({
+      // A plan, a cycle, an idea and a post for the agency, so the plan and cycle routes have
+      // something to act on.
+      const orgId = DEMO.agency.id;
+      const brandId = DEMO.agency.brands[1].id;
+      const plan = await db.strategyPlan.create({
         data: {
-          orgId: DEMO.agency.id,
-          brandId: DEMO.agency.brands[1].id,
+          orgId,
+          brandId,
           month: new Date('2026-12-01'),
           source: 'demo',
           plan: {
@@ -91,6 +103,38 @@ export function demoFixture(app: INestApplication): IsolationFixture {
             keyDates: [],
             dataRequests: [],
           },
+        },
+      });
+      await db.cycle.create({
+        data: {
+          id: FIXTURE.cycleId,
+          orgId,
+          brandId,
+          planId: plan.id,
+          weekStart: new Date('2026-11-29'),
+          source: 'demo',
+        },
+      });
+      await db.cycleIdea.create({
+        data: {
+          id: FIXTURE.ideaId,
+          orgId,
+          cycleId: FIXTURE.cycleId,
+          position: 0,
+          idea: {},
+          review: {},
+        },
+      });
+      await db.contentItem.create({
+        data: {
+          id: FIXTURE.contentId,
+          orgId,
+          brandId,
+          cycleId: FIXTURE.cycleId,
+          ideaId: FIXTURE.ideaId,
+          platform: 'instagram',
+          format: 'static',
+          caption: 'x',
         },
       });
     },

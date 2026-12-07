@@ -91,11 +91,11 @@ describe('AppShell', () => {
     const router = await renderAt('/');
     const nav = sidebarNav();
     if (!nav) throw new Error('No navigation');
-    within(nav).getByRole('link', { name: 'Calendar' }).focus();
+    within(nav).getByRole('link', { name: 'Analytics' }).focus();
     await user.keyboard('{Enter}');
-    expect(router.state.location.pathname).toBe('/calendar');
-    expect(screen.getByRole('heading', { level: 1, name: 'Calendar' })).toBeDefined();
-    expect(screen.getByText('This page arrives in phase 3 of the roadmap.')).toBeDefined();
+    expect(router.state.location.pathname).toBe('/analytics');
+    expect(screen.getByRole('heading', { level: 1, name: 'Analytics' })).toBeDefined();
+    expect(screen.getByText('This page arrives in phase 6 of the roadmap.')).toBeDefined();
   });
 
   it('opens the menu drawer on small screens and closes it after choosing a section', async () => {

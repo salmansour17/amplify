@@ -1,5 +1,11 @@
 import type {
   AudienceLanguage,
+  CriticReview,
+  CycleSource,
+  CycleState,
+  DraftFinding,
+  Format,
+  Idea,
   BrandKit,
   Dialect,
   PlanFinding,
@@ -358,4 +364,133 @@ export function usePlan(orgId: string, brandId: string) {
       onSuccess: save,
     }),
   };
+}
+
+// Weekly cycles, the calendar and Today (demo scope).
+
+export interface ContentPost {
+  id: string;
+  brandId: string;
+  cycleId: string;
+  platform: Platform;
+  format: Format;
+  caption: string;
+  hashtags: string[];
+  slides: string[];
+  dataRequests: string[];
+  findings: DraftFinding[];
+  status: 'draft' | 'approved';
+  scheduledFor: string | null;
+}
+
+export interface CycleSummary {
+  id: string;
+  weekStart: string;
+  state: CycleState;
+  source: CycleSource;
+}
+
+export interface CycleView extends CycleSummary {
+  ideas: { id: string; position: number; idea: Idea; review: CriticReview; selected: boolean }[];
+  content: ContentPost[];
+}
+
+const cyclesKey = (orgId: string, brandId: string) =>
+  ['orgs', orgId, 'brands', brandId, 'cycles'] as const;
+
+export function useCycles(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const base = `/orgs/${orgId}/brands/${brandId}/cycles`;
+  return {
+    list: useQuery({
+      queryKey: cyclesKey(orgId, brandId),
+      queryFn: () => api<CycleSummary[]>(base),
+      enabled: Boolean(orgId && brandId),
+    }),
+    start: useMutation({
+      mutationFn: () => api<CycleView>(base, { method: 'POST' }),
+      onSuccess: (cycle) => {
+        client.setQueryData([...cyclesKey(orgId, brandId), cycle.id], cycle);
+        void client.invalidateQueries({ queryKey: cyclesKey(orgId, brandId), exact: true });
+      },
+    }),
+  };
+}
+
+export function useCycle(orgId: string, brandId: string, cycleId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const key = [...cyclesKey(orgId, brandId), cycleId] as const;
+  const base = `/orgs/${orgId}/brands/${brandId}/cycles/${cycleId}`;
+  const save = (cycle: CycleView) => {
+    client.setQueryData(key, cycle);
+    void client.invalidateQueries({ queryKey: cyclesKey(orgId, brandId), exact: true });
+    void client.invalidateQueries({ queryKey: ['orgs', orgId, 'today'] });
+  };
+  return {
+    cycle: useQuery({
+      queryKey: key,
+      queryFn: () => api<CycleView>(base),
+      enabled: Boolean(orgId && brandId),
+    }),
+    rewrite: useMutation({
+      mutationFn: () => api<CycleView>(`${base}/ideas/rewrite`, { method: 'POST' }),
+      onSuccess: save,
+    }),
+    approveIdeas: useMutation({
+      mutationFn: (ideaIds: string[]) =>
+        api<CycleView>(`${base}/ideas/approve`, { method: 'POST', body: { ideaIds } }),
+      onSuccess: save,
+    }),
+    edit: useMutation({
+      mutationFn: ({ id, caption }: { id: string; caption: string }) =>
+        api<ContentPost>(`${base}/content/${id}`, { method: 'PATCH', body: { caption } }),
+      onSuccess: (post) => {
+        client.setQueryData<CycleView>(key, (cycle) =>
+          cycle
+            ? { ...cycle, content: cycle.content.map((p) => (p.id === post.id ? post : p)) }
+            : cycle,
+        );
+      },
+    }),
+    approveDrafts: useMutation({
+      mutationFn: () => api<CycleView>(`${base}/drafts/approve`, { method: 'POST' }),
+      onSuccess: save,
+    }),
+  };
+}
+
+export function useCalendar(orgId: string, brandId: string, from: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['orgs', orgId, 'brands', brandId, 'calendar', from] as const,
+    queryFn: () =>
+      api<{ from: string; weeks: number; posts: ContentPost[] }>(
+        `/orgs/${orgId}/brands/${brandId}/calendar${from ? `?from=${from}` : ''}`,
+      ),
+    enabled: Boolean(orgId && brandId),
+  });
+}
+
+export type Decision =
+  | { kind: 'plan_to_write' | 'plan_to_approve'; brandId: string; brandName: string; month: string }
+  | {
+      kind: 'ideas_to_approve' | 'drafts_to_approve';
+      brandId: string;
+      brandName: string;
+      cycleId: string;
+      weekStart: string;
+    };
+
+export function useToday(orgId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['orgs', orgId, 'today'] as const,
+    queryFn: () =>
+      api<{ month: string; decisions: Decision[]; posts: (ContentPost & { brandName: string })[] }>(
+        `/orgs/${orgId}/today`,
+      ),
+    enabled: Boolean(orgId),
+  });
 }

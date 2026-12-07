@@ -294,9 +294,9 @@ export function StrategyPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display min-w-0 flex-1 text-2xl font-semibold">
+        <h2 className="font-display min-w-0 flex-1 text-2xl font-semibold">
           {t('strategy.title', { month: monthName(month, i18n.language) })}
-        </h1>
+        </h2>
         {plan ? (
           <>
             <Badge tone={plan.status === 'approved' ? 'success' : 'attention'}>

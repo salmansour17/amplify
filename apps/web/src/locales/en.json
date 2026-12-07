@@ -561,5 +561,112 @@
       "title": "The plan did not load",
       "body": "Check your connection, then reload the page."
     }
+  },
+  "cycles": {
+    "title": "Weekly cycles",
+    "intro": "Each cycle works from the approved monthly plan: ideas and the critic's review, your choice, drafts, your approval, then the calendar. Nothing is published without you.",
+    "start": "Start next week's cycle",
+    "starting": "The agents are writing ideas and the critic is reviewing them.",
+    "noPlan": "Approve a monthly plan first: cycles work from it.",
+    "toStrategy": "Open the strategy",
+    "failed": "That did not work. Try again in a moment.",
+    "empty": {
+      "title": "No cycles yet",
+      "body": "Start next week's cycle to get ideas from the plan."
+    },
+    "weekOf": "Week of {{date}}",
+    "back": "All cycles",
+    "demoSource": "Demo output",
+    "states": {
+      "awaiting_idea_approval": "Ideas to approve",
+      "awaiting_draft_approval": "Drafts to approve",
+      "scheduled": "Scheduled"
+    },
+    "steps": {
+      "label": "Steps of the cycle",
+      "awaiting_idea_approval": "1. Ideas",
+      "awaiting_draft_approval": "2. Drafts",
+      "scheduled": "3. Scheduled"
+    },
+    "formats": {
+      "carousel": "Carousel",
+      "reel": "Reel",
+      "static": "Image post",
+      "text": "Text post"
+    },
+    "ideas": {
+      "title": "Choose the ideas",
+      "intro": "The critic's picks are ticked. Choose the ones to turn into drafts.",
+      "choose": "Choose: {{title}}",
+      "recommended": "Critic's pick",
+      "score": "Score {{score}} of 5",
+      "strengths": "Strengths:",
+      "risks": "Risks:",
+      "approve": "Approve {{count}} ideas and write drafts",
+      "rewrite": "Ask for new ideas",
+      "rewriting": "Writing new ideas."
+    },
+    "drafts": {
+      "title": "Review the drafts",
+      "intro": "Every draft passed the guardrails before you see it; anything flagged is shown on the draft.",
+      "writing": "Production is writing the drafts.",
+      "caption": "Caption",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit caption",
+      "slides": "Slides",
+      "dataRequests": "Needs a fact from you",
+      "approve": "Approve {{count}} drafts and schedule them"
+    },
+    "scheduled": {
+      "title": "On the calendar",
+      "intro": "Approved and spread across the week.",
+      "toCalendar": "Open the calendar"
+    },
+    "findings": {
+      "banned_phrase": "Uses a banned phrase:",
+      "hashtag_limit": "Too many hashtags:",
+      "unbacked_number": "A number no checked fact supports:",
+      "platform_limit": "Longer than the platform allows:"
+    },
+    "loadFailed": {
+      "title": "The cycle did not load",
+      "body": "Check your connection, then reload the page."
+    }
+  },
+  "calendar": {
+    "earlier": "Earlier",
+    "later": "Later",
+    "range": "{{from}} to {{to}}",
+    "open": "Open",
+    "toCycles": "Open the cycles",
+    "empty": {
+      "title": "Nothing scheduled in these weeks",
+      "body": "Posts appear here once their drafts are approved in a cycle."
+    },
+    "loadFailed": {
+      "title": "The calendar did not load",
+      "body": "Check your connection, then reload the page."
+    }
+  },
+  "today": {
+    "decisions": {
+      "title": "Waiting for you: {{count}}",
+      "none": "Nothing waits for you right now.",
+      "open": "Open",
+      "plan_to_write": "Next month's plan is not written yet",
+      "plan_to_approve": "Next month's plan is ready to approve",
+      "ideas_to_approve": "This week's ideas are ready to choose",
+      "drafts_to_approve": "This week's drafts are ready to approve"
+    },
+    "posts": {
+      "title": "Posts in the next seven days",
+      "none": "No posts in the next seven days",
+      "noneBody": "Approve a cycle's drafts and they appear here."
+    },
+    "loadFailed": {
+      "title": "Today did not load",
+      "body": "Check your connection, then reload the page."
+    }
   }
 }

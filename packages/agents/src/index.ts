@@ -31,3 +31,20 @@ export {
   strategistCall,
 } from './strategist.js';
 export { checkPlan } from './guardrails/plan.js';
+// The weekly cycle's agents (demo scope): ideation, critic and production, each with a Claude
+// call and a prepared demo writer (ADR 18), and the draft guardrails.
+export {
+  CRITIC_PROMPT_VERSION,
+  CriticReviewSchema,
+  DraftSchema,
+  IDEATION_PROMPT_VERSION,
+  IdeaSchema,
+  PRODUCTION_PROMPT_VERSION,
+  criticCall,
+  demoCritique,
+  demoDrafts,
+  demoIdeas,
+  ideationCall,
+  productionCall,
+} from './cycle.js';
+export { checkDraft } from './guardrails/draft.js';
