@@ -8,7 +8,7 @@ Staging runs on free plans (ADR 14):
 | Web app | Cloudflare Pages, `<name>.pages.dev` | Terraform creates the project; `wrangler` uploads the build |
 | API and worker | Fly.io, Frankfurt (`fra`), one small machine each | `flyctl` with `infra/fly/api.toml` and `infra/fly/worker.toml` |
 
-Every command below runs in PowerShell from the repository root unless it says otherwise. Secrets go into environment variables or the hosts' secret stores, never into a file in the repo. Task P0-20 will run the deploy part from CI.
+Every command below runs in PowerShell from the repository root unless it says otherwise. Secrets go into environment variables or the hosts' secret stores, never into a file in the repo. Once staging exists, CI deploys every merge to main and a preview of the web app for every pull request (section 7, P0-20).
 
 ## 1. Accounts and tools (once)
 
@@ -87,7 +87,7 @@ $tf = 'infra/terraform/staging'
 ```
 
 ```powershell
-fly secrets set --app amplify-staging-api --stage "DATABASE_URL=$(terraform -chdir=$tf output -raw database_url)" "SUPABASE_URL=$(terraform -chdir=$tf output -raw supabase_url)" "APP_URL=$(terraform -chdir=$tf output -raw web_url)"
+fly secrets set --app amplify-staging-api --stage "DATABASE_URL=$(terraform -chdir=$tf output -raw database_url)" "SUPABASE_URL=$(terraform -chdir=$tf output -raw supabase_url)" "APP_URL=$(terraform -chdir=$tf output -raw web_url)" "APP_PREVIEW_HOST=$(terraform -chdir=$tf output -raw preview_host)"
 ```
 
 ```powershell
@@ -141,6 +141,71 @@ npx wrangler pages deploy apps/web/dist --project-name amplify-staging --branch 
 3. `fly logs --app amplify-staging-api` shows no errors.
 
 Invitation emails are not sent on staging yet: no email provider is chosen, and outside development the API does not write them to its log. The answer to an invitation request carries the link, so it can be passed on by hand.
+
+## 7. Deploy from CI (P0-20)
+
+After the first deploy works by hand, let GitHub do the rest. Two workflows:
+
+- **Deploy staging** (`.github/workflows/deploy-staging.yml`): after CI passes on main, it migrates the staging database, deploys the worker and the API, uploads the web app, then waits until the API reports the merged commit and the web app loads.
+- **Preview** (`.github/workflows/preview.yml`): for each pull request from this repository, it builds the web app and uploads it to `pr-<number>.<pages host>`, talking to the staging API. The address is in the run's summary. Pull requests from forks get no preview.
+
+Both are skipped until the variable `STAGING_ENABLED` is `true`.
+
+1. **Fly.io deploy token:**
+
+   ```powershell
+   fly tokens create org --name github-deploy --expiry 2160h
+   ```
+
+   It lasts 90 days; make a new one before then.
+2. **GitHub, Settings, Secrets and variables, Actions.** Secrets (Fly.io token from step 1, the Cloudflare API token from section 1, and the database URL):
+
+   ```powershell
+   gh secret set FLY_API_TOKEN
+   ```
+
+   ```powershell
+   gh secret set CLOUDFLARE_API_TOKEN
+   ```
+
+   ```powershell
+   terraform -chdir=$tf output -raw database_url | gh secret set STAGING_DATABASE_URL
+   ```
+
+   Variables (`gh variable set` asks for nothing secret):
+
+   ```powershell
+   gh variable set CLOUDFLARE_ACCOUNT_ID --body (Read-Host "Cloudflare Account ID")
+   ```
+
+   ```powershell
+   gh variable set STAGING_WEB_URL --body (terraform -chdir=$tf output -raw web_url)
+   ```
+
+   ```powershell
+   gh variable set VITE_API_URL --body (terraform -chdir=$tf output -raw api_url)
+   ```
+
+   ```powershell
+   gh variable set VITE_SUPABASE_URL --body (terraform -chdir=$tf output -raw supabase_url)
+   ```
+
+   ```powershell
+   gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body (terraform -chdir=$tf output -raw supabase_publishable_key)
+   ```
+
+   ```powershell
+   gh variable set STAGING_ENABLED --body true
+   ```
+
+3. Merge a pull request, or rerun the last **CI** run on main, and watch **Deploy staging** finish green.
+
+Things to know:
+
+- Migrations run before the new API starts, so for a minute the old API meets the new schema. Write migrations that the running code survives: add columns and tables first, remove them in a later merge.
+- Previews share staging's API and database. A pull request that changes the API or a migration shows up in its preview only after it merges.
+- Anyone who can push a branch here can run code in a preview job that holds the Cloudflare token, which can only edit Pages projects. Keep write access to the repository to the team.
+- The Pages project name `amplify-staging` is written in both workflows. If `name` in `terraform.tfvars` differs, change it there too.
 
 ## Taking it down
 

@@ -3,6 +3,11 @@ output "web_url" {
   value       = local.web_url
 }
 
+output "preview_host" {
+  description = "Pull request previews are subdomains of this host. Set as APP_PREVIEW_HOST on the API."
+  value       = cloudflare_pages_project.web.subdomain
+}
+
 output "api_url" {
   description = "The API on Fly.io. Set as VITE_API_URL when building the web app."
   value       = local.api_url

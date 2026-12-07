@@ -1,0 +1,100 @@
+# Staging on merge (P0-20). When CI passes on main, this migrates the staging database and
+# deploys the worker, the API and the web app, then checks that the merged commit is live.
+#
+# It runs only from main's own code (workflow_run always uses the default branch's file), and
+# only once staging exists: set the repository variable STAGING_ENABLED to "true" after following
+# docs/STAGING.md. Until then the job is skipped and CI stays green.
+#
+# Repository secrets: FLY_API_TOKEN, CLOUDFLARE_API_TOKEN, STAGING_DATABASE_URL.
+# Repository variables: STAGING_ENABLED, CLOUDFLARE_ACCOUNT_ID, STAGING_WEB_URL, VITE_API_URL,
+# VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (public by design).
+name: Deploy staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One deploy at a time, and never cancel one halfway: a newer merge waits for it.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy staging
+    if: >-
+      vars.STAGING_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # The commit CI passed, not whatever main points at now.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Migrations go first and must stay backwards compatible: the running API meets the new
+      # schema for a minute before its own deploy finishes.
+      - name: Migrate the staging database
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: npm run db:migrate
+
+      - name: The staging database can run the app
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: npm run db:check
+
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # v1.5
+        with:
+          version: 0.5.27
+
+      - name: Deploy the worker
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --config infra/fly/worker.toml --remote-only --ha=false --env "GIT_SHA=$SHA"
+
+      - name: Deploy the API
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --config infra/fly/api.toml --remote-only --ha=false --env "GIT_SHA=$SHA"
+
+      - name: Build the web app
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build -w @amplify/web
+
+      - name: Deploy the web app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx --yes wrangler@4.171.0 pages deploy apps/web/dist
+          --project-name amplify-staging --branch main --commit-hash "$SHA"
+
+      # Done when a merge is live on staging: the API answers with this commit and the web app loads.
+      - name: The merge is live
+        env:
+          API_URL: ${{ vars.VITE_API_URL }}
+          WEB_URL: ${{ vars.STAGING_WEB_URL }}
+        run: node scripts/check-live.mjs

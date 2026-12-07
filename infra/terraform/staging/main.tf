@@ -35,13 +35,14 @@ resource "supabase_project" "staging" {
 }
 
 # Sign-in sends people back to the web app, to any page on it (so invitation links survive
-# sign-in), and email sign-ups confirm their address first.
+# sign-in), or to a pull request preview of it (P0-20), and email sign-ups confirm their address
+# first.
 resource "supabase_settings" "staging" {
   project_ref = supabase_project.staging.id
 
   auth = jsonencode({
     site_url               = local.web_url
-    uri_allow_list         = "${local.web_url}/**"
+    uri_allow_list         = "${local.web_url}/**,https://*.${cloudflare_pages_project.web.subdomain}/**"
     mailer_autoconfirm     = false
     external_email_enabled = true
   })
