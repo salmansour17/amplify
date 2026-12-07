@@ -61,6 +61,7 @@ model User {
   plansApproved   StrategyPlan[] @relation("PlanApprover")
   cyclesStarted   Cycle[]
   contentApproved ContentItem[]  @relation("ContentApprover")
+  contentPosted   ContentItem[]  @relation("ContentPoster")
 
   @@map("users")
 }
@@ -490,6 +491,8 @@ enum ContentFormat {
 enum ContentStatus {
   draft
   approved
+  /// Posted by a person on the platform (assisted publishing, P3-04).
+  posted
 }
 
 /// A post: a draft from production, approved at the second gate and given a time on the
@@ -512,6 +515,10 @@ model ContentItem {
   scheduledFor DateTime?     @map("scheduled_for") @db.Timestamptz(3)
   approvedBy   String?       @map("approved_by") @db.Uuid
   approvedAt   DateTime?     @map("approved_at") @db.Timestamptz(3)
+  postedBy     String?       @map("posted_by") @db.Uuid
+  postedAt     DateTime?     @map("posted_at") @db.Timestamptz(3)
+  /// The live post's address, when the person gave it.
+  postUrl      String?       @map("post_url")
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   org          Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
@@ -519,6 +526,7 @@ model ContentItem {
   cycle        Cycle         @relation(fields: [cycleId, orgId], references: [id, orgId], onDelete: Cascade)
   idea         CycleIdea     @relation(fields: [ideaId, orgId], references: [id, orgId], onDelete: Cascade)
   approver     User?         @relation("ContentApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+  poster       User?         @relation("ContentPoster", fields: [postedBy], references: [id], onDelete: SetNull)
 
   @@index([orgId, brandId, scheduledFor])
   @@index([orgId, cycleId])

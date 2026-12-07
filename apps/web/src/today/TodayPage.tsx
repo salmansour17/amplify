@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Decision } from '../api/queries.ts';
 import { useToday } from '../api/queries.ts';
 import { formatDay, formatTime } from '../workspace/NeedsBrand.tsx';
+import { PostActions } from '../publishing/PostActions.tsx';
 import { useWorkspace } from '../workspace/Workspace.tsx';
 
 /** Today (P4-01, demo scope): what waits on a person across the brands, and the coming posts. */
@@ -99,6 +100,9 @@ export function TodayPage() {
                 <p dir="auto" className="min-w-0 flex-1 truncate text-sm">
                   {post.caption.split('\n')[0]}
                 </p>
+                <div className="basis-full">
+                  <PostActions orgId={organization.id} post={post} role={organization.role} />
+                </div>
               </li>
             ))}
           </ul>

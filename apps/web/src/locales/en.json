@@ -668,5 +668,14 @@
       "title": "Today did not load",
       "body": "Check your connection, then reload the page."
     }
+  },
+  "publishing": {
+    "copy": "Copy caption",
+    "copied": "Caption and hashtags copied. Paste them on the platform.",
+    "copyFailed": "The caption could not be copied. Select it and copy it by hand.",
+    "markPosted": "Mark as posted",
+    "markFailed": "The post could not be marked as posted. Try again.",
+    "posted": "Posted",
+    "postedOn": "Posted {{date}}"
   }
 }
