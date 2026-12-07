@@ -48,6 +48,16 @@ export const STEP_CONFIG: Record<AgentStep, StepConfig> = {
 export const FALLBACKS = 'default';
 export const BETAS = ['server-side-fallback-2026-07-01'] as const;
 
+/**
+ * The web fetch server tool (dynamic filtering variant), for steps that read a page the owner gave.
+ * It fetches only addresses already in the conversation. A few pages are enough to read a site.
+ */
+export const WEB_FETCH_TOOL = {
+  type: 'web_fetch_20260209',
+  name: 'web_fetch',
+  max_uses: 5,
+} as const;
+
 /** Retries for rate limits, overload and connection errors, done by the SDK with backoff. */
 export const MAX_RETRIES = 3;
 

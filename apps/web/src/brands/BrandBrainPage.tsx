@@ -19,6 +19,7 @@ import { useWorkspace } from '../workspace/Workspace.tsx';
 import { AudiencesSection } from './AudiencesSection.tsx';
 import { AgentViewSection, BrandKitSection } from './BrandKitSection.tsx';
 import { ReviewSection } from './ReviewSection.tsx';
+import { WebsiteSection } from './WebsiteSection.tsx';
 
 const TONES: Record<FactStatus, BadgeTone> = {
   verified: 'success',
@@ -338,6 +339,7 @@ export function BrandBrainPage() {
         <TabsTrigger value="audiences">{t('brain.tabs.audiences')}</TabsTrigger>
         <TabsTrigger value="kit">{t('brain.tabs.kit')}</TabsTrigger>
         <TabsTrigger value="agents">{t('brain.tabs.agents')}</TabsTrigger>
+        {canEdit ? <TabsTrigger value="website">{t('brain.tabs.website')}</TabsTrigger> : null}
       </TabsList>
       <TabsContent value="review">
         <ReviewSection
@@ -359,6 +361,11 @@ export function BrandBrainPage() {
       <TabsContent value="agents">
         <AgentViewSection orgId={organization.id} brandId={brand.id} />
       </TabsContent>
+      {canEdit ? (
+        <TabsContent value="website">
+          <WebsiteSection orgId={organization.id} brandId={brand.id} />
+        </TabsContent>
+      ) : null}
     </Tabs>
   );
 }

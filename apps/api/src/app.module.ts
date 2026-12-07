@@ -24,6 +24,8 @@ import { ContentController } from './cycles/content.controller.js';
 import { CYCLE_AGENTS, cycleAgentsFor } from './cycles/cycle-agents.js';
 import { CyclesController } from './cycles/cycles.controller.js';
 import { PlansController } from './strategy/plans.controller.js';
+import { OnboardingController } from './onboarding/onboarding.controller.js';
+import { SITE_READER, siteReaderFor } from './onboarding/reader.js';
 import { ApprovalsController } from './today/approvals.controller.js';
 import { TodayController } from './today/today.controller.js';
 import { STRATEGIST, strategistFor } from './strategy/strategist.js';
@@ -48,6 +50,7 @@ import { TenancyModule } from './tenancy/index.js';
     CalendarController,
     ContentController,
     ChatController,
+    OnboardingController,
     TodayController,
     ApprovalsController,
   ],
@@ -56,6 +59,7 @@ import { TenancyModule } from './tenancy/index.js';
     { provide: STRATEGIST, useFactory: () => strategistFor() },
     { provide: CYCLE_AGENTS, useFactory: () => cycleAgentsFor() },
     { provide: COFOUNDER, useFactory: () => cofounderFor() },
+    { provide: SITE_READER, useFactory: () => siteReaderFor() },
   ],
 })
 export class AppModule {}

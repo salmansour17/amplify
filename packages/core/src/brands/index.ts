@@ -41,4 +41,5 @@ export {
 export type { AudienceView } from './audiences.js';
 export { BrandKitInput, brandContext, brandContextText, getBrandKit, saveBrandKit } from './kit.js';
 export { BRAIN_SECTIONS, BrainSectionInput, brainReview, confirmSection } from './review.js';
+export { OnboardingAcceptInput, OnboardingReadInput, acceptOnboarding } from './onboarding.js';
 export type { BrainReviewView, SectionReview, SectionStatus } from './review.js';
