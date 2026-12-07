@@ -18,6 +18,7 @@ import { MeController } from './me/me.controller.js';
 import { InvitationsController } from './orgs/invitations.controller.js';
 import { OrgsController } from './orgs/orgs.controller.js';
 import { CalendarController } from './cycles/calendar.controller.js';
+import { ContentController } from './cycles/content.controller.js';
 import { CYCLE_AGENTS, cycleAgentsFor } from './cycles/cycle-agents.js';
 import { CyclesController } from './cycles/cycles.controller.js';
 import { PlansController } from './strategy/plans.controller.js';
@@ -42,6 +43,7 @@ import { TenancyModule } from './tenancy/index.js';
     PlansController,
     CyclesController,
     CalendarController,
+    ContentController,
     TodayController,
   ],
   providers: [

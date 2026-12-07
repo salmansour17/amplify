@@ -39,6 +39,7 @@ export const AUDIT_ACTIONS = [
   'cycle.ideas_approved',
   'cycle.drafts_approved',
   'content.edited',
+  'content.posted',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

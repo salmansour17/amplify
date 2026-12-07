@@ -379,8 +379,10 @@ export interface ContentPost {
   slides: string[];
   dataRequests: string[];
   findings: DraftFinding[];
-  status: 'draft' | 'approved';
+  status: 'draft' | 'approved' | 'posted';
   scheduledFor: string | null;
+  postedAt?: string | null;
+  postUrl?: string | null;
 }
 
 export interface CycleSummary {
@@ -470,6 +472,23 @@ export function useCalendar(orgId: string, brandId: string, from: string) {
         `/orgs/${orgId}/brands/${brandId}/calendar${from ? `?from=${from}` : ''}`,
       ),
     enabled: Boolean(orgId && brandId),
+  });
+}
+
+/** Assisted publishing (P3-04): marks an approved post as posted by hand. */
+export function useMarkPosted(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (contentId: string) =>
+      api<ContentPost>(`/orgs/${orgId}/brands/${brandId}/content/${contentId}/posted`, {
+        method: 'POST',
+        body: {},
+      }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['orgs', orgId, 'brands', brandId, 'calendar'] });
+      void client.invalidateQueries({ queryKey: ['orgs', orgId, 'today'] });
+    },
   });
 }
 

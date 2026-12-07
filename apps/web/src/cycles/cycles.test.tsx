@@ -203,6 +203,39 @@ describe('calendar and Today', () => {
     expect(screen.getByText('Caption 1')).toBeDefined();
   });
 
+  it('copies a post and marks it as posted (P3-04)', async () => {
+    const user = userEvent.setup();
+    let posted = false;
+    const calls = agencyOwnerApi({
+      [`GET ${base}/calendar`]: () => ({
+        status: 200,
+        body: {
+          from: '2026-12-13',
+          weeks: 4,
+          posts: [
+            post(1, {
+              status: posted ? 'posted' : 'approved',
+              scheduledFor: '2026-12-14T15:00:00Z',
+              postedAt: posted ? '2026-12-14T16:00:00Z' : null,
+            }),
+          ],
+        },
+      }),
+      [`POST ${base}/content/${post(1).id}/posted`]: () => {
+        posted = true;
+        return { status: 200, body: post(1, { status: 'posted' }) };
+      },
+    });
+    await renderAt('/calendar');
+    await user.click(await screen.findByRole('button', { name: 'Copy caption' }));
+    expect(await navigator.clipboard.readText()).toBe(
+      ['Caption 1', '', 'More text', '', '#cafe'].join('\n'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Mark as posted' }));
+    expect(await screen.findByText('Posted December 14')).toBeDefined();
+    expect(calls.some((call) => call.method === 'POST')).toBe(true);
+  });
+
   it('shows the decisions waiting and opens one', async () => {
     const user = userEvent.setup();
     agencyOwnerApi({

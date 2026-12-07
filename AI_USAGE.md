@@ -50,6 +50,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 38 | 2026-12-07 | Weekly cycle with two gates, calendar and Today (demo scope) | Approved |
 | 39 | 2026-12-07 | Merging the demo batch, recording entries 36 to 38, planning the next batch | Pending |
 | 40 | 2026-12-07 | Live Claude for tonight's demo, with a fallback and a check run | Pending |
+| 41 | 2026-12-07 | P3-04 assisted publishing: copy a post and mark it as posted (demo scope) | Pending |
 
 ---
 
@@ -331,5 +332,12 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "i wanna use 15 dollars max i wanna practice once the demo and then do the actual demo today @6:30", then the founder chose "Real Claude, safe fallback", then "Key is in .env"
 - **What the AI did:** Proposed no new features before the 18:30 demo and asked whether the demo should run on real Claude or the free prepared output; the founder chose real Claude with a fallback. On branch `demo-live-claude`: live calls now fall back to the prepared output when a call fails, is refused, gives output that does not fit, skips an idea or passes a 150 second deadline, labelled as demo output; each call logs its tokens, cost and time (ADR 18 addendum). Added 5 API tests for the fallback. Checked the key with a free model lookup without printing it. Docker Desktop did not start, so the AI ran the demo database on a Prisma dev server (`amplify-demo`) and pointed the preview launcher at it. Ran the whole loop once on the demo café: the plan, ideas and critic were good, but every draft had guardrail findings, since Claude wrote "10 at night" where the checked fact says 22:00 and numbered carousel slides. Changed the prompt, not the guardrail (`ideation@2`, `critic@2`, `production@2`), and ran the loop again: no findings. The two runs cost about $0.50 in all (each step 20 to 40 seconds). Wrote a rehearsal script in `docs/DEMO.md`. Not done: no eval suite run, since none exists yet (P2-07).
+- **Decision:** **Pending**
+
+## 41. P3-04: assisted publishing (demo scope)
+
+- **Date:** 2026-12-07
+- **Task given:** "build them now autonomously pls", after the AI listed the missing features and proposed this batch: assisted publishing, the approvals inbox, the co-founder chat, onboarding from a website, and a recap preview if time allows
+- **What the AI did:** Worked in a separate worktree, one branch per feature, stacked, nothing merged. On branch `p3-04-assisted-publishing`: approved posts on the calendar and on Today get **Copy caption** (caption and hashtags to the clipboard) and **Mark as posted**, with an optional link to the live post; a posted post shows a Posted badge. New content status `posted` with who posted it and when (migration `20261207190000_assisted_publishing`), the endpoint `POST .../content/:contentId/posted` for editors and up, an audit event `content.posted`, and API and web tests. Real posting to Instagram or Facebook is not built: it needs the founder's Meta accounts and app review.
 - **Decision:** **Pending**
 

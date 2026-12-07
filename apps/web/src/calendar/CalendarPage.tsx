@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ContentPost } from '../api/queries.ts';
 import { useCalendar } from '../api/queries.ts';
+import type { Role } from '../api/queries.ts';
+import { PostActions } from '../publishing/PostActions.tsx';
 import { NeedsBrand, formatDay, formatTime } from '../workspace/NeedsBrand.tsx';
 
 const shift = (from: string, days: number) => {
@@ -12,7 +14,7 @@ const shift = (from: string, days: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-function Calendar({ orgId, brandId }: { orgId: string; brandId: string }) {
+function Calendar({ orgId, brandId, role }: { orgId: string; brandId: string; role: Role }) {
   const { t, i18n } = useTranslation();
   const [from, setFrom] = useState('');
   const calendar = useCalendar(orgId, brandId, from);
@@ -100,6 +102,9 @@ function Calendar({ orgId, brandId }: { orgId: string; brandId: string }) {
                     >
                       {t('calendar.open')}
                     </Link>
+                    <div className="basis-full">
+                      <PostActions orgId={orgId} post={post} role={role} />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -116,7 +121,9 @@ export function CalendarPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <NeedsBrand>
-        {({ organization, brand }) => <Calendar orgId={organization.id} brandId={brand.id} />}
+        {({ organization, brand }) => (
+          <Calendar orgId={organization.id} brandId={brand.id} role={organization.role} />
+        )}
       </NeedsBrand>
     </div>
   );

@@ -147,6 +147,27 @@ describe.skipIf(!url)('weekly cycles', () => {
     expect((calendar.body as { posts: unknown[] }).posts).toHaveLength(3);
     expect((await call(reviewer, 'GET', brand('/calendar?from=nope'))).status).toBe(400);
 
+    // Assisted publishing: a person posts it and marks it as posted.
+    const post = scheduled.content[0]?.id ?? '';
+    expect((await call(reviewer, 'POST', brand(`/content/${post}/posted`))).status).toBe(403);
+    expect(
+      (await call(editor, 'POST', brand(`/content/${post}/posted`), { url: 'not a url' })).status,
+    ).toBe(400);
+    const posted = await call(editor, 'POST', brand(`/content/${post}/posted`), {
+      url: 'https://www.instagram.com/p/example',
+    });
+    expect(posted.body).toMatchObject({
+      status: 'posted',
+      postUrl: 'https://www.instagram.com/p/example',
+    });
+    expect((await call(editor, 'POST', brand(`/content/${post}/posted`))).body).toMatchObject({
+      code: 'content_posted',
+    });
+    const after = await call(reviewer, 'GET', brand(`/calendar?from=${cycle.weekStart}`));
+    expect(
+      (after.body as { posts: { status: string }[] }).posts.map((item) => item.status).sort(),
+    ).toEqual(['approved', 'approved', 'posted']);
+
     const events = await db.auditEvent.findMany({
       where: { orgId: org, targetId: cycle.id },
       orderBy: { createdAt: 'asc' },

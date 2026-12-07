@@ -21,9 +21,11 @@ export interface ContentView {
   slides: string[];
   dataRequests: string[];
   findings: DraftFinding[];
-  status: 'draft' | 'approved';
+  status: 'draft' | 'approved' | 'posted';
   scheduledFor: Date | null;
   approvedAt: Date | null;
+  postedAt: Date | null;
+  postUrl: string | null;
 }
 
 export const view = (row: ContentItem): ContentView => ({
@@ -41,6 +43,8 @@ export const view = (row: ContentItem): ContentView => ({
   status: row.status,
   scheduledFor: row.scheduledFor,
   approvedAt: row.approvedAt,
+  postedAt: row.postedAt,
+  postUrl: row.postUrl,
 });
 
 const asDraft = (row: ContentItem): Draft => ({
@@ -177,11 +181,56 @@ export async function listScheduled(
   const rows = await tx.contentItem.findMany({
     where: {
       orgId,
-      status: 'approved',
+      status: { in: ['approved', 'posted'] },
       scheduledFor: { gte: range.from, lt: range.to },
       ...(range.brandId ? { brandId: range.brandId } : {}),
     },
     orderBy: { scheduledFor: 'asc' },
   });
   return rows.map(view);
+}
+
+export const MarkPostedInput = z.strictObject({
+  url: z
+    .url({ protocol: /^https$/ })
+    .max(2000)
+    .optional(),
+});
+export type MarkPostedInput = z.infer<typeof MarkPostedInput>;
+
+/**
+ * Assisted publishing (P3-04): a person posted an approved post on the platform themselves and
+ * marks it as posted, with its address when they have it.
+ */
+export async function markPosted(
+  tx: TenantTx,
+  orgId: string,
+  userId: string,
+  brandId: string,
+  itemId: string,
+  input: MarkPostedInput,
+): Promise<ContentView> {
+  const row = isUuid(itemId)
+    ? await tx.contentItem.findFirst({ where: { id: itemId, orgId, brandId } })
+    : null;
+  if (!row) throw new DomainError('not_found', 'content_not_found', 'No such post');
+  if (row.status !== 'approved') {
+    throw new DomainError(
+      'conflict',
+      row.status === 'posted' ? 'content_posted' : 'content_not_approved',
+      row.status === 'posted' ? 'This post is already marked as posted' : 'Approve the post first',
+    );
+  }
+  const updated = await tx.contentItem.update({
+    where: { id: row.id },
+    data: { status: 'posted', postedBy: userId, postedAt: new Date(), postUrl: input.url ?? null },
+  });
+  await recordAudit(tx, {
+    orgId,
+    actor: { type: 'user', id: userId },
+    action: 'content.posted',
+    target: { type: 'content_item', id: row.id },
+    metadata: { platform: row.platform, url: input.url ?? null },
+  });
+  return view(updated);
 }
