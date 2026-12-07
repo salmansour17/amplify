@@ -45,6 +45,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 33 | 2026-12-07 | P1-05 Claude client wrapper | Approved |
 | 34 | 2026-12-07 | P1-08 brand brain review and completeness score | Approved |
 | 35 | 2026-12-07 | Recording the decisions on entries 26 to 34 | Approved |
+| 36 | 2026-12-07 | Demo sign-in for local demos | Pending |
 
 ---
 
@@ -292,3 +293,11 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Task given:** "Go through them", then "Commit, push, open PR"
 - **What the AI did:** On branch `ai-usage-decisions`, asked the founder for a decision on each overnight entry (26 to 34) and recorded each answer as given: all Approved, each with the pull request it was merged in. Marked ADR 15 (logs, Sentry and OpenTelemetry) and ADR 16 (the Claude client) as Accepted, since the founder approved the entries that proposed them. Entry 6 is still Pending; it was not part of this list. Then committed, pushed and opened a pull request.
 - **Decision:** **Approved.** Given on 2026-12-07. Kept as merged in pull request 29.
+
+## 36. Demo sign-in for local demos
+
+- **Date:** 2026-12-07
+- **Task given:** "start the next batch auronomouslky but remember this is for a demo not a full ship so build accordingly"
+- **What the AI did:** Chose the batch for a demo of the core loop: demo sign-in, the monthly plan, a thin weekly cycle with both approval gates, then a thin calendar and Today screen. On branch `demo-sign-in`, since no Supabase project is set up and the demo users could not sign in, added a demo sign-in (ADR 17, Proposed): with `DEMO_SIGN_IN` and `VITE_DEMO_SIGN_IN` set to true and Supabase left empty, the sign-in page offers one button per seeded demo user, and the API accepts only seeded `.example` users that already exist. It is off in production and whenever Supabase is configured, and changes no role or tenant check. Added 3 API tests and 4 web tests. Updated `.env.example` and the README. Not checked: the app was not opened in a browser yet; that is planned once the batch has screens to show.
+- **Decision:** **Pending**
+

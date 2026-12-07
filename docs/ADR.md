@@ -190,3 +190,16 @@ Decision: every agent calls Claude through `ClaudeClient.run` in `packages/agent
 Rejected: **calling the HTTP API directly**, which would rebuild what the SDK does (retries, streaming, types). **A fallback model list in the config**, which needs upkeep as models change; "default" lets the API route by category. **Message Batches for now**: no step runs unattended yet; the overnight research refresh can move to batches later.
 
 Consequences: an agent step is a prompt, a schema and one `run` call, and every run can be written as an `agent_run` row. Cost is an estimate from list prices, not an invoice. Fallback runs on another model, which can be billed at its own rates; the usage record shows when it happened. Changing a model, an effort level or a prompt still needs an eval run; no eval suite exists yet.
+
+## 17. Demo sign-in for local demos
+
+Date: 2026-12-07 · Status: Proposed by the AI for the founder to confirm (the founder asked for the next batch to be built "for a demo not a full ship")
+
+Context: sign-in needs a Supabase project, and none is set up for local runs, so the seeded demo users cannot sign in and nobody can show the app. A demo needs to open on the seeded agency in one click.
+
+Decision: a demo sign-in that only exists outside production. **API:** when `DEMO_SIGN_IN` is `true`, `NODE_ENV` is not `production` and `SUPABASE_URL` is empty, a `DemoAuthenticator` takes the place of Supabase: a bearer token `demo:<email>` signs in the user with that email only if it ends in the reserved `.example` domain and the user is already in the database (the seed). It creates no users. In every other case the Supabase authenticator or no sign-in applies, as before. **Web:** when `VITE_DEMO_SIGN_IN` is `true` and no Supabase URL is set, the sign-in page offers one button per seeded demo user (agency owner, agency editor, client reviewer, business owner); the session is kept in the browser. Roles, row-level security and the tenant checks are unchanged: a demo user sees exactly what that member would see.
+
+Rejected: **a demo Supabase project**, which needs keys and an account for every person running the demo. **A shared secret password**, which is a credential to manage for no gain on a local machine.
+
+Consequences: anyone who can reach an API started with `DEMO_SIGN_IN=true` can act as the seeded users, so it must never be set on staging or production; both conditions in code (not production, no Supabase) stop it there even if it is set by mistake. Only `.example` users exist in the seed, so real accounts cannot be reached this way.
+
