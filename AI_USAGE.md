@@ -52,6 +52,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 40 | 2026-12-07 | Live Claude for tonight's demo, with a fallback and a check run | Pending |
 | 41 | 2026-12-07 | P3-04 assisted publishing: copy a post and mark it as posted (demo scope) | Pending |
 | 42 | 2026-12-07 | P3-02 approvals inbox (demo scope) | Pending |
+| 43 | 2026-12-07 | P4-02 co-founder chat (demo scope) | Pending |
 
 ---
 
@@ -347,5 +348,12 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "build them now autonomously pls" (the batch described in entry 41)
 - **What the AI did:** On branch `p3-02-approvals-inbox`, stacked on entry 41: the Approvals page, which was a placeholder, now lists everything waiting on a person across the workspace's brands: plans to approve, ideas to choose and drafts to approve, with how many items each holds and how many the guardrails flagged, each linking to its page; then the approved posts still to post, and the posts already posted. New endpoint `GET orgs/:orgId/approvals` for reviewers and up, with API and web tests in Arabic and English.
+- **Decision:** **Pending**
+
+## 43. P4-02: co-founder chat (demo scope)
+
+- **Date:** 2026-12-07
+- **Task given:** "build them now autonomously pls" (the batch described in entry 41)
+- **What the AI did:** On branch `p4-02-cofounder-chat`, stacked on entry 42: the **Message your co-founder** box at the bottom of every page now answers. Claude answers the latest question from the brand brain and the brand's own plan, last two cycles, posts and waiting decisions, in the language of the question, and links to the page that holds more. Each answer passes a guardrail before anyone sees it: the brand's banned phrases, and any number that is not in the facts or the workspace data. Without a key, or when a call fails or passes 60 seconds, a prepared answer counted from the data stands in, labelled Demo. Nothing is stored; the page keeps the conversation. New prompt `cofounder@2`, a `chat` step in the model config, and tests in the agents package, the API and the web app. Checked live: an Arabic question got a warm Jordanian answer with no findings, and an English question about followers got a plain "there are no analytics yet" instead of a made up number; the first check run caught Arabic digits for numbers the data writes in Western digits, so the prompt now asks for the same digits. About $0.03 in all.
 - **Decision:** **Pending**
 

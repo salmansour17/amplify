@@ -22,6 +22,7 @@ type Entry = { role: 'user'; content: string } | ({ role: 'assistant' } & ChatRe
 /**
  * The co-founder chat (P4-02, demo scope), always at the bottom of the app. Answers come from the
  * brand's own data and are checked by the guardrails; the conversation lives in this page only.
+ * The app shell keys it by brand, so switching brands starts a new conversation.
  */
 export function ChatLine({
   brand,
@@ -41,10 +42,7 @@ export function ChatLine({
   const end = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    setEntries([]);
-  }, [brandId]);
-  useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'nearest' });
+    end.current?.scrollIntoView({ block: 'nearest' });
   }, [entries, chat.isPending]);
 
   const send = (question: string) => {
