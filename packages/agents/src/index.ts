@@ -4,3 +4,22 @@ export { renderBrandContext } from './brand-context.js';
 export type { BrandContext, BrandContextAudience, BrandContextFact } from './brand-context.js';
 export { checkBrandRules, normalizeForMatching } from './guardrails/brand-rules.js';
 export type { BrandRuleFinding } from './guardrails/brand-rules.js';
+// Since P1-05: the one model config and the Claude client every agent calls through.
+export {
+  AGENT_STEPS,
+  BETAS,
+  DEFAULT_MODEL,
+  FALLBACKS,
+  MAX_RETRIES,
+  PRICES,
+  STEP_CONFIG,
+} from './models.js';
+export type { AgentStep, Effort, Price, StepConfig } from './models.js';
+export { ClaudeClient } from './client.js';
+export type {
+  AgentCall,
+  AgentResult,
+  ClaudeClientOptions,
+  RunStatus,
+  UsageRecord,
+} from './client.js';
