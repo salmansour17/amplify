@@ -15,7 +15,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 3 | 2026-12-04 | Product foundations: brand round 1, PRD, architecture, decisions, roadmap | Edited |
 | 4 | 2026-12-05 | Brand round 2, co-founder positioning, feature priorities, WhatsApp recap | Edited |
 | 5 | 2026-12-05 | Brand sign-off and this log | Approved |
-| 6 | 2026-12-05 | First commit and push to GitHub | Pending |
+| 6 | 2026-12-05 | First commit and push to GitHub | Approved |
 | 7 | 2026-12-05 | Decision records approved, Stripe for billing, P0-01 monorepo skeleton | Approved |
 | 8 | 2026-12-05 | P0-02 CI on GitHub Actions | Approved |
 | 9 | 2026-12-05 | P0-03 module boundary test | Approved |
@@ -44,7 +44,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 32 | 2026-12-07 | P1-04 brand kit and the brand context for agents | Approved |
 | 33 | 2026-12-07 | P1-05 Claude client wrapper | Approved |
 | 34 | 2026-12-07 | P1-08 brand brain review and completeness score | Approved |
-| 35 | 2026-12-07 | Recording the decisions on entries 26 to 34 | Pending |
+| 35 | 2026-12-07 | Recording the decisions on entries 26 to 34 | Approved |
 
 ---
 
@@ -88,7 +88,7 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-05
 - **Task given:** "Commit and push"
 - **What the AI did:** Recorded the decision for step 5, then committed the docs, brand files, prototype and this log as the first commit on `main` and pushed it to the GitHub repository.
-- **Decision:** **Pending.**
+- **Decision:** **Approved.** Given on 2026-12-07.
 
 ## 7. Decision records approved, Stripe for billing, P0-01 monorepo skeleton
 
@@ -291,4 +291,4 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "Go through them", then "Commit, push, open PR"
 - **What the AI did:** On branch `ai-usage-decisions`, asked the founder for a decision on each overnight entry (26 to 34) and recorded each answer as given: all Approved, each with the pull request it was merged in. Marked ADR 15 (logs, Sentry and OpenTelemetry) and ADR 16 (the Claude client) as Accepted, since the founder approved the entries that proposed them. Entry 6 is still Pending; it was not part of this list. Then committed, pushed and opened a pull request.
-- **Decision:** **Pending**
+- **Decision:** **Approved.** Given on 2026-12-07. Kept as merged in pull request 29.
