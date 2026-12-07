@@ -47,38 +47,41 @@ enum Locale {
 /// A person who can sign in. The id is the Supabase Auth user id, so it is never generated here.
 /// Not tenant-owned: one person can belong to several organisations through memberships.
 model User {
-  id          String        @id @db.Uuid
-  email       String        @unique
-  name        String?
-  locale      Locale        @default(ar)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  memberships Membership[]
-  invitations Invitation[]
-  facts       Fact[]
-  reviews     BrainReview[]
+  id            String         @id @db.Uuid
+  email         String         @unique
+  name          String?
+  locale        Locale         @default(ar)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships   Membership[]
+  invitations   Invitation[]
+  facts         Fact[]
+  reviews       BrainReview[]
+  plansMade     StrategyPlan[] @relation("PlanCreator")
+  plansApproved StrategyPlan[] @relation("PlanApprover")
 
   @@map("users")
 }
 
 /// A customer account: one business, or one agency with many client brands. The tenant.
 model Organization {
-  id          String            @id @default(uuid(7)) @db.Uuid
-  name        String
-  kind        OrganizationKind
-  locale      Locale            @default(ar)
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  memberships Membership[]
-  brands      Brand[]
-  auditEvents AuditEvent[]
-  invitations Invitation[]
-  autonomy    AutonomySetting[]
-  pauses      AutonomyPause[]
-  facts       Fact[]
-  audiences   Audience[]
-  brandKits   BrandKit[]
-  reviews     BrainReview[]
+  id            String            @id @default(uuid(7)) @db.Uuid
+  name          String
+  kind          OrganizationKind
+  locale        Locale            @default(ar)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships   Membership[]
+  brands        Brand[]
+  auditEvents   AuditEvent[]
+  invitations   Invitation[]
+  autonomy      AutonomySetting[]
+  pauses        AutonomyPause[]
+  facts         Fact[]
+  audiences     Audience[]
+  brandKits     BrandKit[]
+  reviews       BrainReview[]
+  strategyPlans StrategyPlan[]
 
   @@map("organizations")
 }
@@ -128,19 +131,20 @@ model Invitation {
 /// A brand the organisation markets. A business has one; an agency has one per client.
 /// The brand brain (facts, audiences, voice) hangs off this table from P1-02 onward.
 model Brand {
-  id         String        @id @default(uuid(7)) @db.Uuid
-  orgId      String        @map("org_id") @db.Uuid
+  id         String         @id @default(uuid(7)) @db.Uuid
+  orgId      String         @map("org_id") @db.Uuid
   name       String
-  locale     Locale        @default(ar)
+  locale     Locale         @default(ar)
   website    String?
-  archivedAt DateTime?     @map("archived_at") @db.Timestamptz(3)
-  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  org        Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  archivedAt DateTime?      @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org        Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
   facts      Fact[]
   audiences  Audience[]
   kit        BrandKit?
   reviews    BrainReview[]
+  plans      StrategyPlan[]
 
   @@unique([id, orgId])
   @@index([orgId])
@@ -368,4 +372,44 @@ model AutonomyPause {
 
   @@unique([orgId])
   @@map("autonomy_pauses")
+}
+
+enum PlanStatus {
+  draft
+  approved
+}
+
+enum PlanSource {
+  claude
+  demo
+}
+
+/// A brand's monthly marketing plan (P1-09, P1-10): written by the strategist, checked by the
+/// plan guardrails, edited and approved by the team. One per brand and month.
+model StrategyPlan {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  orgId      String       @map("org_id") @db.Uuid
+  brandId    String       @map("brand_id") @db.Uuid
+  /// The first day of the plan's month.
+  month      DateTime     @db.Date
+  status     PlanStatus   @default(draft)
+  source     PlanSource
+  /// The plan itself, as `StrategyPlan` in @amplify/shared.
+  plan       Json
+  /// Guardrail findings on the plan as it is now.
+  findings   Json         @default("[]")
+  /// The usage record of the Claude call, when Claude wrote it.
+  usage      Json?
+  createdBy  String?      @map("created_by") @db.Uuid
+  approvedBy String?      @map("approved_by") @db.Uuid
+  approvedAt DateTime?    @map("approved_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  brand      Brand        @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+  creator    User?        @relation("PlanCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  approver   User?        @relation("PlanApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  @@unique([orgId, brandId, month])
+  @@map("strategy_plans")
 }

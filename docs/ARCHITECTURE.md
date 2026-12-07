@@ -163,6 +163,8 @@ Model use: every step defaults to `claude-opus-5-5` with adaptive thinking, conf
 
 In place since P1-05 (ADR 16): `ClaudeClient.run(call)` in `packages/agents/src/client.ts` is the only way an agent calls Claude. `packages/agents/src/models.ts` is the one config: the steps (`onboarding`, `research`, `strategist`, `ideation`, `critic`, `production`, `briefing`), the model, effort and token ceiling of each, the server-side fallback setting (`"default"`), the retry count (3) and list prices; `tests/model-ids.test.ts` fails if a model id appears anywhere else. A call streams, sends the brand context and then the agent's instructions as two cached system blocks, constrains the answer to a zod schema when one is given and checks it again, and returns `{ ok, output, usage }` or `{ ok: false, reason, usage }` with `reason` one of `refused`, `truncated`, `invalid_output` or `error`. The usage record carries the model asked for and the one that answered, tokens summed over every model that ran, the cost from list prices, latency, stop reason, refusal category and request id; it becomes the `agent_run` row when cycles arrive.
 
+In place since P1-09 (ADR 18): the strategist (`packages/agents/src/strategist.ts`) writes a monthly plan against `StrategyPlanSchema`; without a Claude key the API uses `demoPlan`, built by code from the brand context. `checkPlan` (`packages/agents/src/guardrails/plan.ts`) flags key dates without a source or outside the month, numbers no checked fact supports, and unknown audiences. Plans live in `strategy_plans`, owned by the `strategy` module: draft, edited, approved, reopened.
+
 ### Above the cycle: strategy and the brand brain
 
 ```mermaid

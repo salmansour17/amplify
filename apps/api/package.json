@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@amplify/agents": "0.0.0",
     "@amplify/core": "0.0.0",
     "@amplify/db": "0.0.0",
     "@amplify/shared": "0.0.0",

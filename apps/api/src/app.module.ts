@@ -17,6 +17,8 @@ import { MailModule } from './mail/index.js';
 import { MeController } from './me/me.controller.js';
 import { InvitationsController } from './orgs/invitations.controller.js';
 import { OrgsController } from './orgs/orgs.controller.js';
+import { PlansController } from './strategy/plans.controller.js';
+import { STRATEGIST, strategistFor } from './strategy/strategist.js';
 import { TenancyModule } from './tenancy/index.js';
 
 @Module({
@@ -33,8 +35,12 @@ import { TenancyModule } from './tenancy/index.js';
     AudiencesController,
     BrandKitController,
     BrainReviewController,
+    PlansController,
   ],
-  providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
+  providers: [
+    { provide: APP_FILTER, useClass: ErrorFilter },
+    { provide: STRATEGIST, useFactory: () => strategistFor() },
+  ],
 })
 export class AppModule {}
 

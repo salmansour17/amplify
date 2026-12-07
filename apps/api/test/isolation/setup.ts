@@ -59,6 +59,7 @@ export function demoFixture(app: INestApplication): IsolationFixture {
         factId: DEMO.facts[0].id,
         audienceId: DEMO.audiences[0].id,
         section: 'voice',
+        month: '2026-12',
       },
     },
     attacker: {
@@ -69,11 +70,29 @@ export function demoFixture(app: INestApplication): IsolationFixture {
         memberId: DEMO.users[3].memberships[0].id,
         invitationId: DEMO.invitations[1].id,
         section: 'voice',
+        month: '2026-12',
       },
     },
     authorization: (userId) => `${TEST_PREFIX}${userId}`,
     reset: async () => {
       await seedDemo(db);
+      // A plan for the agency's month, so the plan routes have something to act on.
+      await db.strategyPlan.create({
+        data: {
+          orgId: DEMO.agency.id,
+          brandId: DEMO.agency.brands[1].id,
+          month: new Date('2026-12-01'),
+          source: 'demo',
+          plan: {
+            summary: 'x',
+            goals: [],
+            pillars: [],
+            channels: [],
+            keyDates: [],
+            dataRequests: [],
+          },
+        },
+      });
     },
   };
 }

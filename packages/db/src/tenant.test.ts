@@ -4,6 +4,7 @@ import {
   ActorType,
   AutonomyFeature,
   BrainSection,
+  PlanSource,
   FactSource,
   Locale,
   OrganizationKind,
@@ -355,6 +356,37 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it('keeps strategy plans to their organisation', async () => {
+    const plan = (orgId: string, brandId: string, month = '2026-12-01') => ({
+      orgId,
+      brandId,
+      month: new Date(month),
+      source: PlanSource.demo,
+      plan: {},
+    });
+    const theirs = await db.strategyPlan.create({ data: plan(id.orgB, id.brandB) });
+    await asA(async (tx) => {
+      await tx.strategyPlan.create({ data: plan(id.orgA, id.brandA) });
+      expect(await tx.strategyPlan.findUnique({ where: { id: theirs.id } })).toBeNull();
+      expect(
+        (await tx.strategyPlan.updateMany({ where: { id: theirs.id }, data: { plan: { x: 1 } } }))
+          .count,
+      ).toBe(0);
+    });
+    await expect(
+      asA((tx) => tx.strategyPlan.create({ data: plan(id.orgB, id.brandB, '2027-01-01') })),
+    ).rejects.toThrow(/row-level security/);
+    await expect(db.strategyPlan.create({ data: plan(id.orgA, id.brandB) })).rejects.toThrow(
+      /strategy_plans_brand_id_org_id_fkey|Foreign key/,
+    );
+    await expect(
+      db.strategyPlan.create({ data: plan(id.orgA, id.brandA, '2027-02-03') }),
+    ).rejects.toThrow(/strategy_plans_month_first_day|check constraint/);
+    await expect(
+      asA((tx) => tx.strategyPlan.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -404,6 +436,7 @@ describe.skipIf(!url)('row-level security', () => {
       'invitations',
       'memberships',
       'organizations',
+      'strategy_plans',
       'users',
     ]);
     for (const table of tables) {
