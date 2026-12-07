@@ -337,5 +337,72 @@
       "title": "Facts did not load",
       "body": "Check your connection and reload the page."
     }
+  },
+  "brain": {
+    "tabs": {
+      "facts": "Facts",
+      "audiences": "Audiences"
+    }
+  },
+  "audiences": {
+    "title": "Audiences",
+    "intro": "Each audience gets its own language, dialect and tone. Agents write for one audience at a time, so audiences never blend.",
+    "empty": "No audiences yet. Add the first one so agents know who they are writing for.",
+    "add": "Add an audience",
+    "addSubmit": "Add audience",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "archivedTitle": "Archived audiences",
+    "name": "Who they are",
+    "nameHint": "For example: University students nearby",
+    "language": "Language",
+    "dialect": "Dialect",
+    "register": "How formal",
+    "platforms": "Where you reach them",
+    "toneNotes": "Tone notes",
+    "toneNotesHint": "Optional: words to use or avoid, how close to sound",
+    "examplePost": "Example post {{number}}",
+    "addExample": "Add an example post",
+    "removeExample": "Remove this example",
+    "examplesCount": "Example posts: {{count}}",
+    "listSeparator": ", ",
+    "required": "This is needed.",
+    "failed": "That did not work. Try again in a moment.",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "dialects": {
+      "ar-JO": "Jordanian Arabic",
+      "ar-EG": "Egyptian Arabic",
+      "ar-SA": "Saudi Arabic",
+      "ar-AE": "Emirati Arabic",
+      "ar-MSA": "Modern Standard Arabic",
+      "en-GB": "British English",
+      "en-US": "American English"
+    },
+    "registers": {
+      "formal": "Formal",
+      "neutral": "Neutral",
+      "casual": "Casual"
+    },
+    "platformNames": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "youtube": "YouTube",
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "loadFailed": {
+      "title": "Audiences did not load",
+      "body": "Check your connection and reload the page."
+    }
   }
 }

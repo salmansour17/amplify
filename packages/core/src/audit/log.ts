@@ -24,6 +24,10 @@ export const AUDIT_ACTIONS = [
   'fact.updated',
   'fact.confirmed',
   'fact.retired',
+  'audience.created',
+  'audience.updated',
+  'audience.archived',
+  'audience.restored',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

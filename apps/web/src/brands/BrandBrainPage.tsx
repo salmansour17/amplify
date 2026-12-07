@@ -1,4 +1,14 @@
-import { Badge, Button, EmptyState, ErrorState, TextField } from '@amplify/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  TextField,
+} from '@amplify/ui';
 import type { BadgeTone } from '@amplify/ui';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -6,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { Fact, FactQuestion, FactStatus } from '../api/queries.ts';
 import { roleAtLeast, useFactMutations, useFacts } from '../api/queries.ts';
 import { useWorkspace } from '../workspace/Workspace.tsx';
+import { AudiencesSection } from './AudiencesSection.tsx';
 
 const TONES: Record<FactStatus, BadgeTone> = {
   verified: 'success',
@@ -199,46 +210,31 @@ function AddFact({ orgId, brandId }: { orgId: string; brandId: string }) {
   );
 }
 
-/**
- * The brand brain (P1-02 for now: the facts ledger). Questions come first: a fact past its check
- * date or never confirmed is asked about, never used by an agent.
- */
-export function BrandBrainPage() {
+/** The facts ledger (P1-02). Questions come first: a fact past its check date or never
+ * confirmed is asked about, never used by an agent. */
+function FactsSection({
+  orgId,
+  brandId,
+  canEdit,
+}: {
+  orgId: string;
+  brandId: string;
+  canEdit: boolean;
+}) {
   const { t, i18n } = useTranslation();
-  const { status, organization, brand } = useWorkspace();
-  const { facts, questions } = useFacts(organization?.id, brand?.id);
+  const { facts, questions } = useFacts(orgId, brandId);
 
-  if (status === 'error' || facts.isError || questions.isError) {
+  if (facts.isError || questions.isError) {
     return (
-      <ErrorState
-        title={t('facts.loadFailed.title')}
-        description={t('facts.loadFailed.body')}
-        className="mx-auto max-w-3xl"
-      />
-    );
-  }
-  if (!organization) return null;
-  if (!brand) {
-    return (
-      <EmptyState
-        title={t('brands.empty.title')}
-        description={t('brands.empty.body')}
-        action={
-          <Button asChild variant="primary">
-            <Link to="/brands">{t('brands.addFirst')}</Link>
-          </Button>
-        }
-        className="mx-auto max-w-3xl"
-      />
+      <ErrorState title={t('facts.loadFailed.title')} description={t('facts.loadFailed.body')} />
     );
   }
 
-  const canEdit = roleAtLeast(organization.role, 'editor');
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
   const open = questions.data ?? [];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <section aria-labelledby="questions" className="flex flex-col gap-3">
         <h2 id="questions" className="font-display text-lg font-semibold">
           {t('facts.questions.title')}
@@ -251,8 +247,8 @@ export function BrandBrainPage() {
               <Question
                 key={question.fact.id}
                 question={question}
-                orgId={organization.id}
-                brandId={brand.id}
+                orgId={orgId}
+                brandId={brandId}
               />
             ))}
           </ul>
@@ -291,7 +287,55 @@ export function BrandBrainPage() {
         )}
       </section>
 
-      {canEdit ? <AddFact orgId={organization.id} brandId={brand.id} /> : null}
+      {canEdit ? <AddFact orgId={orgId} brandId={brandId} /> : null}
     </div>
+  );
+}
+
+/** The brand brain: the facts ledger (P1-02) and the audiences (P1-03), one tab each. */
+export function BrandBrainPage() {
+  const { t } = useTranslation();
+  const { status, organization, brand } = useWorkspace();
+
+  if (status === 'error') {
+    return (
+      <ErrorState
+        title={t('facts.loadFailed.title')}
+        description={t('facts.loadFailed.body')}
+        className="mx-auto max-w-3xl"
+      />
+    );
+  }
+  if (!organization) return null;
+  if (!brand) {
+    return (
+      <EmptyState
+        title={t('brands.empty.title')}
+        description={t('brands.empty.body')}
+        action={
+          <Button asChild variant="primary">
+            <Link to="/brands">{t('brands.addFirst')}</Link>
+          </Button>
+        }
+        className="mx-auto max-w-3xl"
+      />
+    );
+  }
+
+  const canEdit = roleAtLeast(organization.role, 'editor');
+
+  return (
+    <Tabs defaultValue="facts" className="mx-auto max-w-3xl">
+      <TabsList>
+        <TabsTrigger value="facts">{t('brain.tabs.facts')}</TabsTrigger>
+        <TabsTrigger value="audiences">{t('brain.tabs.audiences')}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="facts">
+        <FactsSection orgId={organization.id} brandId={brand.id} canEdit={canEdit} />
+      </TabsContent>
+      <TabsContent value="audiences">
+        <AudiencesSection orgId={organization.id} brandId={brand.id} canEdit={canEdit} />
+      </TabsContent>
+    </Tabs>
   );
 }

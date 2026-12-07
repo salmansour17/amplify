@@ -6,6 +6,7 @@ import { requestContext } from './http/request-context.js';
 import { AuditController } from './audit/audit.controller.js';
 import { AutonomyController } from './autonomy/autonomy.controller.js';
 import { BrandsController } from './brands/brands.controller.js';
+import { AudiencesController } from './brands/audiences.controller.js';
 import { FactsController } from './brands/facts.controller.js';
 import { ErrorFilter } from './http/error.filter.js';
 import { HealthController } from './health/health.controller.js';
@@ -27,6 +28,7 @@ import { TenancyModule } from './tenancy/index.js';
     AutonomyController,
     BrandsController,
     FactsController,
+    AudiencesController,
   ],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
 })

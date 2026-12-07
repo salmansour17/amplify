@@ -40,6 +40,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 28 | 2026-12-07 | P0-22 autonomy levels 1 and 2 and the pause switch | Pending |
 | 29 | 2026-12-07 | P1-01 brands and the brand switcher | Pending |
 | 30 | 2026-12-07 | P1-02 facts ledger | Pending |
+| 31 | 2026-12-07 | P1-03 audiences | Pending |
 
 ---
 
@@ -251,4 +252,11 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "okay i need u to work faster and commit with less asks for me i need u to be autonomous and finish most of this project before i wake up in the morning"
 - **What the AI did:** On branch `p1-02-facts`, added the `facts` table (claim, value, unit, source, source detail, who verified it and when, check date, retired date) with row-level security and a foreign key that keeps each fact inside its brand's organisation, and the facts functions in the `brands` module. A fact added by a team member is verified by them and must be checked again after 90 days unless they choose another length or none; the 90 days is the AI's choice and open to change. A fact found by an agent or the onboarding crawl is stored unverified. Agents may read only verified facts that are not past their check date; expired and unverified facts become questions for the owner, expired ones first. Confirming a fact verifies it again for the same length of time, a correction verifies it again, and retiring a fact keeps it to explain past drafts. Added API routes (everyone reads, editors add, correct, confirm and retire; each change in the audit log) and the Brand brain page in Arabic and English: questions first with "Still true", "It changed" and "No longer true", then the facts with their status, and a form to add one. Reviewers see how many questions wait for an editor. The demo seed adds two facts to the example café, one checked and one past its check date. Added 7 API tests over a real database, a database isolation test, and 4 web tests; the isolation harness covers the new routes. Not checked: the page was not opened in a browser, since signing in needs the Supabase values that are not in `.env` yet. Updated the architecture and the README.
+- **Decision:** **Pending**
+
+## 31. P1-03: audiences
+
+- **Date:** 2026-12-07
+- **Task given:** "okay i need u to work faster and commit with less asks for me i need u to be autonomous and finish most of this project before i wake up in the morning"
+- **What the AI did:** On branch `p1-03-audiences`, added the `audiences` table (name, language, dialect, register, platforms, tone notes, up to 5 example posts, archived date) with row-level security and the brand foreign key through the organisation, and the audience functions in the `brands` module. An audience cannot be saved without a language and a dialect of that language: the input schema, the API (400) and a database check all refuse it, and a test keeps the database's dialect list the same as the one in `@amplify/shared`. The dialect list (Jordanian, Egyptian, Saudi, Emirati and Modern Standard Arabic; British and American English) and the platform list are the AI's choices for the first markets and open to change. Added API routes (everyone reads; editors add, change, archive and restore; each change in the audit log) and an Audiences tab on the Brand brain page in Arabic and English: each audience shows its dialect, register and platforms, and the form picks a dialect of the chosen language so the two always fit. The demo seed adds two audiences to the example café in two dialects. Added 5 API tests over a real database, a database isolation test that also shows the database refusing a mismatched dialect, 3 input tests and 4 web tests; the isolation harness covers the new routes. Not checked: the page was not opened in a browser, since signing in needs the Supabase values that are not in `.env` yet. Updated the architecture and the README.
 - **Decision:** **Pending**
