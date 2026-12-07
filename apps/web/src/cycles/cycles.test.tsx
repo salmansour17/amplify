@@ -221,7 +221,7 @@ describe('calendar and Today', () => {
           ],
         },
       }),
-      [`POST ${base}/content/${String(post(1).id)}/posted`]: () => {
+      [`POST ${base}/content/${post(1).id}/posted`]: () => {
         posted = true;
         return { status: 200, body: post(1, { status: 'posted' }) };
       },
