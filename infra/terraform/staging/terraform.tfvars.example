@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (kept out of git) and fill in. See docs/STAGING.md.
+supabase_organization_id = "your-supabase-org-slug"
+cloudflare_account_id    = "your-cloudflare-account-id"
+# name        = "amplify-staging"
+# fly_api_app = "amplify-staging-api"

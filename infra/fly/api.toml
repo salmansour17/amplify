@@ -1,0 +1,32 @@
+# The staging API on Fly.io (P0-19). From the repository root:
+#   fly deploy --config infra/fly/api.toml --remote-only --ha=false
+# Secrets (fly secrets set, never in this file): DATABASE_URL, SUPABASE_URL, APP_URL.
+# See docs/STAGING.md.
+app = "amplify-staging-api"
+primary_region = "fra"
+
+[build]
+  dockerfile = "../../Dockerfile"
+  build-target = "api"
+
+[env]
+  PORT = "3000"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  # Sleeps when nobody calls it and wakes on the next request, to stay in the free allowance.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

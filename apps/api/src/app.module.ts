@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
+import { appUrl } from './config.js';
 import { AuditController } from './audit/audit.controller.js';
 import { DomainErrorFilter } from './http/domain-error.filter.js';
 import { HealthController } from './health/health.controller.js';
@@ -27,5 +28,13 @@ export class AppModule {}
 /** App-wide settings, shared by main.ts and the tests so they serve the same routes. */
 export function configureApp(app: INestApplication): INestApplication {
   app.setGlobalPrefix('api');
+  // In staging and production the web app is on another domain (P0-19): only it may call the
+  // API from a browser. Sign-in travels in the Authorization header, never in cookies.
+  app.enableCors({
+    origin: [appUrl()],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    allowedHeaders: ['authorization', 'content-type'],
+    maxAge: 600,
+  });
   return app;
 }

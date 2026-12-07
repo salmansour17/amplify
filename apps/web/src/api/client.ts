@@ -11,16 +11,16 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Calls the API as the signed-in person. In development Vite passes /api to the API (see
- * vite.config.ts). Answers the parsed JSON, or nothing for an empty answer.
- */
+/** The API's address: VITE_API_URL in staging, or this site's /api, which Vite passes on locally. */
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+
+/** Calls the API as the signed-in person. Answers the parsed JSON, or nothing for an empty answer. */
 export async function apiRequest<T>(
   session: Session,
   path: string,
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}/api${path}`, {
     method: options.method ?? 'GET',
     headers: {
       authorization: `Bearer ${session.access_token}`,

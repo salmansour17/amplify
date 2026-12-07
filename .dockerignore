@@ -1,0 +1,14 @@
+# Keep the image build small and free of secrets and local state.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/coverage
+.git
+.github
+.env
+.env.*
+!.env.example
+infra/terraform
+prototype
+docs
+**/*.log

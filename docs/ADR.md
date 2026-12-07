@@ -154,3 +154,15 @@ Context: The P2 features (autonomous ads, a multi-agent department) push towards
 Decision: Three autonomy levels per feature (suggest, act with approval, act within rules). Everything starts at level 1 or 2. Level 3 is opt-in per feature, with hard limits (budget caps, allowed actions) checked in code by the `autonomy` module, and a single pause switch. Every autonomous action is in the disclosure log.
 
 Consequences: ADR 5 still holds for P0: cycles are workflows driven by code. In P2 the "department" is the same agents given scheduled triggers and level 3 permissions, not a free-roaming agent loop, unless evals show a step needs open-ended tool use.
+
+## 14. Free hosting for staging: Fly.io, Supabase and Cloudflare Pages
+
+Date: 2026-12-07 · Status: Decided by the founder on 2026-12-07 (Cloudflare Pages chosen by the founder; the container host left to the AI's recommendation for a demo and MVP)
+
+Context: Staging must build from nothing (P0-19), with infrastructure as code (section 10 of the architecture), and should cost nothing while Amplify is a demo and MVP. The API and the worker need real containers: the worker runs all the time and pulls jobs from Postgres.
+
+Decision: **Supabase** (free plan, Frankfurt) for Postgres and sign-in, and **Cloudflare Pages** (free, commercial use allowed) for the web app, both created by Terraform in `infra/terraform/staging`. The **API and worker on Fly.io's Free plan** in Frankfurt (`fra`), one small machine each, from one Dockerfile and `infra/fly/*.toml`. The API sleeps when idle; the worker does not. `docs/STAGING.md` is the runbook.
+
+Rejected: **Azure Container Apps**, fully Terraform but not free: the always-on worker uses more than the monthly free grant. **Vercel** for the web app, whose free plan is for non-commercial use. **Fly.io through Terraform**, because Fly.io's Terraform provider is archived; its own config files and `flyctl` are the supported way.
+
+Consequences: Terraform covers Supabase and Cloudflare; Fly.io is set up by commands in the runbook, so "from nothing" is Terraform plus those commands until P0-20 automates the deploy. Fly.io's free allowance is $5 of usage a month with a card on file, and the bill starts if it is exceeded. A free Supabase project pauses after a week without activity. The Terraform state holds the database password and stays out of the repo, on the machine that applies it, until a remote backend is chosen. Production hosting is a separate decision.

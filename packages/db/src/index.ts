@@ -18,6 +18,7 @@ export { withTenant, withUser } from './tenant.js';
 export { DEMO, seedDemo } from './seed.js';
 export type { SeedSummary } from './seed.js';
 export { LOCAL_DATABASE_URL, databaseUrl } from './local-database.js';
+export { checkDatabase } from './check-database.js';
 export { JOB_NAMES, createJobQueue } from './queue.js';
 export type {
   JobHandler,

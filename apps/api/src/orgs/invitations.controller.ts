@@ -3,15 +3,11 @@ import type { PrismaClient, Role, TenantContext } from '@amplify/db';
 import { withTenant } from '@amplify/db';
 import { identity } from '@amplify/core';
 import type { Mailer } from '../mail/index.js';
+import { appUrl } from '../config.js';
 import { MAILER } from '../mail/index.js';
 import type { TenancyRequest } from '../tenancy/index.js';
 import { DB, MemberRole, RequireRole, Tenant, UserScoped } from '../tenancy/index.js';
 import { actor } from './actor.js';
-
-/** Where the web app runs, for the links in invitation emails. */
-export function appUrl(): string {
-  return (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/+$/, '');
-}
 
 /**
  * Invitations by email (P0-16). Admins invite, list and revoke within their organisation; the
