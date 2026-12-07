@@ -193,7 +193,7 @@ Consequences: an agent step is a prompt, a schema and one `run` call, and every 
 
 ## 17. Demo sign-in for local demos
 
-Date: 2026-12-07 · Status: Proposed by the AI for the founder to confirm (the founder asked for the next batch to be built "for a demo not a full ship")
+Date: 2026-12-07 · Status: Accepted by the founder on 2026-12-07; proposed by the AI for the demo batch (the founder asked for it to be built "for a demo not a full ship")
 
 Context: sign-in needs a Supabase project, and none is set up for local runs, so the seeded demo users cannot sign in and nobody can show the app. A demo needs to open on the seeded agency in one click.
 
@@ -205,7 +205,7 @@ Consequences: anyone who can reach an API started with `DEMO_SIGN_IN=true` can a
 
 ## 18. Prepared demo output when no Claude key is set
 
-Date: 2026-12-07 · Status: Proposed by the AI for the founder to confirm (the founder asked for the next batch to be built "for a demo not a full ship")
+Date: 2026-12-07 · Status: Accepted by the founder on 2026-12-07; proposed by the AI for the demo batch (the founder asked for it to be built "for a demo not a full ship")
 
 Context: the agents call Claude through `ClaudeClient` (ADR 16), but no Claude key is set yet, and a demo has to run on any laptop without a key, without cost and without waiting on a model. The rule stands that agents never invent numbers, names, quotes or testimonials.
 
