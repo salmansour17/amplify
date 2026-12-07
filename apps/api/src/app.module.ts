@@ -18,6 +18,8 @@ import { MeController } from './me/me.controller.js';
 import { InvitationsController } from './orgs/invitations.controller.js';
 import { OrgsController } from './orgs/orgs.controller.js';
 import { CalendarController } from './cycles/calendar.controller.js';
+import { ChatController } from './chat/chat.controller.js';
+import { COFOUNDER, cofounderFor } from './chat/cofounder.js';
 import { ContentController } from './cycles/content.controller.js';
 import { CYCLE_AGENTS, cycleAgentsFor } from './cycles/cycle-agents.js';
 import { CyclesController } from './cycles/cycles.controller.js';
@@ -45,6 +47,7 @@ import { TenancyModule } from './tenancy/index.js';
     CyclesController,
     CalendarController,
     ContentController,
+    ChatController,
     TodayController,
     ApprovalsController,
   ],
@@ -52,6 +55,7 @@ import { TenancyModule } from './tenancy/index.js';
     { provide: APP_FILTER, useClass: ErrorFilter },
     { provide: STRATEGIST, useFactory: () => strategistFor() },
     { provide: CYCLE_AGENTS, useFactory: () => cycleAgentsFor() },
+    { provide: COFOUNDER, useFactory: () => cofounderFor() },
   ],
 })
 export class AppModule {}

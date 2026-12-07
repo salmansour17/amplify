@@ -11,6 +11,7 @@ export const AGENT_STEPS = [
   'critic',
   'production',
   'briefing',
+  'chat',
 ] as const;
 export type AgentStep = (typeof AGENT_STEPS)[number];
 
@@ -35,6 +36,8 @@ export const STEP_CONFIG: Record<AgentStep, StepConfig> = {
   critic: { model: DEFAULT_MODEL, effort: 'high', maxTokens: 32000 },
   production: { model: DEFAULT_MODEL, effort: 'high', maxTokens: 64000 },
   briefing: { model: DEFAULT_MODEL, effort: 'medium', maxTokens: 8000 },
+  /** Low effort: a chat answer should come in seconds. */
+  chat: { model: DEFAULT_MODEL, effort: 'low', maxTokens: 8000 },
 };
 
 /**

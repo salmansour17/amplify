@@ -2,7 +2,7 @@ import { RouterProvider, createMemoryHistory } from '@tanstack/react-router';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { agencyOwnerApi } from '../api/fakeApi.ts';
+import { AGENCY, BRANDS, agencyOwnerApi } from '../api/fakeApi.ts';
 import { AuthProvider } from '../auth/AuthProvider.tsx';
 import { fakeAuth, testSession } from '../auth/fakeAuth.ts';
 import i18n from '../i18n.ts';
@@ -128,17 +128,29 @@ describe('AppShell', () => {
     );
   });
 
-  it('says plainly that the chat is not ready, instead of pretending to answer', async () => {
+  it('asks the co-founder and shows the answer with links to pages (P4-02)', async () => {
     const user = userEvent.setup();
-    await renderAt('/');
-    await user.type(
-      screen.getByRole('textbox', { name: 'Message your co-founder' }),
-      'Hello{Enter}',
-    );
-    expect(await screen.findByText('The co-founder chat is on its way')).toBeDefined();
-    expect(
-      screen.getByRole<HTMLInputElement>('textbox', { name: 'Message your co-founder' }).value,
-    ).toBe('');
+    const calls = agencyOwnerApi({
+      [`POST /api/orgs/${AGENCY.id}/brands/${BRANDS[0]?.id ?? ''}/chat`]: {
+        status: 200,
+        body: {
+          answer: 'Next month needs a plan first.',
+          links: ['strategy'],
+          source: 'claude',
+          findings: [],
+        },
+      },
+    });
+    const router = await renderAt('/');
+    const box = await screen.findByPlaceholderText('Ask your co-founder anything about Balesh');
+    await user.type(box, 'What should I do next?{Enter}');
+    expect(await screen.findByText('Next month needs a plan first.')).toBeDefined();
+    expect(screen.getByText('What should I do next?')).toBeDefined();
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      messages: [{ role: 'user', content: 'What should I do next?' }],
+    });
+    await user.click(screen.getByRole('button', { name: 'Strategy' }));
+    expect(router.state.location.pathname).toBe('/strategy');
   });
 
   it('has a skip link to the page content', async () => {

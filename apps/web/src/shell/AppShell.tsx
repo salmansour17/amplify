@@ -135,6 +135,8 @@ function Shell() {
         <div className="sticky bottom-0 px-4 pb-4 lg:px-8 lg:pb-6">
           <ChatLine
             brand={workspace.brand?.name ?? workspace.organization?.name ?? t('shell.yourBusiness')}
+            orgId={workspace.organization?.id ?? ''}
+            brandId={workspace.brand?.id ?? ''}
           />
         </div>
       </div>
