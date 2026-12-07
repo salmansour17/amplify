@@ -22,6 +22,7 @@ import { ContentController } from './cycles/content.controller.js';
 import { CYCLE_AGENTS, cycleAgentsFor } from './cycles/cycle-agents.js';
 import { CyclesController } from './cycles/cycles.controller.js';
 import { PlansController } from './strategy/plans.controller.js';
+import { ApprovalsController } from './today/approvals.controller.js';
 import { TodayController } from './today/today.controller.js';
 import { STRATEGIST, strategistFor } from './strategy/strategist.js';
 import { TenancyModule } from './tenancy/index.js';
@@ -45,6 +46,7 @@ import { TenancyModule } from './tenancy/index.js';
     CalendarController,
     ContentController,
     TodayController,
+    ApprovalsController,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ErrorFilter },

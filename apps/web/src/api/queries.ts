@@ -488,6 +488,7 @@ export function useMarkPosted(orgId: string, brandId: string) {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['orgs', orgId, 'brands', brandId, 'calendar'] });
       void client.invalidateQueries({ queryKey: ['orgs', orgId, 'today'] });
+      void client.invalidateQueries({ queryKey: ['orgs', orgId, 'approvals'] });
     },
   });
 }
@@ -510,6 +511,26 @@ export function useToday(orgId: string) {
       api<{ month: string; decisions: Decision[]; posts: (ContentPost & { brandName: string })[] }>(
         `/orgs/${orgId}/today`,
       ),
+    enabled: Boolean(orgId),
+  });
+}
+
+/** A decision in the approvals inbox, with how many items it holds and how many are flagged. */
+export type WaitingApproval = Exclude<Decision, { kind: 'plan_to_write' }> & {
+  items: number;
+  flagged: number;
+};
+
+export function useApprovals(orgId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['orgs', orgId, 'approvals'] as const,
+    queryFn: () =>
+      api<{
+        waiting: WaitingApproval[];
+        toPost: (ContentPost & { brandName: string })[];
+        posted: (ContentPost & { brandName: string })[];
+      }>(`/orgs/${orgId}/approvals`),
     enabled: Boolean(orgId),
   });
 }
