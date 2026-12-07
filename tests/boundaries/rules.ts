@@ -61,3 +61,11 @@ export const WORKSPACES: Record<string, readonly string[]> = {
   '@amplify/web': ['@amplify/shared', '@amplify/ui'],
   '@amplify/repo-tests': [],
 };
+
+/**
+ * The only subpaths a workspace may import, and who may. `@amplify/shared/server` holds Node-only
+ * helpers (logs, request context, Sentry; P0-21), so the web app must never import it.
+ */
+export const SUBPATHS: Record<string, readonly string[]> = {
+  '@amplify/shared/server': ['@amplify/api', '@amplify/worker'],
+};

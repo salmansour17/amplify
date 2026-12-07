@@ -324,6 +324,6 @@ Staging, in place since P0-19 (ADR 14, runbook in `docs/STAGING.md`): a free Sup
 
 ## 12. Observability and cost control
 
-- Structured logs (pino), errors to Sentry, traces with OpenTelemetry.
+- Structured logs, errors to Sentry, traces with OpenTelemetry (ADR 15, in place since P0-21). The API and the worker write JSON lines in production through `JsonLogger` from `@amplify/shared/server`. Every request has an id: the caller's safe `X-Request-Id` or a new one, sent back in the header and in every error answer, on each log line, and as the `request_id` tag on the Sentry event; jobs carry their job id the same way. Sentry starts only when `SENTRY_DSN` is set, from `dist/instrument.js` loaded with `node --import`, and its OpenTelemetry tracing is off unless `SENTRY_TRACES_SAMPLE_RATE` is set. The web app keeps the request id of a failed call (`ApiError.requestId`) and shows it as a reference when it cannot explain the error.
 - Cost ledger: every agent run records tokens and dollar cost; dashboards per org, per cycle and per step.
 - Hard limits per plan, checked before a cycle starts and before each paid step.

@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 import ts from 'typescript';
-import { MODULES, OPEN_TO_ALL, WORKSPACES, type ModuleName } from './rules.ts';
+import { MODULES, OPEN_TO_ALL, SUBPATHS, WORKSPACES, type ModuleName } from './rules.ts';
 
 /** Source files keyed by a forward-slash path relative to the directory being checked. */
 export type SourceFiles = ReadonlyMap<string, string>;
@@ -215,7 +215,7 @@ export function checkWorkspaces(workspaces: readonly Workspace[]): Violation[] {
             specifier,
             reason: `${target} is not declared in package.json`,
           });
-        } else if (subpath) {
+        } else if (subpath && !SUBPATHS[specifier]?.includes(workspace.name)) {
           violations.push({
             file: location,
             specifier,

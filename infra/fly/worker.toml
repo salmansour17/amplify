@@ -1,13 +1,17 @@
 # The staging worker on Fly.io (P0-19): takes jobs from the queue, so it runs all the time and
 # answers no requests. From the repository root:
 #   fly deploy --config infra/fly/worker.toml --remote-only --ha=false
-# Secrets (fly secrets set, never in this file): DATABASE_URL. See docs/STAGING.md.
+# Secrets (fly secrets set, never in this file): DATABASE_URL, SENTRY_DSN (optional).
+# See docs/STAGING.md.
 app = "amplify-staging-worker"
 primary_region = "fra"
 
 [build]
   dockerfile = "../../Dockerfile"
   build-target = "worker"
+
+[env]
+  SENTRY_ENVIRONMENT = "staging"
 
 [[vm]]
   size = "shared-cpu-1x"

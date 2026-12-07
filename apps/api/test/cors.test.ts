@@ -38,7 +38,9 @@ describe('cross-origin calls', () => {
   it('lets the web app call the API with a bearer token', async () => {
     const response = await preflight('https://web.example');
     expect(response.headers.get('access-control-allow-origin')).toBe('https://web.example');
-    expect(response.headers.get('access-control-allow-headers')).toBe('authorization,content-type');
+    expect(response.headers.get('access-control-allow-headers')).toBe(
+      'authorization,content-type,x-request-id',
+    );
     expect(response.headers.get('access-control-allow-credentials')).toBeNull();
   });
 

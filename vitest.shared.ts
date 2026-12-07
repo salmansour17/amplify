@@ -8,4 +8,5 @@ const packagesDir = fileURLToPath(new URL('./packages', import.meta.url));
  */
 export const workspaceAlias = [
   { find: /^@amplify\/([a-z-]+)$/, replacement: `${packagesDir}/$1/src/index.ts` },
+  { find: /^@amplify\/([a-z-]+)\/([a-z-]+)$/, replacement: `${packagesDir}/$1/src/$2/index.ts` },
 ];

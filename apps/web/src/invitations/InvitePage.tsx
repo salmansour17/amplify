@@ -19,7 +19,7 @@ type State =
   | { kind: 'loading' }
   | { kind: 'ready'; preview: Preview }
   | { kind: 'joined'; preview: Preview }
-  | { kind: 'error'; code: string };
+  | { kind: 'error'; code: string; requestId?: string };
 
 /** The error codes this page explains; anything else is a general failure. */
 const KNOWN = new Set([
@@ -33,6 +33,14 @@ const KNOWN = new Set([
 
 const codeOf = (error: unknown) =>
   error instanceof ApiError && error.code && KNOWN.has(error.code) ? error.code : 'generic';
+
+/** The page's error state; an unexplained failure keeps its request id for support (P0-21). */
+const failed = (error: unknown): State => {
+  const code = codeOf(error);
+  return code === 'generic' && error instanceof ApiError && error.requestId
+    ? { kind: 'error', code, requestId: error.requestId }
+    : { kind: 'error', code };
+};
 
 /**
  * Where an invitation link lands (P0-16): says which organisation and role, and joins on Accept.
@@ -56,7 +64,7 @@ export function InvitePage({ token }: { token: string }) {
         else setState({ kind: 'ready', preview });
       })
       .catch((error: unknown) => {
-        if (active) setState({ kind: 'error', code: codeOf(error) });
+        if (active) setState(failed(error));
       });
     return () => {
       active = false;
@@ -72,7 +80,7 @@ export function InvitePage({ token }: { token: string }) {
       });
       setState({ kind: 'joined', preview });
     } catch (error) {
-      setState({ kind: 'error', code: codeOf(error) });
+      setState(failed(error));
     } finally {
       setBusy(false);
     }
@@ -107,9 +115,10 @@ export function InvitePage({ token }: { token: string }) {
       <AuthLayout title={t('invite.title')}>
         <ErrorState
           title={t(`invite.errors.${state.code}.title`)}
-          description={t(`invite.errors.${state.code}.body`, {
-            email: session?.user.email ?? '',
-          })}
+          description={
+            t(`invite.errors.${state.code}.body`, { email: session?.user.email ?? '' }) +
+            (state.requestId ? ` ${t('errors.reference', { id: state.requestId })}` : '')
+          }
           action={action}
         />
       </AuthLayout>
