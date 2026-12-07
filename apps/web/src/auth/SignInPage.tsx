@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthLayout, Notice, OrDivider } from './AuthLayout.tsx';
+import { DEMO_USERS, demoSignInEnabled } from './demo.ts';
 import { useAuth } from './AuthProvider.tsx';
 import { authErrorKey } from './errors.ts';
 import { GoTo } from './redirect.tsx';
@@ -79,6 +80,34 @@ export function SignInPage() {
         provider: 'google',
         options: { redirectTo: returnUrl(search.redirect) },
       }),
+    );
+  }
+
+  if (demoSignInEnabled()) {
+    return (
+      <AuthLayout title={t('auth.signIn.title')}>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted">{t('auth.demo.body')}</p>
+          {DEMO_USERS.map((user) => (
+            <Button
+              key={user.email}
+              type="button"
+              variant={user.role === 'agencyOwner' ? 'primary' : 'secondary'}
+              disabled={busy}
+              onClick={() => {
+                void run(() => api.signInWithPassword({ email: user.email, password: 'demo' }));
+              }}
+            >
+              {t(`auth.demo.as.${user.role}`)}
+            </Button>
+          ))}
+          {error ? (
+            <p role="alert" className="text-sm font-medium text-ink">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      </AuthLayout>
     );
   }
 

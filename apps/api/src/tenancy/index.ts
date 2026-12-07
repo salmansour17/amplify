@@ -1,6 +1,7 @@
 export { AUTHENTICATOR, NoSignInYet } from './authenticator.js';
 export type { Authenticator, Caller } from './authenticator.js';
 export { DB } from './db.js';
+export { DemoAuthenticator, demoSignInEnabled } from './demo-authenticator.js';
 export { SupabaseAuthenticator, supabaseAuthOptions } from './supabase-authenticator.js';
 export type { SupabaseAuthOptions } from './supabase-authenticator.js';
 export { Public, ROLE_KEY, RequireRole, SCOPE_KEY, UserScoped } from './scope.js';

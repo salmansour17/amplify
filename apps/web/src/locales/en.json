@@ -191,6 +191,15 @@
       "invalidEmail": "Enter a full email address, such as name@company.com.",
       "emailFirst": "Enter your email first, then we can send the link.",
       "generic": "Something went wrong on our side. Try again in a moment."
+    },
+    "demo": {
+      "body": "This is a local demo. Choose who to sign in as; no password is needed.",
+      "as": {
+        "agencyOwner": "Agency owner",
+        "agencyEditor": "Agency editor",
+        "clientReviewer": "Client reviewer",
+        "businessOwner": "Business owner"
+      }
     }
   },
   "roles": {

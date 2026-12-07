@@ -10,6 +10,8 @@ interface ImportMetaEnv {
    * https://amplify-staging-api.fly.dev. Unset in development: Vite passes /api to the local API.
    */
   readonly VITE_API_URL?: string;
+  /** "true" for a local demo without Supabase: the seeded demo users sign in in one click (ADR 17). */
+  readonly VITE_DEMO_SIGN_IN?: string;
 }
 
 interface ImportMeta {
