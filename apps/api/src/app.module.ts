@@ -5,6 +5,7 @@ import { corsOrigins } from './config.js';
 import { requestContext } from './http/request-context.js';
 import { AuditController } from './audit/audit.controller.js';
 import { AutonomyController } from './autonomy/autonomy.controller.js';
+import { BrandsController } from './brands/brands.controller.js';
 import { ErrorFilter } from './http/error.filter.js';
 import { HealthController } from './health/health.controller.js';
 import { JobsModule } from './jobs/jobs.module.js';
@@ -23,6 +24,7 @@ import { TenancyModule } from './tenancy/index.js';
     InvitationsController,
     AuditController,
     AutonomyController,
+    BrandsController,
   ],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
 })

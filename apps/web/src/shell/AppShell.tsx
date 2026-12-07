@@ -12,25 +12,18 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import { BrandSwitcher, brandName } from './BrandSwitcher.tsx';
-import type { BrandId } from './brands.ts';
+import { CreateOrganization } from '../workspace/CreateOrganization.tsx';
+import { WorkspaceProvider, useWorkspace } from '../workspace/Workspace.tsx';
+import { BrandSwitcher } from './BrandSwitcher.tsx';
 import { ChatLine } from './ChatLine.tsx';
 import { NAV, navItemFor } from './nav.ts';
 
-function Sidebar({
-  brand,
-  onBrandChange,
-  onNavigate,
-}: {
-  brand: BrandId;
-  onBrandChange: (brand: BrandId) => void;
-  onNavigate?: () => void;
-}) {
+function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-5">
       <Logo name={t('app.name')} className="px-2" />
-      <BrandSwitcher value={brand} onChange={onBrandChange} />
+      <BrandSwitcher onNavigate={onNavigate} />
       <nav aria-label={t('shell.nav')}>
         <ul className="flex flex-col gap-0.5">
           {NAV.map((item) => (
@@ -55,19 +48,31 @@ function Sidebar({
   );
 }
 
+/** Pages that are not sidebar sections, with their titles. */
+const OTHER_PAGES: Record<string, string> = { '/brands': 'brands.title' };
+
 /**
  * The frame around every signed-in page: sidebar with the brand switcher and sections, a top bar,
  * the page, and the co-founder chat line. Below 1024px the sidebar becomes a drawer.
  */
 export function AppShell() {
+  return (
+    <WorkspaceProvider>
+      <Shell />
+    </WorkspaceProvider>
+  );
+}
+
+function Shell() {
   const { t, i18n } = useTranslation();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [brand, setBrand] = useState<BrandId>('balesh');
   const [menuOpen, setMenuOpen] = useState(false);
   const { api } = useAuth();
+  const workspace = useWorkspace();
 
   const current = navItemFor(pathname);
-  const title = current ? t(`nav.${current.id}`) : t('pages.notFound.title');
+  const other = OTHER_PAGES[pathname.replace(/\/+$/, '')];
+  const title = current ? t(`nav.${current.id}`) : other ? t(other) : t('pages.notFound.title');
 
   useEffect(() => {
     document.title = `${title} | ${t('app.name')}`;
@@ -83,7 +88,7 @@ export function AppShell() {
       </a>
 
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-e border-line bg-ground px-3 py-5 lg:block">
-        <Sidebar brand={brand} onBrandChange={setBrand} />
+        <Sidebar />
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
@@ -101,8 +106,6 @@ export function AppShell() {
             </DialogTrigger>
             <SheetContent title={t('shell.nav')} closeLabel={t('shell.closeMenu')}>
               <Sidebar
-                brand={brand}
-                onBrandChange={setBrand}
                 onNavigate={() => {
                   setMenuOpen(false);
                 }}
@@ -126,11 +129,13 @@ export function AppShell() {
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none lg:px-8">
-          <Outlet />
+          {workspace.status === 'no-organization' ? <CreateOrganization /> : <Outlet />}
         </main>
 
         <div className="sticky bottom-0 px-4 pb-4 lg:px-8 lg:pb-6">
-          <ChatLine brand={brandName(brand, t)} />
+          <ChatLine
+            brand={workspace.brand?.name ?? workspace.organization?.name ?? t('shell.yourBusiness')}
+          />
         </div>
       </div>
     </div>

@@ -1,8 +1,9 @@
 import { DEFAULT_LOCALE, directionOf, isLocale } from '@amplify/shared';
 import { UiProvider } from '@amplify/ui';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   Outlet,
-  createRootRoute,
+  createRootRouteWithContext,
   createRoute,
   createRouter,
   type RouterHistory,
@@ -10,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { RequireAuth } from './auth/RequireAuth.tsx';
 import { validateAuthSearch } from './auth/redirect.tsx';
+import { BrandsPage } from './brands/BrandsPage.tsx';
 import { InvitePage } from './invitations/InvitePage.tsx';
 import { SignInPage } from './auth/SignInPage.tsx';
 import { SignUpPage } from './auth/SignUpPage.tsx';
@@ -18,20 +20,28 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 import { AppShell } from './shell/AppShell.tsx';
 
+interface RouterContext {
+  /** API data for the signed-in pages (P1-01): one cache per router. */
+  queryClient: QueryClient;
+}
+
 function RootLayout() {
   const { t, i18n } = useTranslation();
+  const { queryClient } = rootRoute.useRouteContext();
   const locale = isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE;
   return (
-    <UiProvider
-      dir={directionOf(locale)}
-      labels={{ notifications: t('ui.notifications'), dismiss: t('ui.dismiss') }}
-    >
-      <Outlet />
-    </UiProvider>
+    <QueryClientProvider client={queryClient}>
+      <UiProvider
+        dir={directionOf(locale)}
+        labels={{ notifications: t('ui.notifications'), dismiss: t('ui.dismiss') }}
+      >
+        <Outlet />
+      </UiProvider>
+    </QueryClientProvider>
   );
 }
 
-const rootRoute = createRootRoute({ component: RootLayout });
+const rootRoute = createRootRouteWithContext<RouterContext>()({ component: RootLayout });
 
 const shellRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -80,6 +90,12 @@ const brandRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/brand',
   component: page('brand'),
+});
+/** The organisation's brands (P1-01), reached from the brand switcher. */
+const brandsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/brands',
+  component: BrandsPage,
 });
 const analyticsRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -131,6 +147,7 @@ export const routeTree = rootRoute.addChildren([
     calendarRoute,
     approvalsRoute,
     brandRoute,
+    brandsRoute,
     analyticsRoute,
   ]),
   signInRoute,
@@ -140,8 +157,13 @@ export const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
+  const queryClient = new QueryClient({
+    // One retry: a failed call shows its error soon instead of after a long wait.
+    defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+  });
   return createRouter({
     routeTree,
+    context: { queryClient },
     defaultNotFoundComponent: NotFoundPage,
     ...(history ? { history } : {}),
   });

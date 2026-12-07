@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Locale, PrismaClient, Role, TenantTx } from '@amplify/db';
-import { DomainError } from '@amplify/shared';
+import { DomainError, isUuid } from '@amplify/shared';
 import { recordAudit } from '../audit/index.js';
 import type { Actor } from './members.js';
 import { checkMayManage } from './members.js';
@@ -148,7 +148,9 @@ export async function revokeInvitation(
   invitationId: string,
   now = new Date(),
 ): Promise<void> {
-  const invitation = await tx.invitation.findFirst({ where: { id: invitationId, orgId } });
+  const invitation = isUuid(invitationId)
+    ? await tx.invitation.findFirst({ where: { id: invitationId, orgId } })
+    : null;
   if (!invitation) throw notFound();
   checkMayManage(actor, invitation.role);
   if (statusOf(invitation, now) !== 'open') {

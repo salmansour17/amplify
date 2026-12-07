@@ -1,7 +1,8 @@
 import { RouterProvider, createMemoryHistory } from '@tanstack/react-router';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { agencyOwnerApi } from '../api/fakeApi.ts';
 import { AuthProvider } from '../auth/AuthProvider.tsx';
 import { fakeAuth, testSession } from '../auth/fakeAuth.ts';
 import i18n from '../i18n.ts';
@@ -22,8 +23,14 @@ beforeAll(() => {
   });
 });
 
+beforeEach(() => {
+  localStorage.clear();
+  agencyOwnerApi();
+});
+
 afterEach(async () => {
   cleanup();
+  vi.unstubAllGlobals();
   await i18n.changeLanguage('ar');
 });
 
@@ -104,15 +111,21 @@ describe('AppShell', () => {
   it('switches brand, and the chat line follows it', async () => {
     const user = userEvent.setup();
     await renderAt('/');
-    expect(screen.getByPlaceholderText('Ask your co-founder anything about Balesh')).toBeDefined();
+    expect(
+      await screen.findByPlaceholderText('Ask your co-founder anything about Balesh'),
+    ).toBeDefined();
     const [switcher] = screen.getAllByRole('combobox', { name: 'Brand' });
     if (!switcher) throw new Error('No brand switcher');
     switcher.focus();
     await user.keyboard('{Enter}');
-    await user.click(await screen.findByRole('option', { name: 'Example brand' }));
+    await user.click(await screen.findByRole('option', { name: 'Example café' }));
     expect(
-      screen.getByPlaceholderText('Ask your co-founder anything about Example brand'),
+      screen.getByPlaceholderText('Ask your co-founder anything about Example café'),
     ).toBeDefined();
+    // The choice is remembered on this device for the organisation.
+    expect(localStorage.getItem('amplify.brand.019aee00-0000-7000-8000-000000000001')).toBe(
+      '019aee00-0000-7000-8000-000000000102',
+    );
   });
 
   it('says plainly that the chat is not ready, instead of pretending to answer', async () => {

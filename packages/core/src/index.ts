@@ -1,4 +1,5 @@
 // Domain modules (ARCHITECTURE section 3). Modules import each other only through their index.ts.
 export * as audit from './audit/index.js';
 export * as autonomy from './autonomy/index.js';
+export * as brands from './brands/index.js';
 export * as identity from './identity/index.js';
