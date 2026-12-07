@@ -161,6 +161,8 @@ How it runs:
 
 Model use: every step defaults to `claude-opus-5-5` with adaptive thinking, configured per step in one file so a cheaper model can be tried per step once the eval suite shows it holds quality. The brand kit and system prompts are stable prefixes, so prompt caching cuts the cost of repeated calls within a cycle. Steps that are not waiting on a person (overnight research refresh, bulk re-scoring) go through the Message Batches API at half price. Refusals are handled with the API's server-side fallback option, and logged.
 
+In place since P1-05 (ADR 16): `ClaudeClient.run(call)` in `packages/agents/src/client.ts` is the only way an agent calls Claude. `packages/agents/src/models.ts` is the one config: the steps (`onboarding`, `research`, `strategist`, `ideation`, `critic`, `production`, `briefing`), the model, effort and token ceiling of each, the server-side fallback setting (`"default"`), the retry count (3) and list prices; `tests/model-ids.test.ts` fails if a model id appears anywhere else. A call streams, sends the brand context and then the agent's instructions as two cached system blocks, constrains the answer to a zod schema when one is given and checks it again, and returns `{ ok, output, usage }` or `{ ok: false, reason, usage }` with `reason` one of `refused`, `truncated`, `invalid_output` or `error`. The usage record carries the model asked for and the one that answered, tokens summed over every model that ran, the cost from list prices, latency, stop reason, refusal category and request id; it becomes the `agent_run` row when cycles arrive.
+
 ### Above the cycle: strategy and the brand brain
 
 ```mermaid

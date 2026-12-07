@@ -19,6 +19,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@amplify/shared": "0.0.0"
+    "@amplify/shared": "0.0.0",
+    "@anthropic-ai/sdk": "^1.17.0",
+    "zod": "^4.6.7"
   }
 }
