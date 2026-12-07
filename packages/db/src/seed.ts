@@ -9,7 +9,14 @@
 // links can point at the demo. The demo users cannot sign in until sign-in arrives (P0-14).
 import { createHash } from 'node:crypto';
 import type { PrismaClient } from './generated/prisma/client.js';
-import { FactSource, Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
+import {
+  FactSource,
+  Locale,
+  OrganizationKind,
+  Platform,
+  Register,
+  Role,
+} from './generated/prisma/enums.js';
 
 export const DEMO = {
   agency: {
@@ -108,6 +115,28 @@ export const DEMO = {
       unit: 'JOD',
       source: FactSource.website,
       checkedDaysAgo: 100,
+    },
+  ],
+  // Example audiences for the example café (P1-03): two audiences in two dialects, so the
+  // screens show that audiences never blend. Placeholders for a made-up brand.
+  audiences: [
+    {
+      id: '019aee00-0000-7000-8000-000000005001',
+      brand: '019aee00-0000-7000-8000-000000000102',
+      name: 'University students nearby',
+      language: Locale.ar,
+      dialect: 'ar-JO',
+      register: Register.casual,
+      platforms: [Platform.instagram, Platform.tiktok],
+    },
+    {
+      id: '019aee00-0000-7000-8000-000000005002',
+      brand: '019aee00-0000-7000-8000-000000000102',
+      name: 'Visitors from Egypt',
+      language: Locale.ar,
+      dialect: 'ar-EG',
+      register: Register.neutral,
+      platforms: [Platform.facebook, Platform.instagram],
     },
   ],
 } as const;
@@ -241,6 +270,33 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
       await tx.fact.upsert({
         where: { id: fact.id },
         create: { id: fact.id, ...fields },
+        update: fields,
+      });
+    }
+
+    // Audiences added since the last run go; the demo ones come back as they were.
+    await tx.audience.deleteMany({
+      where: {
+        orgId: { in: [DEMO.agency.id, DEMO.business.id] },
+        id: { notIn: DEMO.audiences.map((audience) => audience.id) },
+      },
+    });
+    for (const audience of DEMO.audiences) {
+      const fields = {
+        orgId: DEMO.agency.id,
+        brandId: audience.brand,
+        name: audience.name,
+        language: audience.language,
+        dialect: audience.dialect,
+        register: audience.register,
+        platforms: [...audience.platforms],
+        toneNotes: null,
+        examplePosts: [],
+        archivedAt: null,
+      };
+      await tx.audience.upsert({
+        where: { id: audience.id },
+        create: { id: audience.id, ...fields },
         update: fields,
       });
     }

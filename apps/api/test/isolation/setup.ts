@@ -52,11 +52,12 @@ export function demoFixture(app: INestApplication): IsolationFixture {
       memberId: agencyOwner.id,
       // The agency's editor: a member any admin may change or remove.
       params: {
-        // The example café: the demo facts belong to it.
+        // The example café: the demo facts and audiences belong to it.
         brandId: DEMO.agency.brands[1].id,
         memberId: DEMO.users[1].memberships[0].id,
         invitationId: DEMO.invitations[0].id,
         factId: DEMO.facts[0].id,
+        audienceId: DEMO.audiences[0].id,
       },
     },
     attacker: {

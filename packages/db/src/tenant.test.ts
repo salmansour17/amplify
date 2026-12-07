@@ -4,6 +4,7 @@ import {
   ActorType,
   AutonomyFeature,
   FactSource,
+  Locale,
   OrganizationKind,
   Role,
   createDbClient,
@@ -278,6 +279,37 @@ describe.skipIf(!url)('row-level security', () => {
     );
   });
 
+  it('keeps audiences to their organisation, with a dialect that fits the language', async () => {
+    const audience = (orgId: string, brandId: string, dialect = 'ar-JO') => ({
+      orgId,
+      brandId,
+      name: 'Students',
+      language: Locale.ar,
+      dialect,
+    });
+    const theirs = await db.audience.create({ data: audience(id.orgB, id.brandB) });
+    await asA(async (tx) => {
+      await tx.audience.create({ data: audience(id.orgA, id.brandA) });
+      expect(await tx.audience.findUnique({ where: { id: theirs.id } })).toBeNull();
+    });
+    await expect(
+      asA((tx) => tx.audience.create({ data: audience(id.orgB, id.brandB) })),
+    ).rejects.toThrow(/row-level security/);
+    await expect(db.audience.create({ data: audience(id.orgA, id.brandB) })).rejects.toThrow(
+      /audiences_brand_id_org_id_fkey|Foreign key/,
+    );
+    // The database itself refuses a dialect of another language, or none.
+    for (const dialect of ['en-GB', '', 'ar']) {
+      await expect(
+        db.audience.create({ data: audience(id.orgA, id.brandA, dialect) }),
+        dialect,
+      ).rejects.toThrow(/audiences_dialect_fits_language|check constraint/);
+    }
+    await expect(
+      asA((tx) => tx.audience.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -316,6 +348,7 @@ describe.skipIf(!url)('row-level security', () => {
       WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname <> '_prisma_migrations'
       ORDER BY c.relname`;
     expect(tables.map((t) => t.table)).toEqual([
+      'audiences',
       'audit_events',
       'autonomy_pauses',
       'autonomy_settings',

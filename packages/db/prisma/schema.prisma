@@ -75,6 +75,7 @@ model Organization {
   autonomy    AutonomySetting[]
   pauses      AutonomyPause[]
   facts       Fact[]
+  audiences   Audience[]
 
   @@map("organizations")
 }
@@ -134,6 +135,7 @@ model Brand {
   updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   facts      Fact[]
+  audiences  Audience[]
 
   @@unique([id, orgId])
   @@index([orgId])
@@ -189,6 +191,51 @@ model Fact {
 // ---------------------------------------------------------------------------
 // audit
 // ---------------------------------------------------------------------------
+
+/// How formally a brand speaks to an audience (P1-03).
+enum Register {
+  formal
+  neutral
+  casual
+}
+
+/// Where a brand reaches an audience (P1-03).
+enum Platform {
+  instagram
+  facebook
+  tiktok
+  linkedin
+  x
+  youtube
+  whatsapp
+  email
+}
+
+/// One audience of a brand (P1-03): who it speaks to, in which language and dialect, how
+/// formally, where, and how it sounds. Agents write for one audience at a time, so audiences
+/// never blend.
+model Audience {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  orgId        String       @map("org_id") @db.Uuid
+  brandId      String       @map("brand_id") @db.Uuid
+  name         String
+  language     Locale
+  /// A BCP 47 style tag such as "ar-JO"; the database checks it fits the language.
+  dialect      String
+  register     Register     @default(neutral)
+  platforms    Platform[]
+  toneNotes    String?      @map("tone_notes")
+  /// A few posts that sound right for this audience, written or approved by the team.
+  examplePosts String[]     @map("example_posts")
+  archivedAt   DateTime?    @map("archived_at") @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@index([orgId, brandId])
+  @@map("audiences")
+}
 
 enum ActorType {
   user

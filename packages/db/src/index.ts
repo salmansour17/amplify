@@ -6,6 +6,7 @@ import { PrismaClient } from './generated/prisma/client.js';
 
 export { Prisma, PrismaClient } from './generated/prisma/client.js';
 export type {
+  Audience,
   AuditEvent,
   AutonomyPause,
   AutonomySetting,
@@ -22,6 +23,8 @@ export {
   FactSource,
   Locale,
   OrganizationKind,
+  Platform,
+  Register,
   Role,
 } from './generated/prisma/enums.js';
 export { withTenant, withUser } from './tenant.js';

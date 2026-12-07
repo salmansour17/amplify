@@ -1,3 +1,4 @@
+import type { AudienceLanguage, Dialect, Platform, Register } from '@amplify/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { apiRequest } from './client.ts';
@@ -171,6 +172,70 @@ export function useFactMutations(orgId: string, brandId: string) {
     }),
     retire: useMutation({
       mutationFn: (id: string) => api<Fact>(`${base}/${id}/retire`, { method: 'POST' }),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+export interface Audience {
+  id: string;
+  brandId: string;
+  name: string;
+  language: AudienceLanguage;
+  dialect: Dialect;
+  register: Register;
+  platforms: Platform[];
+  toneNotes: string | null;
+  examplePosts: string[];
+  archived: boolean;
+}
+
+export interface AudienceInput {
+  name: string;
+  language: AudienceLanguage;
+  dialect: Dialect;
+  register: Register;
+  platforms: Platform[];
+  toneNotes: string;
+  examplePosts: string[];
+}
+
+const audiencesKey = (orgId: string, brandId: string) =>
+  ['orgs', orgId, 'brands', brandId, 'audiences'] as const;
+
+/** A brand's audiences, archived ones included; the screen splits them (P1-03). */
+export function useAudiences(orgId: string | undefined, brandId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: audiencesKey(orgId ?? '', brandId ?? ''),
+    queryFn: () =>
+      api<Audience[]>(`/orgs/${orgId ?? ''}/brands/${brandId ?? ''}/audiences?archived=true`),
+    enabled: orgId !== undefined && brandId !== undefined,
+  });
+}
+
+/** Adds, changes, archives or restores an audience, then refreshes the list. */
+export function useAudienceMutations(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: audiencesKey(orgId, brandId) });
+  const base = `/orgs/${orgId}/brands/${brandId}/audiences`;
+  return {
+    create: useMutation({
+      mutationFn: (input: AudienceInput) => api<Audience>(base, { method: 'POST', body: input }),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, ...input }: AudienceInput & { id: string }) =>
+        api<Audience>(`${base}/${id}`, { method: 'PATCH', body: input }),
+      onSuccess: refresh,
+    }),
+    archive: useMutation({
+      mutationFn: (id: string) => api<Audience>(`${base}/${id}/archive`, { method: 'POST' }),
+      onSuccess: refresh,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => api<Audience>(`${base}/${id}/restore`, { method: 'POST' }),
       onSuccess: refresh,
     }),
   };
