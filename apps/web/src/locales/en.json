@@ -341,7 +341,9 @@
   "brain": {
     "tabs": {
       "facts": "Facts",
-      "audiences": "Audiences"
+      "audiences": "Audiences",
+      "kit": "Voice and rules",
+      "agents": "What agents see"
     }
   },
   "audiences": {
@@ -402,6 +404,49 @@
     },
     "loadFailed": {
       "title": "Audiences did not load",
+      "body": "Check your connection and reload the page."
+    }
+  },
+  "kit": {
+    "intro": "Every agent reads this before it writes anything for the brand. Lists take one item per line.",
+    "voiceTitle": "Voice",
+    "voice": "How the brand sounds",
+    "voiceHint": "A few sentences, as you would brief a new copywriter.",
+    "voiceDo": "The voice does",
+    "voiceDont": "The voice never does",
+    "onePerLine": "One per line",
+    "guardrailsTitle": "Guardrails",
+    "bannedPhrases": "Words and phrases never to use",
+    "bannedPhrasesHint": "One per line. Any draft that contains one is stopped before you see it.",
+    "rules": "Rules for every draft",
+    "rulesHint": "One per line, for example: Never compare prices with competitors.",
+    "hashtagLimit": "Most hashtags per post",
+    "hashtagLimitHint": "Leave empty for the platform's own limit.",
+    "visualTitle": "Visual identity",
+    "colors": "Brand colours",
+    "colorsHint": "One per line, as #RRGGBB.",
+    "fonts": "Fonts",
+    "imageStyle": "Image style",
+    "imageStyleHint": "Light, setting, people, and what to avoid.",
+    "competitorsTitle": "Competitors",
+    "noCompetitors": "No competitors listed yet.",
+    "addCompetitor": "Add a competitor",
+    "removeCompetitor": "Remove",
+    "competitorName": "Competitor {{number}}",
+    "competitorWebsite": "Website",
+    "competitorNotes": "Notes",
+    "save": "Save",
+    "saved": "Saved. Agents use this from their next run.",
+    "failed": "That did not save. Check the fields and try again.",
+    "problems": {
+      "hashtags": "Enter a whole number from 0 to 30, or leave it empty.",
+      "colors": "Write each colour as # and six letters or digits, at most 8 colours.",
+      "competitors": "Give each competitor a name, or remove the row."
+    },
+    "agentViewTitle": "What agents see",
+    "agentViewIntro": "This is the exact text every agent reads about the brand: the kit, the active audiences and only the facts that are checked and current.",
+    "loadFailed": {
+      "title": "This did not load",
       "body": "Check your connection and reload the page."
     }
   }

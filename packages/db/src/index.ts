@@ -11,6 +11,7 @@ export type {
   AutonomyPause,
   AutonomySetting,
   Brand,
+  BrandKit,
   Fact,
   Invitation,
   Membership,

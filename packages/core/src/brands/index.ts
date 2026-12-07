@@ -1,6 +1,6 @@
-// brands: the brand brain (docs/ARCHITECTURE.md section 3). Since P1-01, the brands themselves:
-// create, rename, archive and restore; and the facts ledger since P1-02; audiences since P1-03. The voice
-// guide follows in P1-04. Uses identity for the organisation, and writes to audit like every module.
+// brands: the brand brain (docs/ARCHITECTURE.md section 3). The brands themselves (P1-01), the
+// facts ledger (P1-02), audiences (P1-03), and the brand kit with the brand context every agent
+// reads (P1-04). Uses identity for the organisation, and writes to audit like every module.
 export { CreateBrandInput, UpdateBrandInput } from './schemas.js';
 export {
   archiveBrand,
@@ -38,3 +38,4 @@ export {
   updateAudience,
 } from './audiences.js';
 export type { AudienceView } from './audiences.js';
+export { BrandKitInput, brandContext, brandContextText, getBrandKit, saveBrandKit } from './kit.js';

@@ -76,6 +76,7 @@ model Organization {
   pauses      AutonomyPause[]
   facts       Fact[]
   audiences   Audience[]
+  brandKits   BrandKit[]
 
   @@map("organizations")
 }
@@ -136,6 +137,7 @@ model Brand {
   org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   facts      Fact[]
   audiences  Audience[]
+  kit        BrandKit?
 
   @@unique([id, orgId])
   @@index([orgId])
@@ -235,6 +237,34 @@ model Audience {
 
   @@index([orgId, brandId])
   @@map("audiences")
+}
+
+/// A brand's kit (P1-04): voice guide, guardrails, visual identity and competitors. One per
+/// brand; no row means an empty kit. Every agent reads it (packages/agents renderBrandContext).
+model BrandKit {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  orgId         String       @map("org_id") @db.Uuid
+  brandId       String       @map("brand_id") @db.Uuid
+  voice         String?
+  voiceDo       String[]     @map("voice_do")
+  voiceDont     String[]     @map("voice_dont")
+  /// The guardrail engine refuses any draft that contains one of these.
+  bannedPhrases String[]     @map("banned_phrases")
+  rules         String[]
+  hashtagLimit  Int?         @map("hashtag_limit")
+  colors        String[]
+  fonts         String[]
+  imageStyle    String?      @map("image_style")
+  /// A list of { name, website, notes }, checked by the brands module.
+  competitors   Json         @default("[]")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  brand         Brand        @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@unique([brandId, orgId])
+  @@index([orgId])
+  @@map("brand_kits")
 }
 
 enum ActorType {
