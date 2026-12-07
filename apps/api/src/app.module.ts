@@ -17,7 +17,11 @@ import { MailModule } from './mail/index.js';
 import { MeController } from './me/me.controller.js';
 import { InvitationsController } from './orgs/invitations.controller.js';
 import { OrgsController } from './orgs/orgs.controller.js';
+import { CalendarController } from './cycles/calendar.controller.js';
+import { CYCLE_AGENTS, cycleAgentsFor } from './cycles/cycle-agents.js';
+import { CyclesController } from './cycles/cycles.controller.js';
 import { PlansController } from './strategy/plans.controller.js';
+import { TodayController } from './today/today.controller.js';
 import { STRATEGIST, strategistFor } from './strategy/strategist.js';
 import { TenancyModule } from './tenancy/index.js';
 
@@ -36,10 +40,14 @@ import { TenancyModule } from './tenancy/index.js';
     BrandKitController,
     BrainReviewController,
     PlansController,
+    CyclesController,
+    CalendarController,
+    TodayController,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ErrorFilter },
     { provide: STRATEGIST, useFactory: () => strategistFor() },
+    { provide: CYCLE_AGENTS, useFactory: () => cycleAgentsFor() },
   ],
 })
 export class AppModule {}

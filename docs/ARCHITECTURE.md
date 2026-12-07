@@ -165,6 +165,8 @@ In place since P1-05 (ADR 16): `ClaudeClient.run(call)` in `packages/agents/src/
 
 In place since P1-09 (ADR 18): the strategist (`packages/agents/src/strategist.ts`) writes a monthly plan against `StrategyPlanSchema`; without a Claude key the API uses `demoPlan`, built by code from the brand context. `checkPlan` (`packages/agents/src/guardrails/plan.ts`) flags key dates without a source or outside the month, numbers no checked fact supports, and unknown audiences. Plans live in `strategy_plans`, owned by the `strategy` module: draft, edited, approved, reopened.
 
+In place since the demo batch (ADR 18), a thin version of this engine: `cycles` owns `cycles` and `cycle_ideas`, `content` owns `content_items`. Starting a cycle needs an approved plan; ideation and the critic run (Claude, or the demo writers in `packages/agents/src/cycle.ts`), and the cycle waits at gate 1 with the critic's picks selected. Approving ideas runs production; each draft passes `checkDraft` (banned phrases, hashtag limit, numbers without a checked fact, platform caption limits) and the cycle waits at gate 2. Approving drafts schedules them across the week. Agents run in the API between transactions, not yet on the queue; there are no agent run records, retries or server-sent events yet (P2-08, P2-09). The calendar and Today read approved posts and the cycles waiting at a gate.
+
 ### Above the cycle: strategy and the brand brain
 
 ```mermaid

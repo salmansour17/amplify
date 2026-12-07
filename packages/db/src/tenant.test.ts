@@ -4,6 +4,7 @@ import {
   ActorType,
   AutonomyFeature,
   BrainSection,
+  CycleSource,
   PlanSource,
   FactSource,
   Locale,
@@ -387,6 +388,79 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it('keeps cycles, their ideas and posts to their organisation', async () => {
+    const planOf = (orgId: string, brandId: string) =>
+      db.strategyPlan.create({
+        data: { orgId, brandId, month: new Date('2025-01-01'), source: PlanSource.demo, plan: {} },
+      });
+    const cycleOf = async (orgId: string, brandId: string) => {
+      const plan = await planOf(orgId, brandId);
+      const cycle = await db.cycle.create({
+        data: {
+          orgId,
+          brandId,
+          planId: plan.id,
+          weekStart: new Date('2025-01-05'),
+          source: CycleSource.demo,
+        },
+      });
+      const idea = await db.cycleIdea.create({
+        data: { orgId, cycleId: cycle.id, position: 0, idea: {}, review: {} },
+      });
+      const post = await db.contentItem.create({
+        data: {
+          orgId,
+          brandId,
+          cycleId: cycle.id,
+          ideaId: idea.id,
+          platform: 'instagram',
+          format: 'static',
+          caption: 'x',
+        },
+      });
+      return { plan, cycle, idea, post };
+    };
+    const theirs = await cycleOf(id.orgB, id.brandB);
+    const ours = await cycleOf(id.orgA, id.brandA);
+    await asA(async (tx) => {
+      expect(await tx.cycle.findUnique({ where: { id: theirs.cycle.id } })).toBeNull();
+      expect(await tx.cycleIdea.findUnique({ where: { id: theirs.idea.id } })).toBeNull();
+      expect(await tx.contentItem.findUnique({ where: { id: theirs.post.id } })).toBeNull();
+      expect(await tx.contentItem.count({ where: { id: ours.post.id } })).toBe(1);
+    });
+    // Another organisation's plan, cycle or idea cannot be linked.
+    await expect(
+      db.cycle.create({
+        data: {
+          orgId: id.orgA,
+          brandId: id.brandA,
+          planId: theirs.plan.id,
+          weekStart: new Date('2025-01-12'),
+          source: CycleSource.demo,
+        },
+      }),
+    ).rejects.toThrow(/cycles_plan_id_org_id_fkey|Foreign key/);
+    await expect(
+      db.cycleIdea.create({
+        data: { orgId: id.orgA, cycleId: theirs.cycle.id, position: 1, idea: {}, review: {} },
+      }),
+    ).rejects.toThrow(/cycle_ideas_cycle_id_org_id_fkey|Foreign key/);
+    await expect(
+      db.cycle.create({
+        data: {
+          orgId: id.orgA,
+          brandId: id.brandA,
+          planId: ours.plan.id,
+          weekStart: new Date('2025-01-07'),
+          source: CycleSource.demo,
+        },
+      }),
+    ).rejects.toThrow(/cycles_week_starts_sunday|check constraint/);
+    await expect(
+      asA((tx) => tx.contentItem.deleteMany({ where: { orgId: id.orgA } })),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -432,6 +506,9 @@ describe.skipIf(!url)('row-level security', () => {
       'brain_reviews',
       'brand_kits',
       'brands',
+      'content_items',
+      'cycle_ideas',
+      'cycles',
       'facts',
       'invitations',
       'memberships',

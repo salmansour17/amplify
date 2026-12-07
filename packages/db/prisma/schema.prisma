@@ -47,18 +47,20 @@ enum Locale {
 /// A person who can sign in. The id is the Supabase Auth user id, so it is never generated here.
 /// Not tenant-owned: one person can belong to several organisations through memberships.
 model User {
-  id            String         @id @db.Uuid
-  email         String         @unique
-  name          String?
-  locale        Locale         @default(ar)
-  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-  memberships   Membership[]
-  invitations   Invitation[]
-  facts         Fact[]
-  reviews       BrainReview[]
-  plansMade     StrategyPlan[] @relation("PlanCreator")
-  plansApproved StrategyPlan[] @relation("PlanApprover")
+  id              String         @id @db.Uuid
+  email           String         @unique
+  name            String?
+  locale          Locale         @default(ar)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships     Membership[]
+  invitations     Invitation[]
+  facts           Fact[]
+  reviews         BrainReview[]
+  plansMade       StrategyPlan[] @relation("PlanCreator")
+  plansApproved   StrategyPlan[] @relation("PlanApprover")
+  cyclesStarted   Cycle[]
+  contentApproved ContentItem[]  @relation("ContentApprover")
 
   @@map("users")
 }
@@ -82,6 +84,9 @@ model Organization {
   brandKits     BrandKit[]
   reviews       BrainReview[]
   strategyPlans StrategyPlan[]
+  cycles        Cycle[]
+  cycleIdeas    CycleIdea[]
+  contentItems  ContentItem[]
 
   @@map("organizations")
 }
@@ -145,6 +150,8 @@ model Brand {
   kit        BrandKit?
   reviews    BrainReview[]
   plans      StrategyPlan[]
+  cycles     Cycle[]
+  content    ContentItem[]
 
   @@unique([id, orgId])
   @@index([orgId])
@@ -409,7 +416,111 @@ model StrategyPlan {
   brand      Brand        @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
   creator    User?        @relation("PlanCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   approver   User?        @relation("PlanApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+  cycles     Cycle[]
 
+  @@unique([id, orgId])
   @@unique([orgId, brandId, month])
   @@map("strategy_plans")
+}
+
+enum CycleState {
+  awaiting_idea_approval
+  awaiting_draft_approval
+  scheduled
+}
+
+enum CycleSource {
+  claude
+  demo
+}
+
+/// A brand's weekly content cycle (Phase 2, demo scope): ideas from the approved plan, the
+/// critic's review, then drafts, with a person approving at both gates.
+model Cycle {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  orgId     String        @map("org_id") @db.Uuid
+  brandId   String        @map("brand_id") @db.Uuid
+  planId    String        @map("plan_id") @db.Uuid
+  /// The first day (a Sunday) of the cycle's week.
+  weekStart DateTime      @map("week_start") @db.Date
+  state     CycleState    @default(awaiting_idea_approval)
+  source    CycleSource
+  createdBy String?       @map("created_by") @db.Uuid
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org       Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  brand     Brand         @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+  plan      StrategyPlan  @relation(fields: [planId, orgId], references: [id, orgId], onDelete: Cascade)
+  creator   User?         @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  ideas     CycleIdea[]
+  content   ContentItem[]
+
+  @@unique([id, orgId])
+  @@unique([orgId, brandId, weekStart])
+  @@map("cycles")
+}
+
+/// One idea of a cycle with the critic's review. Selected ideas go on to production.
+model CycleIdea {
+  id       String        @id @default(uuid(7)) @db.Uuid
+  orgId    String        @map("org_id") @db.Uuid
+  cycleId  String        @map("cycle_id") @db.Uuid
+  position Int
+  /// The idea, as `Idea` in @amplify/shared.
+  idea     Json
+  /// The critic's review, as `CriticReview` in @amplify/shared.
+  review   Json
+  selected Boolean       @default(false)
+  org      Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  cycle    Cycle         @relation(fields: [cycleId, orgId], references: [id, orgId], onDelete: Cascade)
+  content  ContentItem[]
+
+  @@unique([id, orgId])
+  @@index([orgId, cycleId])
+  @@map("cycle_ideas")
+}
+
+enum ContentFormat {
+  carousel
+  reel
+  static
+  text
+}
+
+enum ContentStatus {
+  draft
+  approved
+}
+
+/// A post: a draft from production, approved at the second gate and given a time on the
+/// calendar.
+model ContentItem {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  orgId        String        @map("org_id") @db.Uuid
+  brandId      String        @map("brand_id") @db.Uuid
+  cycleId      String        @map("cycle_id") @db.Uuid
+  ideaId       String        @map("idea_id") @db.Uuid
+  platform     Platform
+  format       ContentFormat
+  caption      String
+  hashtags     String[]
+  slides       String[]
+  dataRequests String[]      @map("data_requests")
+  /// Guardrail findings on the draft as it is now.
+  findings     Json          @default("[]")
+  status       ContentStatus @default(draft)
+  scheduledFor DateTime?     @map("scheduled_for") @db.Timestamptz(3)
+  approvedBy   String?       @map("approved_by") @db.Uuid
+  approvedAt   DateTime?     @map("approved_at") @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  org          Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  brand        Brand         @relation(fields: [brandId, orgId], references: [id, orgId], onDelete: Cascade)
+  cycle        Cycle         @relation(fields: [cycleId, orgId], references: [id, orgId], onDelete: Cascade)
+  idea         CycleIdea     @relation(fields: [ideaId, orgId], references: [id, orgId], onDelete: Cascade)
+  approver     User?         @relation("ContentApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  @@index([orgId, brandId, scheduledFor])
+  @@index([orgId, cycleId])
+  @@map("content_items")
 }

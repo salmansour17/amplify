@@ -21,6 +21,10 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 import { AppShell } from './shell/AppShell.tsx';
 import { StrategyPage } from './strategy/StrategyPage.tsx';
+import { CalendarPage } from './calendar/CalendarPage.tsx';
+import { CyclePage } from './cycles/CyclePage.tsx';
+import { CyclesPage } from './cycles/CyclesPage.tsx';
+import { TodayPage } from './today/TodayPage.tsx';
 
 interface RouterContext {
   /** API data for the signed-in pages (P1-01): one cache per router. */
@@ -66,7 +70,7 @@ const page = (id: Parameters<typeof PlaceholderPage>[0]['id']) =>
 const todayRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/',
-  component: page('today'),
+  component: TodayPage,
 });
 const strategyRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -76,12 +80,21 @@ const strategyRoute = createRoute({
 const cyclesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/cycles',
-  component: page('cycles'),
+  component: CyclesPage,
+});
+/** One weekly cycle with its two approval gates. */
+const cycleRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/cycles/$cycleId',
+  component: function CycleRoute() {
+    const { cycleId } = cycleRoute.useParams();
+    return <CyclePage cycleId={cycleId} />;
+  },
 });
 const calendarRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/calendar',
-  component: page('calendar'),
+  component: CalendarPage,
 });
 const approvalsRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -146,6 +159,7 @@ export const routeTree = rootRoute.addChildren([
     todayRoute,
     strategyRoute,
     cyclesRoute,
+    cycleRoute,
     calendarRoute,
     approvalsRoute,
     brandRoute,

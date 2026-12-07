@@ -341,6 +341,10 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
     });
 
     // The demo brands start without monthly plans, so the demo shows the strategist write one.
+    // Cycles (with their ideas and posts) go with them.
+    await tx.cycle.deleteMany({
+      where: { orgId: { in: [DEMO.agency.id, DEMO.business.id] } },
+    });
     await tx.strategyPlan.deleteMany({
       where: { orgId: { in: [DEMO.agency.id, DEMO.business.id] } },
     });

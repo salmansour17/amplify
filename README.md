@@ -52,6 +52,10 @@ Packages are written in TypeScript and compiled to `dist` by `npm run build`. Du
 
 The demo data (`packages/db/src/seed.ts`) is one agency, "Demo agency", with three brands (Balesh from the prototype, "Example café" and "Example clinic"), and one business, "Demo business", with "Example shop". It has four demo users: the agency's owner, editor and client reviewer, and the business owner. Everything except Balesh is a labelled placeholder, and the ids are fixed, so running the seed again restores the demo without duplicates. It refuses to run when `NODE_ENV` is `production`. The demo users have no Supabase accounts. To show the app locally without Supabase, set `DEMO_SIGN_IN=true` and `VITE_DEMO_SIGN_IN=true` in `.env` and leave the Supabase values empty: the sign-in page then offers one button per demo user (ADR 17). Never set them on staging or production.
 
+### Run the demo
+
+After `npm run setup` once, `npm run demo` builds the API and starts it with the web app, with demo sign-in on and Supabase off (ADR 17). Open http://localhost:5173 and choose who to sign in as. Without `ANTHROPIC_API_KEY` the agents use their prepared demo output, labelled as such (ADR 18). The loop to show: Today, then Strategy (write and approve next month's plan), then Cycles (start next week's cycle, choose ideas, approve the drafts), then Calendar and Today again. `npm run db:seed` resets the demo. Never use it on staging or production.
+
 ### Sign-in
 
 Sign-in uses a Supabase project. Put its values in `.env` at the repository root (never in a commit):

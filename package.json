@@ -30,7 +30,8 @@
     "db:migrate": "npm run migrate:deploy -w @amplify/db",
     "db:seed": "tsc -b packages/db/tsconfig.build.json && node packages/db/dist/seed-cli.js",
     "db:check": "tsc -b packages/db/tsconfig.build.json && node packages/db/dist/check-cli.js",
-    "setup": "npm run db:up && npm run db:migrate && npm run db:seed"
+    "setup": "npm run db:up && npm run db:migrate && npm run db:seed",
+    "demo": "node scripts/demo.mjs"
   },
   "engines": {
     "node": ">=22"
