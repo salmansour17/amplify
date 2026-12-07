@@ -8,18 +8,21 @@ import { startApp } from './isolation/setup.js';
 describe('cross-origin calls', () => {
   let app: INestApplication;
   let base: string;
-  const previous = process.env.APP_URL;
+  const previous = { app: process.env.APP_URL, preview: process.env.APP_PREVIEW_HOST };
 
   beforeAll(async () => {
     process.env.APP_URL = 'https://web.example/';
+    process.env.APP_PREVIEW_HOST = 'previews.example';
     app = await startApp({ imports: [TenancyModule], controllers: [HealthController] });
     base = await app.getUrl();
   });
 
   afterAll(async () => {
     await app.close();
-    if (previous === undefined) delete process.env.APP_URL;
-    else process.env.APP_URL = previous;
+    if (previous.app === undefined) delete process.env.APP_URL;
+    else process.env.APP_URL = previous.app;
+    if (previous.preview === undefined) delete process.env.APP_PREVIEW_HOST;
+    else process.env.APP_PREVIEW_HOST = previous.preview;
   });
 
   const preflight = (origin: string) =>
@@ -42,5 +45,24 @@ describe('cross-origin calls', () => {
   it('gives any other site no permission', async () => {
     const response = await preflight('https://evil.example');
     expect(response.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
+  it('lets a pull request preview call the API (P0-20)', async () => {
+    const response = await preflight('https://pr-42.previews.example');
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      'https://pr-42.previews.example',
+    );
+  });
+
+  it('refuses look-alikes of the preview host', async () => {
+    for (const origin of [
+      'http://pr-42.previews.example',
+      'https://previews.example.evil.example',
+      'https://evilpreviews.example',
+      'https://a.b.previews.example',
+    ]) {
+      const response = await preflight(origin);
+      expect(response.headers.get('access-control-allow-origin'), origin).toBeNull();
+    }
   });
 });

@@ -1,0 +1,59 @@
+# A preview of the web app for every pull request (P0-20), at pr-<number>.<pages host>, talking
+# to the staging API and sign-in. The API and the database are shared with staging: a pull
+# request with a migration is previewed against staging's current schema until it merges.
+#
+# Runs on pull_request, never pull_request_target, so code from a pull request never sees the
+# secrets of a run it did not come from. Pull requests from forks get no secrets and are skipped,
+# as is everything until staging exists (STAGING_ENABLED, see deploy-staging.yml).
+name: Preview
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web preview
+    if: >-
+      vars.STAGING_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the web app
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build -w @amplify/web
+
+      - name: Deploy the preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: pr-${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          STAGING_WEB_URL: ${{ vars.STAGING_WEB_URL }}
+        run: |
+          npx --yes wrangler@4.171.0 pages deploy apps/web/dist \
+            --project-name amplify-staging --branch "$BRANCH" --commit-hash "$SHA"
+          host="${STAGING_WEB_URL#https://}"
+          echo "Preview: https://$BRANCH.$host" >> "$GITHUB_STEP_SUMMARY"

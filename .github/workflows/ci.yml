@@ -97,3 +97,17 @@ jobs:
         run: |
           terraform init -backend=false -input=false
           terraform validate
+
+  # The deploy and preview workflows (P0-20) run only once staging exists, so a mistake in them
+  # would hide until then. actionlint checks every workflow, and their shell steps, now.
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lint the workflows
+        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
+        with:
+          args: -color

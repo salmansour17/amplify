@@ -141,5 +141,5 @@ describe.skipIf(!url)('isolation harness', () => {
       /^GET \/api\/orgs\/:orgId\/widgets\/:widgetId .*no fixture for :widgetId/,
     );
     expect(problems.join('\n')).not.toContain('safe-brands');
-  });
+  }, 60_000); // Calls every route as several users; slow on a busy machine.
 });

@@ -1,6 +1,7 @@
 # The staging API on Fly.io (P0-19). From the repository root:
 #   fly deploy --config infra/fly/api.toml --remote-only --ha=false
-# Secrets (fly secrets set, never in this file): DATABASE_URL, SUPABASE_URL, APP_URL.
+# Secrets (fly secrets set, never in this file): DATABASE_URL, SUPABASE_URL, APP_URL,
+# APP_PREVIEW_HOST. The deploy sets GIT_SHA. CI deploys on every merge (P0-20).
 # See docs/STAGING.md.
 app = "amplify-staging-api"
 primary_region = "fra"
