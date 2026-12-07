@@ -191,7 +191,10 @@ export async function listScheduled(
 }
 
 export const MarkPostedInput = z.strictObject({
-  url: z.url({ protocol: /^https$/ }).max(2000).optional(),
+  url: z
+    .url({ protocol: /^https$/ })
+    .max(2000)
+    .optional(),
 });
 export type MarkPostedInput = z.infer<typeof MarkPostedInput>;
 
