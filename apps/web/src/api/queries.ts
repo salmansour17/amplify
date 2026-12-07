@@ -27,9 +27,30 @@ export function roleAtLeast(role: Role | undefined, minimum: Role): boolean {
   return role !== undefined && ROLES.indexOf(role) >= ROLES.indexOf(minimum);
 }
 
+export type FactStatus = 'verified' | 'unverified' | 'expired' | 'retired';
+
+export interface Fact {
+  id: string;
+  brandId: string;
+  claim: string;
+  value: string;
+  unit: string | null;
+  source: 'team' | 'website' | 'document' | 'research';
+  sourceDetail: string | null;
+  verifiedAt: string | null;
+  expiresAt: string | null;
+  status: FactStatus;
+}
+
+export interface FactQuestion {
+  reason: 'expired' | 'unverified';
+  fact: Fact;
+}
+
 export const queryKeys = {
   me: ['me'] as const,
   brands: (orgId: string) => ['orgs', orgId, 'brands'] as const,
+  facts: (orgId: string, brandId: string) => ['orgs', orgId, 'brands', brandId, 'facts'] as const,
 };
 
 /** Calls the API as the signed-in person; the hooks below are built on it. */
@@ -95,6 +116,61 @@ export function useBrandMutations(orgId: string) {
     }),
     restore: useMutation({
       mutationFn: (id: string) => api<Brand>(`${base}/${id}/restore`, { method: 'POST' }),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+/** A brand's facts and the questions they raise (P1-02). */
+export function useFacts(orgId: string | undefined, brandId: string | undefined) {
+  const api = useApi();
+  const base = `/orgs/${orgId ?? ''}/brands/${brandId ?? ''}`;
+  const enabled = orgId !== undefined && brandId !== undefined;
+  const key = queryKeys.facts(orgId ?? '', brandId ?? '');
+  return {
+    facts: useQuery({
+      queryKey: [...key, 'list'],
+      queryFn: () => api<Fact[]>(`${base}/facts`),
+      enabled,
+    }),
+    questions: useQuery({
+      queryKey: [...key, 'questions'],
+      queryFn: () => api<FactQuestion[]>(`${base}/questions`),
+      enabled,
+    }),
+  };
+}
+
+export interface NewFact {
+  claim: string;
+  value: string;
+  unit?: string;
+  sourceDetail?: string;
+  expiresInDays?: number | null;
+}
+
+/** Adds, corrects, confirms or retires a fact, then refreshes the facts and the questions. */
+export function useFactMutations(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: queryKeys.facts(orgId, brandId) });
+  const base = `/orgs/${orgId}/brands/${brandId}/facts`;
+  return {
+    add: useMutation({
+      mutationFn: (input: NewFact) => api<Fact>(base, { method: 'POST', body: input }),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, ...input }: { id: string; value: string }) =>
+        api<Fact>(`${base}/${id}`, { method: 'PATCH', body: input }),
+      onSuccess: refresh,
+    }),
+    confirm: useMutation({
+      mutationFn: (id: string) => api<Fact>(`${base}/${id}/confirm`, { method: 'POST' }),
+      onSuccess: refresh,
+    }),
+    retire: useMutation({
+      mutationFn: (id: string) => api<Fact>(`${base}/${id}/retire`, { method: 'POST' }),
       onSuccess: refresh,
     }),
   };

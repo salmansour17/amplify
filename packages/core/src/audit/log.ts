@@ -20,6 +20,10 @@ export const AUDIT_ACTIONS = [
   'brand.updated',
   'brand.archived',
   'brand.restored',
+  'fact.added',
+  'fact.updated',
+  'fact.confirmed',
+  'fact.retired',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

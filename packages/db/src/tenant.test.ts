@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ActorType,
   AutonomyFeature,
+  FactSource,
   OrganizationKind,
   Role,
   createDbClient,
@@ -249,6 +250,34 @@ describe.skipIf(!url)('row-level security', () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it("keeps facts to their organisation and their organisation's brands, never deleted", async () => {
+    const fact = (orgId: string, brandId: string) => ({
+      orgId,
+      brandId,
+      claim: 'Branches',
+      value: '3',
+      source: FactSource.team,
+    });
+    const theirs = await db.fact.create({ data: fact(id.orgB, id.brandB) });
+    await asA(async (tx) => {
+      await tx.fact.create({ data: fact(id.orgA, id.brandA) });
+      expect(await tx.fact.findUnique({ where: { id: theirs.id } })).toBeNull();
+      expect(
+        (await tx.fact.updateMany({ where: { id: theirs.id }, data: { value: '4' } })).count,
+      ).toBe(0);
+    });
+    await expect(asA((tx) => tx.fact.create({ data: fact(id.orgB, id.brandB) }))).rejects.toThrow(
+      /row-level security/,
+    );
+    // Even the system role cannot file a fact under another organisation's brand.
+    await expect(db.fact.create({ data: fact(id.orgA, id.brandB) })).rejects.toThrow(
+      /facts_brand_id_org_id_fkey|Foreign key/,
+    );
+    await expect(asA((tx) => tx.fact.deleteMany({ where: { orgId: id.orgA } }))).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
   it('before an organisation is chosen, shows the user their organisations and nothing else', async () => {
     await withUser(db, id.userBoth, async (tx) => {
       const orgs = await tx.organization.findMany({ where: { id: { in: [id.orgA, id.orgB] } } });
@@ -291,6 +320,7 @@ describe.skipIf(!url)('row-level security', () => {
       'autonomy_pauses',
       'autonomy_settings',
       'brands',
+      'facts',
       'invitations',
       'memberships',
       'organizations',

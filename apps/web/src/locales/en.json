@@ -292,5 +292,50 @@
       "invalid_input": "Check the name and the website. A website starts with https:// or http://.",
       "generic": "That did not work. Try again in a moment."
     }
+  },
+  "facts": {
+    "title": "Facts",
+    "empty": "No facts yet. Agents use only facts in this list, so a draft that needs a number asks for it.",
+    "add": "Add a fact",
+    "addSubmit": "Add fact",
+    "addHint": "A fact you add is checked by you, now. It comes back as a question in 90 days.",
+    "claim": "What it is",
+    "claimHint": "For example: Branches in Amman",
+    "value": "Value",
+    "unit": "Unit",
+    "unitHint": "Optional, for example JOD or %",
+    "source": "Where it comes from",
+    "sourceHint": "Optional: a link, or who said it",
+    "required": "This is needed.",
+    "newValue": "The value now",
+    "save": "Save",
+    "stillTrue": "Still true",
+    "changed": "It changed",
+    "noLonger": "No longer true",
+    "failed": "That did not work. Try again in a moment.",
+    "checkBy": "check by {{date}}",
+    "status": {
+      "verified": "Checked",
+      "unverified": "Not confirmed",
+      "expired": "Check again",
+      "retired": "Retired"
+    },
+    "sources": {
+      "team": "Your team",
+      "website": "Your website",
+      "document": "A document",
+      "research": "Research"
+    },
+    "questions": {
+      "title": "Questions for you",
+      "none": "Nothing to answer. Every fact is checked and current.",
+      "expired": "Is this still right? {{claim}}:",
+      "unverified": "Found, not confirmed yet. {{claim}}:",
+      "forEditors": "Facts waiting for an answer from an editor: {{count}}"
+    },
+    "loadFailed": {
+      "title": "Facts did not load",
+      "body": "Check your connection and reload the page."
+    }
   }
 }

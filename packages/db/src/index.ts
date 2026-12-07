@@ -10,6 +10,7 @@ export type {
   AutonomyPause,
   AutonomySetting,
   Brand,
+  Fact,
   Invitation,
   Membership,
   Organization,
@@ -18,6 +19,7 @@ export type {
 export {
   ActorType,
   AutonomyFeature,
+  FactSource,
   Locale,
   OrganizationKind,
   Role,
