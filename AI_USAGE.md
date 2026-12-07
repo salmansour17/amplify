@@ -51,6 +51,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 39 | 2026-12-07 | Merging the demo batch, recording entries 36 to 38, planning the next batch | Pending |
 | 40 | 2026-12-07 | Live Claude for tonight's demo, with a fallback and a check run | Pending |
 | 41 | 2026-12-07 | P3-04 assisted publishing: copy a post and mark it as posted (demo scope) | Pending |
+| 42 | 2026-12-07 | P3-02 approvals inbox (demo scope) | Pending |
 
 ---
 
@@ -339,5 +340,12 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "build them now autonomously pls", after the AI listed the missing features and proposed this batch: assisted publishing, the approvals inbox, the co-founder chat, onboarding from a website, and a recap preview if time allows
 - **What the AI did:** Worked in a separate worktree, one branch per feature, stacked, nothing merged. On branch `p3-04-assisted-publishing`: approved posts on the calendar and on Today get **Copy caption** (caption and hashtags to the clipboard) and **Mark as posted**, with an optional link to the live post; a posted post shows a Posted badge. New content status `posted` with who posted it and when (migration `20261207190000_assisted_publishing`), the endpoint `POST .../content/:contentId/posted` for editors and up, an audit event `content.posted`, and API and web tests. Real posting to Instagram or Facebook is not built: it needs the founder's Meta accounts and app review.
+- **Decision:** **Pending**
+
+## 42. P3-02: approvals inbox (demo scope)
+
+- **Date:** 2026-12-07
+- **Task given:** "build them now autonomously pls" (the batch described in entry 41)
+- **What the AI did:** On branch `p3-02-approvals-inbox`, stacked on entry 41: the Approvals page, which was a placeholder, now lists everything waiting on a person across the workspace's brands: plans to approve, ideas to choose and drafts to approve, with how many items each holds and how many the guardrails flagged, each linking to its page; then the approved posts still to post, and the posts already posted. New endpoint `GET orgs/:orgId/approvals` for reviewers and up, with API and web tests in Arabic and English.
 - **Decision:** **Pending**
 

@@ -215,4 +215,37 @@ describe.skipIf(!url)('weekly cycles', () => {
       expect.objectContaining({ kind: 'plan_to_write', brandId: cafe }),
     );
   });
+
+  it('lists the approvals waiting, the posts to post and the posts posted (P3-02)', async () => {
+    type Inbox = {
+      waiting: { kind: string; brandId: string; items: number; flagged: number }[];
+      toPost: { id: string }[];
+      posted: { id: string }[];
+    };
+    const { month } = (await call(reviewer, 'GET', brand('/plans'))).body as { month: string };
+    await call(editor, 'POST', brand(`/plans/${month}/write`));
+    expect(((await call(reviewer, 'GET', '/approvals')).body as Inbox).waiting).toContainEqual({
+      kind: 'plan_to_approve',
+      brandId: cafe,
+      brandName: 'Example café',
+      month,
+      items: 1,
+      flagged: 0,
+    });
+    await call(owner, 'POST', brand(`/plans/${month}/approve`));
+    const cycle = (await call(editor, 'POST', brand('/cycles'))).body as Cycle;
+    const chosen = cycle.ideas.slice(0, 2).map((idea) => idea.id);
+    await call(owner, 'POST', brand(`/cycles/${cycle.id}/ideas/approve`), { ideaIds: chosen });
+    expect(((await call(reviewer, 'GET', '/approvals')).body as Inbox).waiting).toContainEqual(
+      expect.objectContaining({ kind: 'drafts_to_approve', brandId: cafe, items: 2, flagged: 0 }),
+    );
+    const done = (await call(owner, 'POST', brand(`/cycles/${cycle.id}/drafts/approve`)))
+      .body as Cycle;
+    const first = done.content[0]?.id ?? '';
+    await call(editor, 'POST', brand(`/content/${first}/posted`));
+    const inbox = (await call(reviewer, 'GET', '/approvals')).body as Inbox;
+    expect(inbox.waiting.filter((item) => item.brandId === cafe)).toEqual([]);
+    expect(inbox.toPost).toHaveLength(1);
+    expect(inbox.posted.map((post) => post.id)).toEqual([first]);
+  });
 });

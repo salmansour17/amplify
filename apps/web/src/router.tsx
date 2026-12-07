@@ -21,6 +21,7 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 import { AppShell } from './shell/AppShell.tsx';
 import { StrategyPage } from './strategy/StrategyPage.tsx';
+import { ApprovalsPage } from './approvals/ApprovalsPage.tsx';
 import { CalendarPage } from './calendar/CalendarPage.tsx';
 import { CyclePage } from './cycles/CyclePage.tsx';
 import { CyclesPage } from './cycles/CyclesPage.tsx';
@@ -99,7 +100,7 @@ const calendarRoute = createRoute({
 const approvalsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/approvals',
-  component: page('approvals'),
+  component: ApprovalsPage,
 });
 const brandRoute = createRoute({
   getParentRoute: () => shellRoute,

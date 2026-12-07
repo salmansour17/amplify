@@ -236,6 +236,41 @@ describe('calendar and Today', () => {
     expect(calls.some((call) => call.method === 'POST')).toBe(true);
   });
 
+  it('shows the approvals inbox (P3-02)', async () => {
+    agencyOwnerApi({
+      [`GET /api/orgs/${AGENCY.id}/approvals`]: {
+        status: 200,
+        body: {
+          waiting: [
+            {
+              kind: 'drafts_to_approve',
+              brandId: brand,
+              brandName: 'Balesh',
+              cycleId: CYCLE,
+              weekStart: '2026-12-13',
+              items: 4,
+              flagged: 1,
+            },
+          ],
+          toPost: [
+            {
+              ...post(2, { status: 'approved', scheduledFor: '2026-12-15T15:00:00Z' }),
+              brandName: 'Balesh',
+            },
+          ],
+          posted: [],
+        },
+      },
+    });
+    await renderAt('/approvals');
+    expect(await screen.findByRole('heading', { name: 'Waiting for a decision: 1' })).toBeDefined();
+    expect(screen.getByText('4 drafts to approve')).toBeDefined();
+    expect(screen.getByText('1 flagged by the guardrails')).toBeDefined();
+    expect(screen.getByText('Caption 2')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Mark as posted' })).toBeDefined();
+    expect(screen.getByText('Nothing posted yet.')).toBeDefined();
+  });
+
   it('shows the decisions waiting and opens one', async () => {
     const user = userEvent.setup();
     agencyOwnerApi({

@@ -677,5 +677,31 @@
     "markFailed": "The post could not be marked as posted. Try again.",
     "posted": "Posted",
     "postedOn": "Posted {{date}}"
+  },
+  "approvals": {
+    "intro": "Everything that needs a decision, across your brands.",
+    "waiting": {
+      "title": "Waiting for a decision: {{count}}",
+      "none": "Nothing waits for a decision.",
+      "items_plan_to_approve": "Next month's plan",
+      "items_ideas_to_approve": "{{count}} ideas to choose from",
+      "items_drafts_to_approve": "{{count}} drafts to approve",
+      "flagged": "{{count}} flagged by the guardrails",
+      "clean": "Passed the guardrails",
+      "open": "Open"
+    },
+    "toPost": {
+      "title": "Approved, to post",
+      "none": "No approved posts waiting to go out.",
+      "due": "Due {{date}}"
+    },
+    "posted": {
+      "title": "Posted in the last two weeks",
+      "none": "Nothing posted yet."
+    },
+    "loadFailed": {
+      "title": "The approvals did not load",
+      "body": "Check your connection, then reload the page."
+    }
   }
 }
