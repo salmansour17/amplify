@@ -191,6 +191,11 @@ export async function seedDemo(db: PrismaClient): Promise<SeedSummary> {
       });
       summary.invitations += 1;
     }
+
+    // The demo organisations start at level 1 for everything and unpaused (P0-22).
+    const demoOrgs = { orgId: { in: [DEMO.agency.id, DEMO.business.id] } };
+    await tx.autonomySetting.deleteMany({ where: demoOrgs });
+    await tx.autonomyPause.deleteMany({ where: demoOrgs });
   });
 
   return summary;

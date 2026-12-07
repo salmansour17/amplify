@@ -4,6 +4,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { corsOrigins } from './config.js';
 import { requestContext } from './http/request-context.js';
 import { AuditController } from './audit/audit.controller.js';
+import { AutonomyController } from './autonomy/autonomy.controller.js';
 import { ErrorFilter } from './http/error.filter.js';
 import { HealthController } from './health/health.controller.js';
 import { JobsModule } from './jobs/jobs.module.js';
@@ -21,6 +22,7 @@ import { TenancyModule } from './tenancy/index.js';
     OrgsController,
     InvitationsController,
     AuditController,
+    AutonomyController,
   ],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
 })

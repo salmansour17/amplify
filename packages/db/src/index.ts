@@ -7,13 +7,21 @@ import { PrismaClient } from './generated/prisma/client.js';
 export { Prisma, PrismaClient } from './generated/prisma/client.js';
 export type {
   AuditEvent,
+  AutonomyPause,
+  AutonomySetting,
   Brand,
   Invitation,
   Membership,
   Organization,
   User,
 } from './generated/prisma/client.js';
-export { ActorType, Locale, OrganizationKind, Role } from './generated/prisma/enums.js';
+export {
+  ActorType,
+  AutonomyFeature,
+  Locale,
+  OrganizationKind,
+  Role,
+} from './generated/prisma/enums.js';
 export { withTenant, withUser } from './tenant.js';
 export { DEMO, seedDemo } from './seed.js';
 export type { SeedSummary } from './seed.js';
