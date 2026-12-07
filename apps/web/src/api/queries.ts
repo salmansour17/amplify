@@ -560,3 +560,48 @@ export function useChat(orgId: string, brandId: string) {
       }),
   });
 }
+
+/** A fact or audience Claude read on the brand's website (P1-06). Nothing is saved yet. */
+export interface SiteFact {
+  claim: string;
+  value: string;
+  unit: string | null;
+  sourceUrl: string;
+}
+export interface SiteAudience {
+  name: string;
+  language: 'ar' | 'en';
+  dialect: string;
+  register: 'formal' | 'neutral' | 'casual';
+  platforms: string[];
+  toneNotes: string;
+}
+export interface SiteReading {
+  url: string;
+  facts: SiteFact[];
+  audiences: SiteAudience[];
+  voice: string;
+  findings: { rule: string; path: string; detail: string }[];
+}
+
+/** Onboarding from a website (P1-06): read the site, then add what the person ticked. */
+export function useOnboarding(orgId: string, brandId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const base = `/orgs/${orgId}/brands/${brandId}/onboarding`;
+  return {
+    read: useMutation({
+      mutationFn: (url: string) =>
+        api<SiteReading>(`${base}/read`, { method: 'POST', body: { url } }),
+    }),
+    accept: useMutation({
+      mutationFn: (body: { facts: SiteFact[]; audiences: SiteAudience[] }) =>
+        api<unknown>(`${base}/accept`, { method: 'POST', body }),
+      onSuccess: () => {
+        void client.invalidateQueries({ queryKey: queryKeys.facts(orgId, brandId) });
+        void client.invalidateQueries({ queryKey: audiencesKey(orgId, brandId) });
+        void client.invalidateQueries({ queryKey: ['orgs', orgId, 'brands', brandId, 'review'] });
+      },
+    }),
+  };
+}

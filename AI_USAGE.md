@@ -53,6 +53,7 @@ AI used: Claude (Anthropic), through Claude Code.
 | 41 | 2026-12-07 | P3-04 assisted publishing: copy a post and mark it as posted (demo scope) | Pending |
 | 42 | 2026-12-07 | P3-02 approvals inbox (demo scope) | Pending |
 | 43 | 2026-12-07 | P4-02 co-founder chat (demo scope) | Pending |
+| 44 | 2026-12-07 | P1-06 fill the brand brain from the business's website (demo scope) | Pending |
 
 ---
 
@@ -355,5 +356,12 @@ AI used: Claude (Anthropic), through Claude Code.
 - **Date:** 2026-12-07
 - **Task given:** "build them now autonomously pls" (the batch described in entry 41)
 - **What the AI did:** On branch `p4-02-cofounder-chat`, stacked on entry 42: the **Message your co-founder** box at the bottom of every page now answers. Claude answers the latest question from the brand brain and the brand's own plan, last two cycles, posts and waiting decisions, in the language of the question, and links to the page that holds more. Each answer passes a guardrail before anyone sees it: the brand's banned phrases, and any number that is not in the facts or the workspace data. Without a key, or when a call fails or passes 60 seconds, a prepared answer counted from the data stands in, labelled Demo. Nothing is stored; the page keeps the conversation. New prompt `cofounder@2`, a `chat` step in the model config, and tests in the agents package, the API and the web app. Checked live: an Arabic question got a warm Jordanian answer with no findings, and an English question about followers got a plain "there are no analytics yet" instead of a made up number; the first check run caught Arabic digits for numbers the data writes in Western digits, so the prompt now asks for the same digits. About $0.03 in all.
+- **Decision:** **Pending**
+
+## 44. P1-06: fill the brand brain from the business's website (demo scope)
+
+- **Date:** 2026-12-07
+- **Task given:** "build them now autonomously pls" (the batch described in entry 41)
+- **What the AI did:** On branch `p1-06-onboarding-from-website`, stacked on entry 43: a **From website** tab on the Brand brain page for editors and up. Claude reads the business's own site with the web fetch tool, limited to that domain, and proposes facts, each with the page it came from, up to four audiences with their dialect, and a note on the voice. A guardrail flags a fact whose page is on another site and a dialect of another language; flagged items start unticked. Nothing is saved until a person ticks what is right; facts are then added unconfirmed with the page as their source, so they show as questions until someone confirms them. When the site cannot be read, or nothing is found, the page says so; there is no prepared stand-in, because facts about a real business cannot be made up. Added the web fetch tool to the model config and tool support to the Claude client, endpoints `POST .../onboarding/read` and `POST .../onboarding/accept`, a way for API tests to replace an agent, and tests in the agents package, the API and the web app. Checked live on two public sites: one blocked automated reading, and Claude returned nothing rather than guessing; the other gave 15 facts, each from a page of the site, with no findings. The first run joined values with dashes and picked slogans as facts, so the prompt was changed (`onboarding@2`) and run again. About $0.35 for the three runs; each takes 30 to 55 seconds. Also updated `docs/DEMO.md` for the new features.
 - **Decision:** **Pending**
 

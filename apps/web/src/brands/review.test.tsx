@@ -126,4 +126,57 @@ describe('brand brain review (P1-08)', () => {
     expect(screen.queryByRole('button', { name: 'تأكيد' })).toBeNull();
     expect(document.documentElement.dir).toBe('rtl');
   });
+
+  it('reads a website and adds only the ticked facts and audiences (P1-06)', async () => {
+    const user = userEvent.setup();
+    const calls = agencyOwnerApi({
+      [`GET ${base}/review`]: { status: 200, body: { score: 0, sections: sections({}) } },
+      [`POST ${base}/onboarding/read`]: {
+        status: 200,
+        body: {
+          url: 'https://example.com',
+          facts: [
+            {
+              claim: 'Opening hours',
+              value: '08:00 to 23:00',
+              unit: null,
+              sourceUrl: 'https://example.com/contact',
+            },
+            { claim: 'Rating', value: '4.9', unit: null, sourceUrl: 'https://reviews.example/x' },
+          ],
+          audiences: [
+            {
+              name: 'Students',
+              language: 'ar',
+              dialect: 'ar-JO',
+              register: 'casual',
+              platforms: ['instagram'],
+              toneNotes: '',
+            },
+          ],
+          voice: 'Warm and plain.',
+          findings: [
+            { rule: 'source_off_site', path: 'facts.1', detail: 'https://reviews.example/x' },
+          ],
+        },
+      },
+      [`POST ${base}/onboarding/accept`]: { status: 200, body: { facts: [], audiences: [] } },
+    });
+    await renderAt('/brand');
+    await user.click(await screen.findByRole('tab', { name: 'From website' }));
+    await user.type(screen.getByRole('textbox', { name: 'Website address' }), 'example.com');
+    await user.click(screen.getByRole('button', { name: 'Read the website' }));
+    const flagged = await screen.findByRole('checkbox', { name: 'Add Rating' });
+    expect((flagged as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText('From another website, check it first')).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Add the ticked items (2)' }));
+    expect(await screen.findByText('Added. Confirm the new facts on the Facts tab.')).toBeDefined();
+    const read = calls.find((call) => call.path.endsWith('/onboarding/read'));
+    expect(read?.body).toEqual({ url: 'https://example.com' });
+    const accept = calls.find((call) => call.path.endsWith('/onboarding/accept'));
+    expect(accept?.body).toMatchObject({
+      facts: [{ claim: 'Opening hours' }],
+      audiences: [{ name: 'Students' }],
+    });
+  });
 });

@@ -367,7 +367,8 @@
       "facts": "Facts",
       "audiences": "Audiences",
       "kit": "Voice and rules",
-      "agents": "What agents see"
+      "agents": "What agents see",
+      "website": "From website"
     }
   },
   "audiences": {
@@ -717,5 +718,24 @@
       "title": "The approvals did not load",
       "body": "Check your connection, then reload the page."
     }
+  },
+  "website": {
+    "title": "Fill from your website",
+    "intro": "Amplify reads your website and suggests facts, each with the page it came from, and audiences. Tick what is right; nothing is added until you do.",
+    "url": "Website address",
+    "read": "Read the website",
+    "reading": "Reading your website. This takes up to two minutes.",
+    "failed": "Amplify could not read this website. Check the address, or add facts by hand.",
+    "voice": "How you sound:",
+    "chooseFact": "Add {{claim}}",
+    "chooseAudience": "Add {{name}}",
+    "offSite": "From another website, check it first",
+    "dialectMismatch": "The dialect does not match the language",
+    "unconfirmed": "Facts are added unconfirmed, so they show as questions on the Facts tab until someone confirms them.",
+    "added": "Added. Confirm the new facts on the Facts tab.",
+    "addFailed": "That did not work. Try again in a moment.",
+    "facts": "Facts found: {{count}}",
+    "audiences": "Audiences suggested: {{count}}",
+    "add": "Add the ticked items ({{count}})"
   }
 }

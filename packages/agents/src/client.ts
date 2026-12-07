@@ -23,6 +23,8 @@ export interface AgentCall<T> {
   messages: Anthropic.Beta.BetaMessageParam[];
   /** A schema the answer must match; the answer is then parsed and checked against it. */
   output?: z.ZodType<T>;
+  /** Server tools the step may use, from the model config (`models.ts`). */
+  tools?: Anthropic.Beta.BetaToolUnion[];
 }
 
 export type RunStatus = 'ok' | 'refused' | 'truncated' | 'invalid_output' | 'error';
@@ -127,6 +129,10 @@ const textOf = (message: Anthropic.Beta.BetaMessage) =>
     .map((block) => block.text)
     .join('');
 
+/** With tools, text before a tool call is a note; the answer is the last text block. */
+const lastTextOf = (message: Anthropic.Beta.BetaMessage) =>
+  message.content.filter((block) => block.type === 'text').at(-1)?.text ?? '';
+
 function parseOutput<T>(
   schema: z.ZodType<T>,
   text: string,
@@ -184,6 +190,7 @@ export class ClaudeClient {
       },
       system,
       messages: call.messages,
+      ...(call.tools ? { tools: call.tools } : {}),
     };
   }
 
@@ -232,7 +239,7 @@ export class ClaudeClient {
     }
 
     const counts = tokenCounts(message);
-    const text = textOf(message);
+    const text = call.tools ? lastTextOf(message) : textOf(message);
     const stopReason = message.stop_reason;
     let status: RunStatus = 'ok';
     let output: T | undefined;

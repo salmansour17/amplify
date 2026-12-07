@@ -13,6 +13,7 @@ export {
   MAX_RETRIES,
   PRICES,
   STEP_CONFIG,
+  WEB_FETCH_TOOL,
 } from './models.js';
 export type { AgentStep, Effort, Price, StepConfig } from './models.js';
 export { ClaudeClient } from './client.js';
@@ -66,3 +67,11 @@ export type {
   ChatPage,
   CofounderKnowledge,
 } from './cofounder.js';
+// Onboarding from a website (P1-06, demo scope).
+export {
+  ONBOARDING_PROMPT_VERSION,
+  OnboardingDraftSchema,
+  checkOnboarding,
+  onboardingCall,
+} from './onboarding.js';
+export type { OnboardingDraft, OnboardingFinding } from './onboarding.js';

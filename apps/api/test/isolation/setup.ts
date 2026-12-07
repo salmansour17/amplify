@@ -32,14 +32,19 @@ class TestAuthenticator implements Authenticator {
 export async function startApp(
   metadata: ModuleMetadata,
   authenticator: (db: PrismaClient) => Authenticator = () => new TestAuthenticator(),
+  /** Providers of the app module to replace, such as an agent with a stand-in. */
+  overrides: { provide: symbol; useValue: unknown }[] = [],
 ): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({
+  let builder = Test.createTestingModule({
     ...metadata,
     imports: [...(metadata.imports ?? []), DiscoveryModule],
   })
     .overrideProvider(AUTHENTICATOR)
-    .useFactory({ factory: authenticator, inject: [DB] })
-    .compile();
+    .useFactory({ factory: authenticator, inject: [DB] });
+  for (const override of overrides) {
+    builder = builder.overrideProvider(override.provide).useValue(override.useValue);
+  }
+  const moduleRef = await builder.compile();
   const app = configureApp(moduleRef.createNestApplication());
   app.useLogger(false);
   await app.listen(0, '127.0.0.1');
